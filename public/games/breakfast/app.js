@@ -369,6 +369,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.id==='bkload'){const N=R.restore($('bk').value.trim(),S),m=$('bkmsg');if(!N){m.textContent='זה לא נראה כמו גיבוי שלנו. כדאי להעתיק שוב את כל הטקסט.';return}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='להחליף את כל הנתונים כאן';m.textContent=`בגיבוי: ${N.kids.map(k=>k.n||'דמות').join(', ')}. השחזור מחליף את מה ששמור במכשיר הזה.`;return}S=N;save();draw();$('bkmsg').textContent='השחזור הושלם.';return}
   else if(b.id==='inst'){Pwa.install();return}
+  else if(b.id==='upd'){location.reload();return}
   else if(d.when)S.when=d.when;else if(d.kosher)S.kosher=d.kosher==='1';else if(d.hot)S.hot=d.hot==='1';
   else if(d.day){const v=+d.day;if(S.days.includes(v)){if(S.days.length>1)S.days=S.days.filter(x=>x!==v)}else S.days.push(v)}
   else if(b.id==='newpin'){S.pin='';save();unlocked=false;return gate()}
@@ -377,7 +378,7 @@ $('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.valu
 $('panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.age!=null){S.kids[+t.dataset.age].age=+t.value;save();draw()}else if((t.id==='from'||t.id==='to')&&t.value){S[t.id]=t.value;save()}});
 $('panel').addEventListener('submit',e=>{e.preventDefault();const n=$('new').value.trim(),c=+$('newc').value;if(!n)return;if(R.all(S).some(p=>p.n===n)){$('addmsg').textContent='המוצר כבר ברשימה.';return}S.mine.push({n,c});S.stock.push('m:'+n);save();q='';filt='all';cat=c;draw();$('add').scrollIntoView({block:'center'});$('addmsg').textContent=`"${n}" נוסף ומסומן "יש".`});
 // another tab changed something, or the clock moved into a new window or day
-addEventListener('pwa',()=>{if(tab==='set'&&unlocked&&!$('parent').hidden&&!$('bk').value)draw()});
+addEventListener('pwa',()=>{if(tab==='set'&&unlocked&&!$('parent').hidden&&!$('bk').value&&!($('fmin')||{}).value)draw()});
 addEventListener('storage',e=>{if(e.key==='buddyfam'&&link)link.reload();if(e.key!=='buddy2')return;S=R.load(read('buddy2'));unlocked&&!$('parent').hidden?draw():$('parent').hidden&&child()});
 let tick='';setInterval(()=>{const n=new Date(),k=R.isOpen(S,n)+R.ymd(R.target(S,n));if(k!==tick){tick=k;if($('parent').hidden)child()}},20000);
 // the other phones of the family: on opening, on coming back, a moment after a change, on a touch when 20 seconds passed, and once a minute while someone is using the game
