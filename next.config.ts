@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
       { source: "/games/breakfast", destination: "/games/breakfast/index.html", permanent: false },
     ];
   },
+  // connect-src: the family sync server of the breakfast game (breakfast-sync/).
   async headers() {
     return [
       {
@@ -15,7 +16,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+              "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://breakfast-sync.shahartakofisher.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
           },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "no-referrer" },
