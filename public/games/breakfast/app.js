@@ -2,8 +2,8 @@
 {
 const R=window.Rules,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-let S=R.load(read('buddy2'),read('buddy1')),canSave=true;
-const save=()=>{try{localStorage.setItem('buddy2',JSON.stringify(S));canSave=true}catch(e){canSave=false}};
+let S=R.load(read('buddy2'),read('buddy1')),canSave=true,link=null;   // link: the other phones of the family, only on the site (sync.js)
+const save=()=>{try{localStorage.setItem('buddy2',JSON.stringify(S));canSave=true}catch(e){canSave=false}if(link)link.changed()};
 const kid=()=>S.kids[S.cur];
 const find=id=>R.all(S).find(p=>p.id===id);
 const DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],DL=['א','ב','ג','ד','ה','ו','ש'];
@@ -309,9 +309,27 @@ set:()=>`<h2>הגדרות</h2><div class="cols flow"><div class="panel"><h3>מת
 <div class="panel"><h3>ימי גן ובית ספר</h3><div class="days">${DL.map((d,i)=>`<button id="d${i}" data-day="${i}" aria-label="יום ${DAY[i]}" aria-pressed="${S.days.includes(i)}">${d}</button>`).join('')}</div></div>
 <div class="panel"><h3>בשר וחלב</h3><p>כשההפרדה פעילה, מי שבחר מוצר בשרי לא יראה מוצרים חלביים באותה קופסה, ולהפך.</p><div class="row">${btn('ko-1','עם הפרדה',S.kosher,'data-kosher="1"')}${btn('ko-0','בלי הפרדה',!S.kosher,'data-kosher="0"')}</div></div>
 <div class="panel"><h3>טוסט, פיצה ומיקרו</h3><p>הילדים יכולים לבחור מנה שמכינים בטוסטר, בתנור או במיקרו. חטיף גבינה מופיע כשיש בבית גבינה צהובה. אם אין זמן לזה בבוקר, אפשר לכבות, ויישארו כריך, פיתה וטורטייה.</p><div class="row">${btn('ho-1','עם מנות חמות',S.hot,'data-hot="1"')}${btn('ho-0','בלי',!S.hot,'data-hot="0"')}</div></div>
-<div class="panel"><h3>קוד הורים</h3><p>הקוד עוצר ילדים, הוא לא הגנה על מידע. הכול נשמר רק בדפדפן הזה, ולכן טלפון אחר לא יראה את אותם נתונים.</p><button id="newpin">החלפת קוד</button></div>
-<div class="panel"><h3>גיבוי ומעבר למכשיר אחר</h3><p>מעתיקים את הגיבוי, שולחים לעצמכם, ומדביקים כאן במכשיר השני. יש בו מלאי, דמויות ואלרגיות, בלי קוד ההורים.</p><div class="row"><button id="bkcopy">העתקת הגיבוי</button></div><label class="lbl" for="bk" style="display:block;margin-top:14px">שחזור מגיבוי</label><textarea id="bk" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder=""></textarea><button id="bkload" style="margin-top:8px">שחזור</button><p id="bkmsg" role="status" style="margin:10px 0 0"></p></div>
+<div class="panel"><h3>קוד הורים</h3><p>הקוד עוצר ילדים, הוא לא הגנה על מידע. ${link?'לכל טלפון יש קוד משלו.':'הכול נשמר רק בדפדפן הזה, ולכן טלפון אחר לא יראה את אותם נתונים.'}</p><button id="newpin">החלפת קוד</button></div>
+${link?family():''}<div class="panel"><h3>גיבוי ומעבר למכשיר אחר</h3><p>מעתיקים את הגיבוי, שולחים לעצמכם, ומדביקים כאן במכשיר השני. יש בו מלאי, דמויות ואלרגיות, בלי קוד ההורים.</p><div class="row"><button id="bkcopy">העתקת הגיבוי</button></div><label class="lbl" for="bk" style="display:block;margin-top:14px">שחזור מגיבוי</label><textarea id="bk" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder=""></textarea><button id="bkload" style="margin-top:8px">שחזור</button><p id="bkmsg" role="status" style="margin:10px 0 0"></p></div>
 ${window.Pwa?Pwa.panel():''}<div class="panel"><h3>קרדיטים</h3><p style="margin:0">הקול נוצר עם BlueTTS ומודל BlueV3, לפי קול מתוך מאגר LibriTTS-R (CC BY 4.0), ועובד לקול מצויר. תלת ממד: three.js. גופנים: Assistant ו-Fredoka (OFL).</p></div></div>`};
+const clock=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const famState=()=>({ok:`מחובר. עודכן ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
+const family=()=>{const st=link.status(),on=st==='ok'||st==='wait';return `<div class="panel" id="fam"><h3>חיבור עוד טלפון</h3>${on||st==='gone'?`<p id="famst" role="status">${famState()}</p>`:''}
+${on?`<p>כדי לחבר עוד טלפון או טאבלט, שולחים את הקוד. הוא כמו מפתח: מי שמחזיק בו רואה את הנתונים, ולכן שולחים רק למי שסומכים עליו.</p><div class="row"><button id="fmshare" class="main">לשלוח את הקוד</button></div><textarea id="fmcode" rows="4" readonly hidden aria-label="ההודעה עם הקוד"></textarea><div class="row" style="margin-top:12px"><button id="fmleave">לנתק את הטלפון הזה</button><button id="fmend">לבטל את הקוד לכולם</button></div>`
+:`<p>שני הורים, או טלפון וטאבלט, יכולים לראות אותם נתונים: מלאי, ילדים, אלרגיות, קופסאות ובקשות מהסופר. הנתונים ננעלים בטלפון לפני שהם נשלחים, ורק מי שיש לו את הקוד יכול לפתוח אותם.</p><div class="row"><button id="fmnew" class="main">ליצור קוד בטלפון הזה</button></div><label class="lbl" for="fmin" style="display:block;margin-top:14px">קיבלתם קוד מטלפון אחר? מדביקים כאן את כל ההודעה</label><textarea id="fmin" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="fmjoin" style="margin-top:8px">להתחבר</button>`}<p id="fmmsg" role="status" style="margin:10px 0 0"></p></div>`};
+const invite=()=>`חבר לארוחת בוקר: פותחים את המשחק בטלפון השני, נכנסים ל"להורים", "הגדרות", "חיבור עוד טלפון", ומדביקים את כל ההודעה הזאת.\n${link.code()}`;
+let found=null;
+const famClick=async b=>{const say=t=>{const m=$('fmmsg');if(m)m.textContent=t},NET='לא הצלחנו להתחבר לשרת. כדאי לבדוק את האינטרנט ולנסות שוב.',sure=t=>{if(b.dataset.sure==='1')return true;b.dataset.sure='1';b.textContent='כן, בטוח';say(t);return false};
+  try{
+    if(b.id==='fmnew'){b.disabled=true;say('רגע, יוצרים קוד.');if(await link.start()){draw();say('הקוד מוכן. עכשיו שולחים אותו לטלפון השני.')}else{b.disabled=false;say(NET)}}
+    else if(b.id==='fmshare'){const t=invite(),x=$('fmcode'),show=()=>{x.hidden=false;x.value=t;x.focus();x.select()};if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(t);say('ההודעה עם הקוד הועתקה. מדביקים אותה בוואטסאפ או במייל לטלפון השני.')}catch(e){show();say('אפשר להעתיק את ההודעה מהתיבה.')}}
+    else if(b.id==='fmjoin'){if(b.dataset.sure==='1'&&found){found.go();found=null;unlocked=true;draw();say('מחובר! מעכשיו הנתונים משותפים.');return}
+      const c=Sync.readCode($('fmin').value);if(!c)return say('לא מצאנו קוד בטקסט. כדאי להעתיק שוב את כל ההודעה.');say('רגע, מחפשים.');found=await link.look(c);if(!found)return say('הקוד הזה כבר לא פעיל. מבקשים קוד חדש מהטלפון הראשון.');
+      b.dataset.sure='1';b.textContent='כן, להתחבר';say(`מצאנו: ${found.S.kids.map(k=>k.n||'דמות').join(', ')}. החיבור מחליף את מה ששמור בטלפון הזה.`)}
+    else if(b.id==='fmleave'){if(sure('הנתונים יישארו גם כאן וגם אצל האחרים, אבל שינויים כבר לא יעברו.')){link.leave();draw()}}
+    else if(b.id==='fmend'){if(sure('כל הטלפונים יתנתקו והעותק המשותף יימחק. בכל טלפון יישארו הנתונים שלו.')){if(await link.end())draw();else say(NET)}}
+  }catch(e){b.disabled=false;say(NET)}};
 const state=p=>S.off.includes(p.id)?'off':S.stock.includes(p.id)?'in':'out';
 const inv=()=>{const L=q?R.seek(R.all(S).filter(p=>p.cat!==7&&!p.from),q,true):R.all(S).filter(p=>p.cat!==7&&!p.from&&(cat<0||p.cat===cat)&&(filt==='all'||(filt==='now'?R.season(p)==='now':state(p)===filt)));
   if(q){$('inv').innerHTML=(L.length?`<div class="inv">${L.map(row).join('')}</div>`:'<p>לא מצאנו מוצר שמתחיל כך.</p>')+(R.all(S).some(p=>p.n===q)?'':`<button id="addq" style="margin-top:10px">להוסיף את "${esc(q)}" כמוצר חדש</button>`);return count()}
@@ -346,6 +364,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.id==='addkid'){const k=R.newKid(S.kids.length%2?'m':'f');k.n=['פומפון','צמרון','פלומה','קוקו','בולי','נוצי'].find(n=>!S.kids.some(x=>x.n===n))||'';S.kids.push(k)}
   else if(d.voice)S.kids[+d.voice].voice=d.v==='1';
   else if('try' in d){wake();const m=$(b.id.replace('vt','vm'));m.textContent=speak('היי! מה ניקח מחר לאכול?')?(clipsOk?'לא שומעים? מגבירים את העוצמה בזמן שהקול מתנגן, ובודקים שהטלפון לא על שקט ולא מחובר לאוזניות.':'אם לא שומעים עברית, אפשר לכבות את ההקראה.'):'לא נמצא קול עברי במכשיר הזה. אפשר להוסיף אותו בהגדרות המכשיר.';return}
+  else if(b.id.startsWith('fm')){famClick(b);return}
   else if(b.id==='bkcopy'){const t=R.backup(S),m=$('bkmsg'),hand=()=>{const x=$('bk');x.value=t;x.focus();x.select();m.textContent='לא הצלחנו להעתיק לבד. הטקסט מסומן בתיבה, אפשר להעתיק אותו.'};try{navigator.clipboard.writeText(t).then(()=>{m.textContent='הגיבוי הועתק.'},hand)}catch(e){hand()}return}
   else if(b.id==='bkload'){const N=R.restore($('bk').value.trim(),S),m=$('bkmsg');if(!N){m.textContent='זה לא נראה כמו גיבוי שלנו. כדאי להעתיק שוב את כל הטקסט.';return}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='להחליף את כל הנתונים כאן';m.textContent=`בגיבוי: ${N.kids.map(k=>k.n||'דמות').join(', ')}. השחזור מחליף את מה ששמור במכשיר הזה.`;return}S=N;save();draw();$('bkmsg').textContent='השחזור הושלם.';return}
@@ -359,7 +378,22 @@ $('panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.age!=null
 $('panel').addEventListener('submit',e=>{e.preventDefault();const n=$('new').value.trim(),c=+$('newc').value;if(!n)return;if(R.all(S).some(p=>p.n===n)){$('addmsg').textContent='המוצר כבר ברשימה.';return}S.mine.push({n,c});S.stock.push('m:'+n);save();q='';filt='all';cat=c;draw();$('add').scrollIntoView({block:'center'});$('addmsg').textContent=`"${n}" נוסף ומסומן "יש".`});
 // another tab changed something, or the clock moved into a new window or day
 addEventListener('pwa',()=>{if(tab==='set'&&unlocked&&!$('parent').hidden&&!$('bk').value)draw()});
-addEventListener('storage',e=>{if(e.key!=='buddy2')return;S=R.load(read('buddy2'));unlocked&&!$('parent').hidden?draw():$('parent').hidden&&child()});
+addEventListener('storage',e=>{if(e.key==='buddyfam'&&link)link.reload();if(e.key!=='buddy2')return;S=R.load(read('buddy2'));unlocked&&!$('parent').hidden?draw():$('parent').hidden&&child()});
 let tick='';setInterval(()=>{const n=new Date(),k=R.isOpen(S,n)+R.ymd(R.target(S,n));if(k!==tick){tick=k;if($('parent').hidden)child()}},20000);
+// the other phones of the family: on opening, on coming back, a moment after a change, on a touch when 20 seconds passed, and once a minute while someone is using the game
+const server=(document.querySelector('meta[name=sync]')||{}).content;
+if(server&&window.Sync&&window.isSecureContext){
+  // a field counts only while someone really types in it; text that is not saved yet gets more time
+  let typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
+  const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code'].includes(a.id)?12e4:2e3)};
+  link=Sync.phone(server,{get:()=>S,busy:()=>!!(mk||drag||naming||feast||Object.keys(marks).length||typing()),
+    set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});back=null;try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}if($('parent').hidden)child();else if(unlocked)draw()},
+    tell:()=>{const p=$('famst');if(p)p.textContent=famState()}},
+    {read:()=>read('buddyfam'),write:f=>{try{f?localStorage.setItem('buddyfam',JSON.stringify(f)):localStorage.removeItem('buddyfam')}catch(e){}}});
+  let used=Date.now(),asked=used;for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{used=Date.now();if(used-asked>2e4){asked=used;link.later(300)}},{passive:true});
+  setInterval(()=>{if(!document.hidden&&Date.now()-used<6e5)link.run()},6e4);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){used=Date.now();link.run()}else if(link.dirty())link.run(true)});
+  addEventListener('focusout',()=>{if(link.dirty())link.later(600)});   // what waited while a parent was typing
+  addEventListener('online',()=>link.run());link.changed();link.run()}
 child();
 }
