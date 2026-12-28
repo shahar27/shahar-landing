@@ -255,9 +255,14 @@ const put=(S,kid,slot,id)=>{const L=inside(kid.box,slot),set=x=>{if(!x.length)de
 // A group the house cannot offer today never holds the child back.
 // A filling counts like the same food on the side.
 const holds=(S,kid,s)=>{if(kid.box[s])return true;const P=parts(kid);return P.length>0&&all(S).some(p=>p.slot===s&&P.includes(p.id))};
-const goals=(S,kid)=>{const has=s=>holds(S,kid,s)||options(S,kid,s).length>0,g=[];
-  if(has('grain'))g.push(!!kid.box.grain); if(has('prot'))g.push(holds(S,kid,'prot'));
-  if(has('veg')||has('fruit'))g.push(holds(S,kid,'veg')||holds(S,kid,'fruit')); g.push(!!kid.box.water); return g};
+// What a complete box needs: [name, is it there]
+const needs=(S,kid)=>{const has=s=>holds(S,kid,s)||options(S,kid,s).length>0,g=[];
+  if(has('grain'))g.push(['דגן',!!kid.box.grain]); if(has('prot'))g.push(['חלבון',holds(S,kid,'prot')]);
+  if(has('veg')||has('fruit'))g.push(['ירק או פרי',holds(S,kid,'veg')||holds(S,kid,'fruit')]); g.push(['מים',!!kid.box.water]); return g};
+const goals=(S,kid)=>needs(S,kid).map(x=>x[1]);
+// Is there room in this compartment, and something at home left to put there?
+const more=(S,kid,slot)=>{const L=inside(kid.box,slot);return L.length<ROOM[slot]&&options(S,kid,slot).some(p=>!L.includes(p.id))};
+const moreIn=(S,kid,dish)=>dish.in.length<MAX_IN&&fillings(S,kid,dish).some(p=>!dish.in.includes(p.id));
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const isOpen=(S,d)=>{if(S.when==='always')return true;const t=d.getHours()*60+d.getMinutes(),a=mins(S.from),b=mins(S.to);return a<b?t>=a&&t<b:t>=a||t<b};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -407,6 +412,6 @@ const taste=(kid,marks)=>{const first=[];for(const id in marks){if(!marks[id])co
 const setStock=(S,ids,v,now)=>{for(const id of ids){if(v==='in'){arrived(S,id,now);continue}S.stock=S.stock.filter(x=>x!==id);S.off=S.off.filter(x=>x!==id);if(v==='off')S.off.push(id)}S.ready=true;tidy(S,now)};
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
-const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,goals,isOpen,target,ymd,newKid,fresh,load};
+const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
