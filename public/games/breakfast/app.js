@@ -39,8 +39,10 @@ const squeak=()=>{if(!audio)return 0;try{const t0=audio.currentTime+.01,n=2+(Mat
   return (t-t0)*1000}catch(e){return 0}};
 // recorded clips first (voice/N.mp3), the device voice only when there are none
 let clipsOk=false,turn=0,playing=[];const saved=new Map();
-const clip=i=>{if(!saved.has(i))saved.set(i,fetch(`voice/${i}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).catch(()=>{saved.delete(i);return null}));return saved.get(i)};
-fetch('voice/0.mp3',{method:'HEAD'}).then(r=>{clipsOk=r.ok&&/audio|octet/.test(r.headers.get('content-type')||'');if(clipsOk)$('hear').hidden=false}).catch(()=>{});
+// eight clips share a file; sizes.json says where each one starts
+const packs=new Map(),part=n=>{if(!packs.has(n))packs.set(n,fetch(`voice/p${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{packs.delete(n);throw e}));return packs.get(n)};
+let sizes=null;const clip=i=>{if(!saved.has(i))saved.set(i,part(i>>3).then(b=>{let a=0;for(let j=i&~7;j<i;j++)a+=sizes[j];return audio.decodeAudioData(b.slice(a,a+sizes[i]))}).catch(()=>{saved.delete(i);return null}));return saved.get(i)};
+fetch('voice/sizes.json').then(r=>r.ok?r.json():0).then(a=>{sizes=a;clipsOk=Array.isArray(a)&&a.length>=Voice.phrases.length;if(clipsOk)$('hear').hidden=false}).catch(()=>{});
 const quiet=()=>{turn++;clearTimeout(later);playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[];try{synth.cancel()}catch(e){}};
 const sing=async(ids)=>{const me=turn,B=await Promise.all(ids.map(clip));if(me!==turn||!audio)return;let at=audio.currentTime+.03;for(const b of B){if(!b)continue;const n=audio.createBufferSource();n.buffer=b;n.connect(audio.destination);n.start(at);at+=b.duration+.04;playing.push(n)}};
 const speak=t=>{quiet();if(clipsOk&&audio){const ids=Voice.clips(t);if(ids.length)sing(ids);return true}
