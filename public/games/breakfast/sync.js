@@ -41,7 +41,7 @@ const unlock=async(key,s)=>{const u=un64(s);return JSON.parse(dec.decode(await g
 /* ---------- one phone ---------- */
 // host: get() the current state, set(state) show a merged one, busy() a child is in the middle of something, tell() the status changed
 const phone=(url,host,store,send=fetch)=>{let fam=store.read(),keys=null,busy=false,again=false,timer=0,status=fam?fam.gone?'gone':'wait':'off',seen=fam?text(shared(host.get())):'';
-  const show=N=>{host.set(JSON.parse(JSON.stringify(N)));seen=text(shared(host.get()))};   // always a copy: the base must not change together with what is on the screen
+  const show=N=>{host.set(JSON.parse(JSON.stringify(N)));seen=text(shared(host.get()));if(host.show)host.show()};   // always a copy: the base must not change together with what is on the screen. show() comes last: what it changes, like an item that ran out leaving the box, is news to send
   const keep=()=>store.write(fam),set=s=>{if(s!==status||s==='ok'){status=s;host.tell()}};
   const call=async(k,op,rev,data,last)=>{const r=await send(url,{method:'POST',body:JSON.stringify({op,id:k.id,rev,data}),keepalive:!!last&&(data||'').length<60000,credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
     const o=r.status===200||r.status===409?await r.json():{};return {...o,status:r.status}};

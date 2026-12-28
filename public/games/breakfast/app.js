@@ -393,7 +393,8 @@ if(server&&window.Sync&&window.isSecureContext){
   let typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
   const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code'].includes(a.id)?12e4:2e3)};
   link=Sync.phone(server,{get:()=>S,busy:()=>!!(mk||drag||naming||feast||Object.keys(marks).length||typing()),
-    set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}if($('parent').hidden)child();else if(unlocked)draw()},
+    set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}},
+    show:()=>{if($('parent').hidden)child();else if(unlocked)draw()},
     tell:()=>{const p=$('famst');if(p)p.textContent=famState()}},
     {read:()=>read('buddyfam'),write:f=>{try{f?localStorage.setItem('buddyfam',JSON.stringify(f)):localStorage.removeItem('buddyfam')}catch(e){}}});
   let used=Date.now(),asked=used;for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{used=Date.now();if(used-asked>2e4){asked=used;link.later(300)}},{passive:true});
