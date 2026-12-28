@@ -37,8 +37,10 @@ const synth=window.speechSynthesis,hebrew=()=>{try{return synth.getVoices().find
 let spoken='',touched=false,now='';
 // A little squeak made in the browser, so the pet sounds cute even where the device ignores pitch.
 let audio=null,later=0;
-const wake=()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){audio=null}
-  try{if(synth&&!wake.done){wake.done=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}catch(e){}};   // phones allow sound only after a touch
+// iPhones: the silent switch mutes web sound unless the page says it plays media; a call or a locked screen leaves the sound 'interrupted'
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+const wake=()=>{try{if(!audio){session('playback');audio=new (window.AudioContext||window.webkitAudioContext)()}if(audio.state!=='running')audio.resume().catch(()=>{})}catch(e){audio=null}
+  try{if(synth&&!clipsOk&&!wake.done){wake.done=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}catch(e){}};   // phones allow sound only after a touch
 const squeak=()=>{if(!audio)return 0;try{const t0=audio.currentTime+.01,n=2+(Math.random()*2|0);let t=t0;
   for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),f=950+Math.random()*450,d=.08+Math.random()*.05;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(i===n-1?1.55:1.25),t+d);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d+.02);t+=d+.025}
@@ -55,6 +57,9 @@ const speak=t=>{quiet();if(clipsOk&&audio){const ids=Voice.clips(t);if(ids.lengt
   const wait=squeak(),v=synth&&hebrew();if(!v)return false;
   later=setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='he-IL';u.rate=1;u.pitch=1.85;synth.speak(u)}catch(e){}},wait);return true};
 const hush=quiet;
+for(const e of ['touchend','click'])addEventListener(e,wake,{capture:true,passive:true});
+// away from the page the sound is let go, and the next touch opens a fresh one: an old one can come back silent
+const rest=()=>{quiet();const a=audio;audio=null;if(a)a.close().catch(()=>{});session('auto')};
 if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',()=>{$('hear').hidden=!clipsOk&&!hebrew()});
 const STEP={grain:'מה יהיה הבסיס שלנו?',prot:'מה נוסיף בצד?',veg:'איזה ירק נצרף?',fruit:'איזה פרי נצרף?',extra:'רוצים להוסיף טעם?',water:'ומה שותים?'};
 const WHY={grain:'דגן מלא מתפרק לאט, ולכן האנרגיה ממנו מחזיקה יותר זמן.',prot:'חלבון הוא חומר הבנייה של השרירים, העור והשיער.',veg:'בכל צבע של ירק יש תערובת אחרת של ויטמינים. לכן כיף לגוון.',fruit:'בפרי שלם יש גם סיבים, ולכן הוא משביע יותר ממיץ.',extra:'שומן טוב, כמו באבוקדו ובטחינה, עוזר לגוף לקלוט חלק מהוויטמינים.',water:'יותר מחצי מהגוף שלנו הוא מים, והם עוזרים לו להתקרר.'};
@@ -258,7 +263,7 @@ const gate=(msg='')=>{$('panel').hidden=true;$('gate').hidden=false;const first=
     else if(sum){if(+v!==sum[0]*sum[1]){sum=null;return bad('לא מדויק.')}sum=null;S.pin='';save();return gate()}
     else if(v!==S.pin)return bad('הקוד לא נכון.');
     tries=0;unlocked=true;draw()}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();hush()}else if(unlocked&&Date.now()-hiddenAt>120000)leave();else if($('parent').hidden)child()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();rest()}else if(unlocked&&Date.now()-hiddenAt>120000)leave();else if($('parent').hidden)child()});
 
 /* ---------- parent panels ---------- */
 const TABS={prep:'מה להכין',shop:'קניות',stock:'המלאי',kids:'הילדים',set:'הגדרות'};
@@ -332,7 +337,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.ask)sure=+d.ask;else if(d.del){S.kids.splice(+d.del,1);S.cur=0}
   else if(b.id==='addkid'){const k=R.newKid(S.kids.length%2?'m':'f');k.n=['פומפון','צמרון','פלומה','קוקו','בולי','נוצי'].find(n=>!S.kids.some(x=>x.n===n))||'';S.kids.push(k)}
   else if(d.voice)S.kids[+d.voice].voice=d.v==='1';
-  else if('try' in d){wake();const m=$(b.id.replace('vt','vm'));m.textContent=speak('היי! מה ניקח מחר לאכול?')?(clipsOk?'':'אם לא שומעים עברית, אפשר לכבות את ההקראה.'):'לא נמצא קול עברי במכשיר הזה. אפשר להוסיף אותו בהגדרות המכשיר.';return}
+  else if('try' in d){wake();const m=$(b.id.replace('vt','vm'));m.textContent=speak('היי! מה ניקח מחר לאכול?')?(clipsOk?'לא שומעים? מגבירים את העוצמה בזמן שהקול מתנגן, ובודקים שהטלפון לא על שקט ולא מחובר לאוזניות.':'אם לא שומעים עברית, אפשר לכבות את ההקראה.'):'לא נמצא קול עברי במכשיר הזה. אפשר להוסיף אותו בהגדרות המכשיר.';return}
   else if(b.id==='bkcopy'){const t=R.backup(S),m=$('bkmsg'),hand=()=>{const x=$('bk');x.value=t;x.focus();x.select();m.textContent='לא הצלחנו להעתיק לבד. הטקסט מסומן בתיבה, אפשר להעתיק אותו.'};try{navigator.clipboard.writeText(t).then(()=>{m.textContent='הגיבוי הועתק.'},hand)}catch(e){hand()}return}
   else if(b.id==='bkload'){const N=R.restore($('bk').value.trim(),S),m=$('bkmsg');if(!N){m.textContent='זה לא נראה כמו גיבוי שלנו. כדאי להעתיק שוב את כל הטקסט.';return}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='להחליף את כל הנתונים כאן';m.textContent=`בגיבוי: ${N.kids.map(k=>k.n||'דמות').join(', ')}. השחזור מחליף את מה ששמור במכשיר הזה.`;return}S=N;save();draw();$('bkmsg').textContent='השחזור הושלם.';return}
