@@ -28,14 +28,15 @@ input,textarea{font:inherit;font-size:17px;min-height:44px;padding:8px 14px;bord
 .say{position:absolute;top:14px;right:14px;left:14px;margin:auto;width:fit-content;max-width:88%;background:var(--card);color:var(--ink);z-index:1;pointer-events:none;padding:9px 18px;border-radius:22px;font-size:19px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .lunch{background:var(--box);border-radius:36px;padding:16px;border-bottom:12px solid var(--boxd);position:relative}
 /* the lunchbox: a rendered picture with the compartments laid over it, same numbers as tools/box.py */
-.tray{position:relative;width:82%;margin-inline:0 auto;aspect-ratio:68/52;background:url(food/box.webp) center/100% 100% no-repeat}
+#fun{margin-top:10px;gap:8px}#fun button{padding-inline:14px}.packing #fun button{min-height:44px;font-size:15px;padding-inline:11px}
+.tray{position:relative;width:82%;margin-inline:0 auto;aspect-ratio:68/52;background:var(--tray,url(food/box.webp)) center/100% 100% no-repeat}
 .slot{position:absolute;padding:0;min-height:0;background:none;box-shadow:none;color:#4b4541;border-radius:13%/18%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .slot[aria-pressed=true]{background:#fff9;color:#3b3633;box-shadow:inset 0 0 0 3px #7a6248}
 .slot.aim{background:#fff;box-shadow:inset 0 0 0 5px #7a6248}
 .slot>img{position:absolute;inset:-5%;height:110%;width:110%;object-fit:contain;filter:drop-shadow(0 5px 4px #0003);pointer-events:none}.slot span{font-size:15px;line-height:1.15;overflow-wrap:anywhere;padding:2px}
 .cell-grain{left:44.9%;top:10.6%;width:47%;height:37.5%}.cell-prot{left:8.1%;top:10.6%;width:33.1%;height:37.5%}.cell-veg{left:62.5%;top:52.9%;width:29.4%;height:36.5%}.cell-fruit{left:33.1%;top:52.9%;width:25.7%;height:36.5%}.cell-extra{left:8.1%;top:52.9%;width:21.3%;height:36.5%}
 .cell-water{left:-21.5%;top:12%;width:19%;height:76%}.cell-water:not(.full) img{opacity:.3}
-.lid{position:absolute;inset:0;background:url(food/lid.webp) center/100% 100% no-repeat;animation:lid .7s cubic-bezier(.3,1.3,.5,1)}@keyframes lid{0%{transform:translateY(-70%) rotate(-9deg);opacity:0}}
+.lid{position:absolute;inset:0;background:var(--cover,url(food/lid.webp)) center/100% 100% no-repeat;animation:lid .7s cubic-bezier(.3,1.3,.5,1)}@keyframes lid{0%{transform:translateY(-70%) rotate(-9deg);opacity:0}}
 .ghost{position:fixed;left:0;top:0;width:124px;height:124px;z-index:9;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 14px 10px #0004);color:#3b3633}.ghost img{width:100%;height:100%;object-fit:contain}.ghost span{background:#fff;border-radius:16px;padding:8px 12px}
 /* the shopping cart: tools/cart.py renders the back and the near side separately, the food sits between them */
 .cart{position:relative;width:min(100%,430px);margin:auto;aspect-ratio:5/4;background:url(food/cart.webp) center/100% 100% no-repeat}.packing .cart{width:min(82%,430px)}
@@ -122,13 +123,13 @@ summary{cursor:pointer;min-height:44px;font-weight:700;padding:8px 0}
 <div class="top"><h1 id="ttl">מה ניקח מחר לאכול?</h1><button id="toParent">להורים</button></div>
 <div class="row" id="who" style="margin-bottom:12px"></div>
 <div class="play">
-<div class="stage" id="stage"><canvas id="art" role="img" aria-label="הדמות הפרוותית בתלת ממד, אפשר לגרור כדי לסובב"></canvas><div class="say" id="say" aria-live="polite"></div><button id="hear" hidden>להשמיע שוב</button></div>
+<div class="stage" id="stage"><canvas id="art" role="img" aria-label="הדמות הפרוותית בתלת ממד, אפשר לגרור כדי לסובב, וכשהיא לא רעבה גם לדגדג ולהקפיץ"></canvas><div class="say" id="say" aria-live="polite"></div><button id="hear" hidden>להשמיע שוב</button></div><div id="fun" class="row" role="group" aria-label="משחקים עם הדמות" hidden></div>
 <div><div id="taste" hidden></div><div class="row" id="modes" style="margin-bottom:12px"></div><div id="shop" hidden></div><div id="make" hidden></div><div id="boxside"><div class="tray" id="tray"></div><div id="choose"><p class="hint"><b id="step"></b> <span id="room"></span>לוחצים, או מחזיקים וגוררים.</p><div class="fnd"><button id="mk-open" hidden></button><input id="kq-p" class="kq" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש אוכל" placeholder="חיפוש אוכל"></div><div class="pick" id="pick"></div><button id="nx" class="main" hidden></button>
 <div class="row" style="margin-top:12px"><button id="clear">לרוקן את הקופסה</button><button id="surprise">תפתיעו אותי</button></div></div><button id="done" class="main ok"></button><div id="ideas"></div></div></div>
 </div>
 <div class="tools">
 <div><p class="lbl"><label for="nm">איך קוראים לדמות?</label></p><input id="nm" maxlength="14" autocomplete="off"></div>
-<div><p class="lbl">הדמות היא</p><div class="row" id="gen"></div><p class="lbl" style="margin-top:14px">צבע הפרווה</p><div class="row" id="col"></div></div>
+<div><p class="lbl">הדמות היא</p><div class="row" id="gen"></div><p class="lbl" style="margin-top:14px">צבע הפרווה</p><div class="row" id="col"></div><p class="lbl" style="margin-top:14px">צבע הקופסה</p><div class="row" id="bcol"></div></div>
 <div><p class="lbl">אביזר</p><div class="row" id="acc"></div></div>
 </div></section></main>
 <main id="parent" hidden><section class="w" id="gate"></section>

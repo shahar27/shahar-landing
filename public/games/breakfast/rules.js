@@ -264,7 +264,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 // Before noon the box is for today, afterwards for the next school day.
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],last:null,dish:null});
+const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],last:null,dish:null});
 const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true});
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();

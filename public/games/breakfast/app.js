@@ -10,8 +10,11 @@ const DAY=['ראשון','שני','שלישי','רביעי','חמישי','שיש�
 const COL={sky:['תכלת','#8dbbd0','#5f8fa8','#c3e0ea'],berry:['ורוד','#e2a7ad','#b9777f','#f6d3d4'],mango:['אפרסק','#e8b78f','#bd8559','#f8dcc2'],lilac:['סגול','#b5a6d2','#8475a8','#dcd2ec'],mint:['מנטה','#9cc7b2','#6b9a83','#d0e8dc']};
 const ACC={none:'בלי',flower:'פרח',cap:'כובע',glasses:'משקפיים',crown:'כתר',bow:'פפיון'};
 const SL={grain:['דגן','לאנרגיה'],prot:['חלבון','לבנייה'],veg:['ירק','לצבע ופריכות'],fruit:['פרי','למתיקות'],extra:['תוספת','ממרח או טעם, לא חובה'],water:['מים','לא לשכוח לשתות']};
-const LINE={tired:'אוף, נגמר לי הכוח מכל המשחקים. עוזרים לי למלא קופסה?',hungry:'גררר! זו הבטן שלי. מה עוד נוסיף?',happy:'יאמי, נראה טעים! {אני כמעט מוכן|אני כמעט מוכנה}!',soccer:'תראו אותי! {אלוף|אלופת} הקפצות!',dance:'הרגליים שלי רוקדות לבד!',jump:'בוינג! בוינג! בוינג!',silly:'גלגוווול! אופס, איפה הלמעלה?'};
-const PARTY=['soccer','dance','jump','silly'];
+const LINE={tired:'אוף, נגמר לי הכוח מכל המשחקים. עוזרים לי למלא קופסה?',hungry:'גררר! זו הבטן שלי. מה עוד נוסיף?',happy:'יאמי, נראה טעים! {אני כמעט מוכן|אני כמעט מוכנה}!',soccer:'תראו אותי! {אלוף|אלופת} הקפצות!',dance:'הרגליים שלי רוקדות לבד!',jump:'בוינג! בוינג! בוינג!',silly:'גלגוווול! אופס, איפה הלמעלה?',
+  bounce:'הופה! עוד פעם!',tickle:'הי הי, זה מדגדג!',rope:'הופ, הופ! קופצים בחבל!',hiphop:'יו יו! רוקדים היפ הופ!',hula:'החישוק מסתובב סביבי!',balloon:'הבלון באוויר! לא נותנים לו ליפול!',skate:'סקייטבורד! איזה כיף!'};
+const PLAY={rope:'חבל',hiphop:'היפ הופ',hula:'חישוק',balloon:'בלון',skate:'סקייטבורד',soccer:'כדורגל',dance:'ריקוד',jump:'קפיצות',silly:'גלגולים'},PARTY=Object.keys(PLAY);   // the games, in the order they come up
+const BOX={sand:['חול','#d9c9b4'],sky:['תכלת','#a9c4d6'],rose:['ורוד','#e2b6b8'],mint:['מנטה','#afcfb8'],lilac:['סגול','#c4b8dc'],sun:['צהוב','#ecd08c']};
+let fed=0;   // 0 hungry, 1 content: can be tickled, 2 the box is complete: every game
 let slot='grain',mood='tired',party=0,line='',shop=false,aisle=3,say='',marks={},feast=0,naming=false,wipe=false,kq='';   // kq: what a child typed in the search box
 const byPic=k=>`<img src="food/${k}.webp" alt="" width="200" height="200" loading="lazy">`;
 // repaint without losing keyboard focus
@@ -119,12 +122,15 @@ const makeClick=(b,d,k)=>{
 const pickList=k=>{if(slot==='water')return `<button id="p-w" data-water aria-pressed="${!!k.box.water}">${pic({},1)}מים</button>`;
   const O=R.options(S,k,slot),L=kq?R.seek([...O,...Object.keys(SL).filter(s=>s!=='water'&&s!==slot).flatMap(s=>R.options(S,k,s).filter(p=>p.slot===s&&!O.includes(p)&&!O.some(x=>x.id===p.id)))],kq):O;let veg=false;
   return L.map(p=>{const or=!kq&&slot==='fruit'&&p.slot==='veg'&&!veg;if(or)veg=true;const at=R.takes(slot,p)?slot:p.slot;return `${or?'<p class="or"><b>או עוד ירקות</b></p>':''}<button id="p-${esc(p.id)}" data-f="${esc(p.id)}" aria-pressed="${R.inside(k.box,at).includes(p.id)}">${pic(p)}${esc(p.n)}</button>`}).join('')||NONE()};
-const child=()=>{roll();const k=kid(),open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
-  mood=full?(PARTY.includes(mood)?mood:PARTY[party++%4]):n&&n>=g.length-1?'happy':any?'hungry':'tired';
+const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid(),open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
+  mood=full?(mood==='bounce'||PARTY.includes(mood)?mood:PARTY[party++%PARTY.length]):n&&n>=g.length-1?'happy':any?'hungry':'tired';
   line=k.done?'הקופסה מוכנה! תודה שבחרתם איתי, נתראה בפעם הבאה.':!open?`בוחרים יחד בשעה ${S.from}. נתראה!`:'';if(!open&&!k.done)mood='happy';if(!open)shop=false;
   const home=S.req.filter(q=>q.k===k.id&&q.st==='home').map(q=>find(q.id).n);if(shop){mood='happy';line=say||(S.cap?'מה נבקש מהסופר?':'')}else if(home.length&&open&&!any){mood='dance';line=`${home.join(', ').replace(/, ([^,]*)$/,' ו$1')} ${home.length>1?'הגיעו':'כאן'} בבית! רוצים לטעום?`}
   const t=!!k.last&&!feast,small=R.level(k)===1;if(t||feast||shop||!open)stopMake();$('taste').hidden=!t;$('make').hidden=!mk;document.querySelector('.tools').hidden=!!mk;if(mk){kitchen(k);mood=mk.st==='oven'?'dance':mk.st==='ready'?'happy':mood}$('kid').classList.toggle('small',small);
-  if(feast){mood=PARTY[party%4];line=say}else if(t)tasting(k);else if(mk)line=say||'מה מכינים?';else if(!shop&&open&&!k.done){if(say)line=say;else if(small&&n&&!full||small&&!any&&!home.length)line=STEP[slot]}
+  if(feast){mood=PARTY[party%PARTY.length];line=say}else if(t)tasting(k);else if(mk)line=say||'מה מכינים?';else if(!shop&&open&&!k.done){if(say)line=say;else if(small&&n&&!full||small&&!any&&!home.length)line=STEP[slot]}
+  fed=full||k.done||feast?2:t||!open||n&&n>=g.length-1?1:0;const row=!mk&&!shop&&!t&&fed===2&&!feast;$('fun').hidden=!row;
+  if(row)paint($('fun'),`<button id="f-tickle" data-fun="tickle">לדגדג</button><button id="f-hop" data-fun="hop">להקפיץ</button>${Object.keys(PLAY).map(p=>btn('f-'+p,PLAY[p],mood===p,`data-play="${p}"`)).join('')}`);
+  const bc=BOX[k.b]&&k.b!=='sand'?'-'+k.b:'';$('tray').style.setProperty('--tray',`url(food/box${bc}.webp)`);$('tray').style.setProperty('--cover',`url(food/lid${bc}.webp)`);
   $('ttl').textContent=t||feast?'איך היה?':`מה ניקח ביום ${DAY[d.getDay()]}?`;
   paint($('who'),S.kids.length>1?S.kids.map((x,i)=>btn('w'+i,esc(x.n||'דמות '+(i+1)),i===S.cur,`data-who="${i}"`)).join(''):'');
   $('modes').hidden=t||!!mk||!open||!S.cap;paint($('modes'),btn('m-box','הקופסה',!shop,'data-mode="box"')+btn('m-shop','לבקש מהסופר',shop,'data-mode="shop"'));$('boxside').hidden=t||shop||!!mk;$('shop').hidden=t||!shop;if(shop&&!t)store(k);
@@ -139,6 +145,7 @@ const child=()=>{roll();const k=kid(),open=R.isOpen(S,new Date()),d=R.target(S,n
   $('nm').value!==k.n&&document.activeElement!==$('nm')&&($('nm').value=k.n);
   paint($('gen'),[['f','בת'],['m','בן']].map(([v,t])=>btn('g-'+v,t,k.g===v,`data-g="${v}"`)).join(''));
   paint($('col'),Object.keys(COL).map(c=>`<button id="c-${c}" class="sw" data-c="${c}" aria-label="${COL[c][0]}" aria-pressed="${k.c===c}" style="background:${COL[c][1]}"></button>`).join(''));
+  paint($('bcol'),Object.keys(BOX).map(c=>`<button id="b-${c}" class="sw" data-b="${c}" aria-label="${BOX[c][0]}" aria-pressed="${(BOX[k.b]?k.b:'sand')===c}" style="background:${BOX[c][1]}"></button>`).join(''));
   paint($('acc'),Object.keys(ACC).map(a=>btn('a-'+a,ACC[a],k.a===a,`data-a="${a}"`)).join(''));pet()};
 const STAT={new:'מחכה לתשובה',ok:'אושר, ברשימה!',no:'לא הפעם',home:'כבר בבית!'},AISLE=[['wheat','דגנים'],['egg','חלבונים'],['broc','ירקות'],['grapes','פירות'],['avo','ממרחים'],0,['mint','טעמים'],0,['quiche','מאפים']];
 const shelfList=k=>{const L=R.shelf(S,k);return (kq?R.seek(L,kq):L.filter(p=>p.cat===aisle)).map(p=>`<button id="sh-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}${R.season(p)==='now'?'<small class="sea">בעונה</small>':''}</button>`).join('')||(kq?NONE():'<p>כבר יש לנו הכול בבית!</p>')};
@@ -149,11 +156,22 @@ const store=k=>{const mine=S.req.filter(q=>q.k===k.id),L=R.shelf(S,k);if(!L.some
   <div class="scroll" id="aisles">${AISLE.map((a,i)=>a&&L.some(p=>p.cat===i)?`<button id="ai-${i}" class="ai" data-aisle="${i}" aria-pressed="${aisle===i}">${byPic(a[0])}${a[1]}</button>`:'').join('')}</div>
   ${seekBox('kq-s','חיפוש בסופר')}<div class="pick" id="shelf">${shelfList(k)}</div>
   ${names('home')?`<p class="hint"><b>${STAT.home}</b> ${names('home')}</p>`:''}${names('no')?`<p class="hint"><b>${STAT.no}:</b> ${names('no')}</p>`:''}`)};
-const pet=()=>{const k=kid();window.petState={mood,fur:(COL[k.c]||COL.berry).slice(1),acc:k.a};if(window.petChanged)petChanged();
-  const t=(line||LINE[mood]).replace(/\{(.*?)\|(.*?)\}/g,(_,m,f)=>k.g==='f'?f:m);$('say').textContent=(k.n?k.n+': ':'')+t;now=t;$('hear').hidden=!clipsOk&&!hebrew();if(R.speaks(k)&&t!==spoken&&!$('kid').hidden){spoken=t;if(touched)speak(t)}};
+const pet=still=>{const k=kid();window.petState={mood,fur:(COL[k.c]||COL.berry).slice(1),acc:k.a};if(window.petChanged)petChanged();
+  const t=(line||LINE[mood]).replace(/\{(.*?)\|(.*?)\}/g,(_,m,f)=>k.g==='f'?f:m);$('say').textContent=(k.n?k.n+': ':'')+t;now=t;$('hear').hidden=!clipsOk&&!hebrew();if(still)spoken=t;if(R.speaks(k)&&t!==spoken&&!$('kid').hidden){spoken=t;if(touched)speak(t)}};
 const done=()=>{const f=R.match(kid()).filter(c=>!kid().found.includes(c.n));if(!f.length)return;kid().found.push(...f.map(c=>c.n));say=`גיליתם שילוב: ${f[0].n}!`};
+/* touching the pet: rubbing tickles it, a tap throws it up. Only a pet that is not hungry feels like playing. */
+let giggle=0,under='';   // under: what the pet was doing before the tickle
+const sound=notes=>{if(!audio||!R.speaks(kid()))return;try{const t=audio.currentTime+.01;for(const [f,to,at,len,type,vol] of notes){const o=audio.createOscillator(),g=audio.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+len);g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(vol||.09,t+at+.012);g.gain.exponentialRampToValueAtTime(.0001,t+at+len);o.connect(g).connect(audio.destination);o.start(t+at);o.stop(t+at+len+.02);playing.push(o)}}catch(e){}};
+const beat=()=>{const N=[];for(let i=0;i<8;i++){const a=1.9+i*.667;N.push([130,46,a,.2,'sine',.2],[130,46,a+.42,.15,'sine',.12],[2400,1700,a+.333,.06,'triangle',.05]);if(i%2)N.push([330,392,a+.5,.12,'triangle',.05])}sound(N)};
+window.petTouch=(how,first)=>{if($('kid').hidden||mk||shop)return false;touched=true;wake();const own=fed===2&&!feast;
+  if(!fed){if(how==='tap'){spoken='';pet()}return false}
+  if(how==='tap'&&own){clearTimeout(giggle);const was=mood;mood='bounce';line='';say='';if(was!=='bounce'){$('fun').querySelectorAll('[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));pet()}if(window.petHop?petHop():true)sound([[240,620,0,.22,'triangle',.12]]);return true}
+  if(feast)return false;
+  if(mood!=='tickle'){const was=under=mood,had=line;mood='tickle';line='';pet();first=true;giggle=0;window.petTouch.back=()=>{if(mood!=='tickle')return;mood=was;line=had;pet(true)}}
+  if(first)sound([0,1,2,3,4].map(i=>[900+i*90,1250+i*70,.0+i*.13,.09,'triangle',.05]));
+  clearTimeout(giggle);giggle=setTimeout(window.petTouch.back,1900);return true};
 let dance=0;
-const party4=t=>{feast=1;say=t;party=0;clearInterval(dance);dance=setInterval(()=>{if(++feast>4){clearInterval(dance);feast=0;say='';party=0}else party++;if(!$('kid').hidden)child()},3600)};
+const party4=t=>{feast=1;say=t;clearInterval(dance);dance=setInterval(()=>{if(++feast>4){clearInterval(dance);feast=0;say=''}else party++;if(!$('kid').hidden)child()},3600)};
 const endParty=()=>{clearInterval(dance);feast=0;say=''};
 const after=k=>['grain','prot','veg','fruit','water'].find(s=>s!==slot&&(s==='water'?!k.box.water:!R.holds(S,k,s)&&R.options(S,k,s).length));
 const next=()=>{const n=after(kid());if(n)slot=n};
@@ -179,6 +197,7 @@ addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.p)endDrag()});
 $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,k=kid();
   touched=true;wake();if(b.id==='toParent'){hush();stopMake();return enter()}
   if(b.id==='hear')return void speak(now);
+  if(d.fun)return void petTouch(d.fun==='hop'?'tap':'rub',true);
   if(feast)endParty();
   if(d.ask==null)say='';kq='';const f=document.activeElement;if(f&&f.classList.contains('kq'))f.blur();
   if(mk&&b.closest('#make'))return makeClick(b,d,k);
@@ -202,11 +221,11 @@ $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     const v=R.put(S,k,slot,d.f);if(slot==='grain'){k.dish=null;if(v==='on'&&R.dishes(S,d.f).length){mk={d:{base:d.f,t:null,in:[]},st:'kind'};say=`${p.n}! מה מכינים?`;save();return child()}if(v==='on'){next();if(R.level(k)===1)say=`${p.n}! ${STEP[slot]}`}done()}
     else{say={on:`${p.n}! עוד משהו?`,off:'טוב, הורדתי.',full:'זה כבר מלא. אפשר להוציא משהו ולהחליף.'}[v]||'';if(v==='on')done();save();child();$('pick').scrollTop=y;return}}
   else if(d.g){k.g=d.g;k.c=d.g==='m'?'sky':'berry';k.a=d.g==='m'?'cap':'flower'}
-  else if(d.c)k.c=d.c;else if(d.a)k.a=d.a;
+  else if(d.c)k.c=d.c;else if(d.b)k.b=d.b;else if(d.play)mood=d.play;else if(d.a)k.a=d.a;
   else if(b.id==='clear'){k.dish=null;k.box={};slot='grain'}
   else if(b.id==='surprise'){k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.options(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
   else if(b.id==='done')k.done=!k.done;
-  save();child()});
+  save();child();if(d.play){line='';pet()}if(d.play==='hiphop')beat()});
 $('kid').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('kq'))return;kq=t.value;const k=kid(),el=$({'kq-p':'pick','kq-f':'fills','kq-s':'shelf'}[t.id]);el.innerHTML={'kq-p':pickList,'kq-f':fillList,'kq-s':shelfList}[t.id](k);el.scrollTop=0});
 // typing: the results stay above the keyboard
 $('kid').addEventListener('focusin',e=>{if(e.target.classList.contains('kq')&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>e.target.scrollIntoView({block:'start'}),250)});

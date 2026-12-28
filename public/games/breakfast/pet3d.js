@@ -74,7 +74,7 @@ const eyeM = new THREE.ShaderMaterial({uniforms: {gaze}, vertexShader: 'varying 
    c+=vec3(.5,.36,.27)*.35*smoothstep(.5,.0,distance(e.xy*vec2(.8,1.5),g.xy*.5+vec2(0.,-.72)));
    float f=pow(1.-max(dot(normalize(n),normalize(-p)),0.),3.); c+=f*.12; gl_FragColor=vec4(min(c,1.),1.); }`});
 const eye = s => { const g = grp(pet, s * .37, .17, .83); g.add(new THREE.Mesh(new THREE.SphereGeometry(.305, 48, 36), eyeM));
-  const lid = grp(g), dome = new THREE.Mesh(new THREE.SphereGeometry(.325, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), lidM); lidM.side = THREE.DoubleSide; lid.add(dome, fur(V(.325, .325, .325), .06, 3, 3400, .008)); return {lid}; };
+  const lid = grp(g), dome = new THREE.Mesh(new THREE.SphereGeometry(.325, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), lidM); lidM.side = THREE.DoubleSide; lid.add(dome, fur(V(.325, .325, .325), .06, 3, 3400, .008)); const joy = new THREE.Mesh(new THREE.TorusGeometry(.17, .026, 8, 24, Math.PI), ink); joy.position.set(0, -.07, .39); joy.visible = false; g.add(joy); return {lid, joy}; };
 const aL = arm(-1), aR = arm(1), fL = foot(-1), fR = foot(1), eL = ear(-1), eR = ear(1), yL = eye(-1), yR = eye(1);
 pet.add(ball(.09, ink, 0, -.03, 1.06, 1, .7, .7));
 const flat = (sh, m, z) => { const e = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: .02, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 3, curveSegments: 24}), m); e.position.z = z; return e; };
@@ -102,6 +102,19 @@ const soccer = grp(scene); soccer.add(ball(.3, white)); soccer.visible = false;
 { const p = new THREE.IcosahedronGeometry(1).attributes.position, seen = new Set(), up = V(0, 0, 1);
   for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), k = v.toArray().map(n => n.toFixed(1)).join(); if (seen.has(k)) continue; seen.add(k);
     const c = new THREE.Mesh(new THREE.CircleGeometry(.1, 5), ink); c.position.copy(v).multiplyScalar(.293); c.quaternion.setFromUnitVectors(up, v); c.position.multiplyScalar(1.03); soccer.add(c); } }
+// props for the games; each one is shown only in its own mood
+const prop = {}, toy = k => { const g = prop[k] = grp(scene); g.visible = false; return g; };
+const box3 = (g, w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
+const cyl = (g, r, h, m, x, y, z, rx = 0, rz = 0) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), m); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); g.add(c); return c; };
+const rope = grp(toy('rope'));   // half an ellipse from hand to hand; it is stretched to clear the ears above and the floor below
+{ const pts = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI; pts.push(V(-1.5 * Math.cos(a) * (1 + .12 * Math.sin(a)), -Math.sin(a), 0)); } rope.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .028, 8), mat(0xd98f7a, 40))); }
+const grips = [-1, 1].map(s => cyl(prop.rope, .05, .3, mat(0x7f9fb5, 60), s * 1.5, 0, 0, 0, s * .9));
+const hoop = grp(toy('hula')); hoop.add(new THREE.Mesh(new THREE.TorusGeometry(1.52, .055, 12, 80), mat(0xe0a35e, 70)));
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, c = new THREE.Mesh(new THREE.TorusGeometry(1.52, .058, 12, 6, .22), mat(0xfaf3e6, 70)); c.rotation.z = a; hoop.add(c); }
+const balloon = grp(toy('balloon')); { const m = mat(0xd98a94, 110); balloon.add(ball(.38, m, 0, 0, 0, 1, 1.16, 1)); const k = new THREE.Mesh(new THREE.ConeGeometry(.07, .1, 12), m); k.position.y = -.47; balloon.add(k, ball(.07, new THREE.MeshBasicMaterial({color: 0xf8dfe1}), -.15, .2, .3, .8, 1.4, .4)); cyl(balloon, .008, .5, mat(0xb8ada4), 0, -.75, 0); }
+const deck = grp(toy('skate')); { const m = mat(0xc89a6c, 40), w = mat(0xf1e6d2, 40), k = mat(0x7d9cb3, 60); box3(deck, 1.7, .07, .62, m, 0, 0, 0); for (const s of [-1, 1]) { cyl(deck, .31, .07, m, s * .85, .0, 0); for (const z of [-.24, .24]) cyl(deck, .11, .12, w, s * .55, -.15, z, Math.PI / 2); box3(deck, .12, .08, .4, k, s * .55, -.09, 0); } }
+const radio = grp(toy('hiphop')); radio.position.set(1.5, -.86, -.35); radio.rotation.y = -.25; const cones = [];
+{ const m = mat(0x8a9fb0, 40), d = mat(0x4b4a50, 30), l = mat(0xe9dfd0, 60); box3(radio, 1.15, .66, .36, m, 0, 0, 0); for (const s of [-1, 1]) { cyl(radio, .22, .05, l, s * .33, -.06, .18, Math.PI / 2); cones.push(cyl(radio, .16, .06, d, s * .33, -.06, .2, Math.PI / 2)); box3(radio, .05, .2, .07, l, s * .48, .42, 0); } box3(radio, 1.01, .05, .07, l, 0, .52, 0); box3(radio, .34, .1, .03, l, 0, .22, .18); }
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {o: {value: .3}},
   vertexShader: 'varying vec2 u; void main(){u=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'varying vec2 u; uniform float o; void main(){gl_FragColor=vec4(.16,.13,.12,o*smoothstep(.5,.08,length(u)));}'}));
@@ -109,7 +122,8 @@ shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.27; scene.add(shadow);
 
 // pose targets per mood; angles in radians
 const S = Math.sin, PI = Math.PI;
-const rest = {x: 0, y: 0, sq: 1, rz: 0, ry: 0, l: -.25, r: .25, ear: .28, lid: -1.15, foot: 0, tilt: 0};
+const TURN = 7.6, ease = x => x * x * (3 - 2 * x);   // speed of the skipping rope
+const rest = {x: 0, y: 0, sq: 1, rz: 0, ry: 0, l: -.25, r: .25, ear: .28, lid: -1.15, foot: 0, fl: 0, tilt: 0};
 const POSE = {
   tired: t => ({sq: .955 + .02 * S(t * 1.5), l: -.08, r: .08, ear: 1.25, lid: -.3 + .13 * S(t * .8), rz: .05 * S(t * .75), tilt: .1}),
   hungry: t => { const k = t % 1.9 < .6 ? S(t * 42) : 0; return {x: k * .03, sq: 1 + k * .015, l: .55, r: -.55, ear: .6}; },
@@ -117,28 +131,50 @@ const POSE = {
   soccer: t => { const p = t % 1.1 / 1.1, k = Math.max(0, S((p + .15) * PI * 2)) * (p < .35 || p > .85 ? 1 : 0); return {rz: .1 * k, sq: 1 + .03 * S(p * PI * 2), foot: k, l: -.9, r: .8, ry: -.15}; },
   dance: t => ({x: .34 * S(t * 5), y: .16 * Math.abs(S(t * 5)), rz: -.2 * S(t * 5), ry: .45 * S(t * 2.5), l: -1.7 + .7 * S(t * 10), r: 1.7 + .7 * S(t * 10), ear: .3 + .2 * S(t * 10)}),
   jump: t => { const p = t % .95 / .95, a = p < .2 ? 0 : S((p - .2) / .8 * PI); return {y: .62 * a, sq: p < .2 ? 1 - .2 * S(p / .2 * PI) : 1 + .06 * a, l: -.4 - 2 * a, r: .4 + 2 * a, ear: .1 + .6 * a}; },
-  silly: t => { const p = t % 3 / 3, e = p < .45 ? (1 - Math.cos(p / .45 * PI)) / 2 : p < .55 ? 1 : (1 + Math.cos((p - .55) / .45 * PI)) / 2; return {x: -.4 + .8 * e, spin: -2 * PI * e, y: .16 * S(e * PI), l: -2.2 + .3 * S(t * 16), r: 2.2 + .3 * S(t * 16), ear: .5 + .4 * S(t * 13)}; }
+  silly: t => { const p = t % 3 / 3, e = p < .45 ? (1 - Math.cos(p / .45 * PI)) / 2 : p < .55 ? 1 : (1 + Math.cos((p - .55) / .45 * PI)) / 2; return {x: -.4 + .8 * e, spin: -2 * PI * e, y: .16 * S(e * PI), l: -2.2 + .3 * S(t * 16), r: 2.2 + .3 * S(t * 16), ear: .5 + .4 * S(t * 13)}; },
+  bounce: t => ({sq: 1 + .025 * S(t * 4), l: -1.5 + .15 * S(t * 5), r: 1.5 - .15 * S(t * 5), ear: .2}),
+  tickle: t => ({x: .05 * S(t * 31), y: .05 * Math.abs(S(t * 13)), rz: .15 * S(t * 11), sq: .97 + .035 * S(t * 23), l: .5 + .3 * S(t * 27), r: -.5 + .3 * S(t * 24), ear: .5 + .35 * S(t * 19), foot: Math.max(0, S(t * 14)), fl: Math.max(0, -S(t * 14)), lid: S(t * 3.4) > -.35 ? 1.25 : -1, tilt: -.12}),
+  rope: t => { const up = Math.max(0, Math.cos(t * TURN)); return {y: .42 * up, sq: 1 - .09 * Math.max(0, Math.cos(t * TURN - 2.1)) + .05 * up, l: -.95 + .12 * S(t * TURN), r: .95 - .12 * S(t * TURN), ear: .25 + .5 * up}; },
+  // four beats of steps with crossing arms, then a spin on the head
+  hiphop: t => { const q = t % 8.4, b = q * 1.5 * PI, w = S(b / 2), step = Math.tanh(3 * w) / Math.tanh(3);
+    if (q > 5.6) { const a = q - 5.6, k = Math.min(1, a / .45, (2.8 - a) / .45), e = k * k * (3 - 2 * k); return {y: .5 * S(e * PI) + .26 * e, spin: PI * e, whirl: Math.max(0, a - .45) < 1.9 ? 2 * PI * 3 * ease(Math.max(0, a - .45) / 1.9) : 0, l: -1.5, r: 1.5, ear: 1.5, foot: .5 + .5 * S(t * 12), fl: .5 - .5 * S(t * 12)}; }
+    return {x: .3 * step, y: .1 * Math.abs(S(b)), sq: 1 - .07 * Math.abs(Math.cos(b)), rz: -.13 * step, ry: .4 * step, l: step > 0 ? -2.3 : .55, r: step > 0 ? -.55 : 2.3, ear: .3 + .25 * Math.abs(S(b)), foot: Math.max(0, -step) * .5, fl: Math.max(0, step) * .5, tilt: .08 * S(b)}; },
+  hula: t => ({x: .13 * S(t * 7), rz: .08 * Math.cos(t * 7), ry: .16 * Math.cos(t * 7), l: -2.35 + .15 * S(t * 7), r: 2.35 + .15 * S(t * 7), sq: 1 + .015 * S(t * 14), ear: .3 + .12 * S(t * 7)}),
+  balloon: t => { const q = t % 2.4 / 2.4, a = Math.max(0, 1 - Math.min(q, 1 - q) * 9), b = Math.max(0, 1 - Math.abs(q - .5) * 9); return {x: -.12 + .24 * (1 - Math.cos(q * 2 * PI)) / 2, y: .16 * Math.max(a, b), l: -.5 - 1.9 * a, r: .5 + 1.9 * b, rz: .08 * a - .08 * b, ear: .25 + .2 * Math.max(a, b)}; },
+  skate: t => { const p = t % 3.2 / 3.2, h = p > .62 && p < .84 ? S((p - .62) / .22 * PI) : 0; return {x: .42 * S(t * 1.96), y: .3 + .36 * h, rz: -.1 * Math.cos(t * 1.96), ry: .45, l: -1.4 + .2 * S(t * 6) - .7 * h, r: 1.4 + .2 * S(t * 6) + .7 * h, sq: 1 - .05 * S(t * 4) * (h ? 0 : 1), ear: .5 + .1 * S(t * 9) + .4 * h}; }
 };
 const cur = {...rest}; let lastX = 0, dens = 1, turn = 0, turnTo = 0, last = 0, furKey = '', lookX = 0, lookY = 0, raf = 0, seen = true, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+let hop = 0, vy = 0, land = 0, taps = 0, flip = 0;   // a tap throws the pet up; every third quick tap adds a somersault
+window.petHop = () => { if (still.matches || hop > .55) return false; vy = 4.4; land = 0; if (++taps % 3 === 0 && !flip) flip = .001; return true; };
 const frame = (ms, snap) => {
-  const st = window.petState, t = still.matches ? .3 : ms / 1000, dt = Math.min(.05, t - last || .016); last = t;
+  const st = window.petState, t = still.matches ? .3 : ms / 1000, dt = Math.max(0, Math.min(.05, t - last || .016)); last = t;
   const P = {...rest, ...POSE[st.mood](t)}, f = snap || still.matches ? 1 : 1 - Math.exp(-dt * 16);
+  if (vy || hop > 0) { vy -= 14 * dt; hop += vy * dt; if (hop <= 0) { hop = 0; land = Math.min(.26, -vy * .055); vy = vy < -2.4 ? -vy * .4 : 0; } } else if (!flip) land < .01 && (land = 0);
+  land *= Math.exp(-dt * 8); if (flip) { flip += dt * 2 * PI / .62; if (flip >= 2 * PI) flip = 0; }
   for (const k in rest) cur[k] += (P[k] - cur[k]) * f;
   if (furKey !== st.fur.join()) { furKey = st.fur.join(); tint.base.value.set(st.fur[0]); tint.dark.value.set(st.fur[1]); tint.light.value.set(st.fur[2]); lidM.color.set(st.fur[0]); }
   hat.value = st.acc === 'cap' ? .7 : st.acc === 'crown' ? .9 : 0;
   for (const k in A) A[k].visible = k === st.acc;
   turn += (turnTo - turn) * f; sway.value = still.matches ? 0 : .12 * S(t * 1.7) - 1.4 * (cur.x - lastX); lastX = cur.x;
-  root.position.x = cur.x; root.position.y = -1.25 + cur.y; root.scale.set(1 / Math.sqrt(cur.sq), cur.sq, 1 / Math.sqrt(cur.sq));
-  root.rotation.y = turn + cur.ry; pet.rotation.z = cur.rz + (P.spin || 0); pet.rotation.x = cur.tilt;
+  root.position.x = cur.x; const sq = cur.sq * (1 - land) * (1 + Math.max(-.08, Math.min(.08, vy * .02))), high = cur.y + hop; root.position.y = -1.25 + high; root.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  root.rotation.y = turn + cur.ry + (P.whirl || 0); pet.rotation.z = cur.rz + (P.spin || 0) - flip; pet.rotation.x = cur.tilt;
   aL.rotation.z = cur.l; aR.rotation.z = cur.r; eL.rotation.z = cur.ear; eR.rotation.z = -cur.ear;
   fR.position.y = -1.07 + .3 * cur.foot; fR.position.z = .3 + .35 * cur.foot; fR.rotation.x = -.5 * cur.foot;
+  fL.position.y = -1.07 + .3 * cur.fl; fL.position.z = .3 + .35 * cur.fl; fL.rotation.x = -.5 * cur.fl;
   const b = !still.matches && t % 4.3 < .14 ? 1.35 : cur.lid; yL.lid.rotation.x = yR.lid.rotation.x = b; yL.lid.rotation.z = st.mood === 'tired' ? .42 : 0; yR.lid.rotation.z = -yL.lid.rotation.z;
-  const party = ['soccer', 'dance', 'jump', 'silly'].includes(st.mood);
+  yL.joy.visible = yR.joy.visible = st.mood === 'tickle' && cur.lid > .6;
+  const party = !['tired', 'hungry'].includes(st.mood);
   gaze.value.set(lookX, -lookY, 1);
-  smile.visible = party || st.mood === 'happy'; oh.visible = !smile.visible; tongue.visible = st.mood === 'silly'; oh.scale.setScalar(st.mood === 'tired' ? 1.25 : 1);
+  smile.visible = party; oh.visible = !smile.visible; tongue.visible = st.mood === 'silly' || st.mood === 'tickle'; oh.scale.setScalar(st.mood === 'tired' ? 1.25 : 1);
   soccer.visible = st.mood === 'soccer';
   if (soccer.visible) { const p = still.matches ? .5 : t % 1.1 / 1.1; soccer.position.set(.62, -.72 + 1.75 * 4 * p * (1 - p), 1.25); soccer.rotation.set(t * 5, t * 2, 0); }
-  shadow.position.x = cur.x; shadow.scale.setScalar(1 - cur.y * .35); shadow.material.uniforms.o.value = .32 - cur.y * .2;
+  for (const k in prop) prop[k].visible = k === st.mood;
+  if (st.mood === 'rope') { const a = t * TURN, y = -.27 + cur.y, z = .3, c = Math.cos(a); prop.rope.position.set(cur.x, y, z); rope.rotation.x = -a; rope.scale.y = c > 0 ? 1.45 + .0 * c : 1.45 - .75 * c; }
+  if (st.mood === 'hula') { hoop.position.set(-.16 * S(t * 7), -.6 + .04 * S(t * 3), .16 * Math.cos(t * 7)); hoop.rotation.set(PI / 2 + .09 * Math.cos(t * 7), .09 * S(t * 7), -t * 7); }
+  if (st.mood === 'balloon') { const q = t % 2.4 / 2.4, e = q < .5 ? q * 2 : 2 - q * 2, u = q * 2 % 1; balloon.position.set(-1.18 + 2.36 * e, 1 + 2.2 * u * (1 - u), .55); balloon.rotation.z = .25 * S(t * 2.6); }
+  if (st.mood === 'skate') { deck.position.set(cur.x, -1.27 + .26 + Math.max(0, cur.y - .3) * .92, .12); deck.rotation.set(0, cur.ry * .5, cur.y > .32 ? .16 : 0); }
+  if (st.mood === 'hiphop') { const k = 1 + .16 * Math.abs(S(t * 1.5 * PI)); cones.forEach(c => c.scale.set(k, 1, k)); radio.scale.setScalar(.97 + .03 * k); }
+  shadow.position.x = cur.x; shadow.scale.setScalar(Math.max(.4, 1 - high * .35)); shadow.material.uniforms.o.value = Math.max(.08, .32 - high * .2);
   gl.render(scene, cam);
 };
 const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h;
@@ -152,10 +188,15 @@ const io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting
 document.addEventListener('visibilitychange', run); still.addEventListener('change', run);
 window.petChanged = () => { if (still.matches) frame(0, true); };
 // drag sideways to turn the pet; it turns back when released
-let from = null;
-canvas.addEventListener('pointerdown', e => { from = e.clientX - turnTo * 110; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); lookX = ((e.clientX - r.left) / r.width - .5) * .5; lookY = ((e.clientY - r.top) / r.height - .5) * .35; if (from !== null) { turnTo = (e.clientX - from) / 110; petChanged(); } });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { from = null; turn -= Math.round(turnTo / (2 * PI)) * 2 * PI; turnTo = 0; petChanged(); });
+// A tap, or rubbing back and forth on the body, is reported to the app, which decides what the pet feels like doing.
+let from = null, down = null;
+const onPet = e => { const r = canvas.getBoundingClientRect(); return Math.abs(e.clientX - r.left - r.width / 2) < r.height * .42; };
+canvas.addEventListener('pointerdown', e => { from = e.clientX - turnTo * 110; down = {x: e.clientX, y: e.clientY, on: onPet(e), last: e.clientX, dir: 0, turns: 0, rub: false, far: false}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); lookX = ((e.clientX - r.left) / r.width - .5) * .5; lookY = ((e.clientY - r.top) / r.height - .5) * .35; if (from === null) return;
+  if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) down.far = true;
+  const dx = e.clientX - down.last; if (Math.abs(dx) > 7) { const d = Math.sign(dx); if (down.dir && d !== down.dir) down.turns++; down.dir = d; down.last = e.clientX; if (down.on && down.turns >= 2) { const first = !down.rub; if (window.petTouch && petTouch('rub', first)) down.rub = true; } }
+  if (down.rub) turnTo = 0; else turnTo = (e.clientX - from) / 110; petChanged(); });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { if (n === 'pointerup' && down && down.on && !down.far && window.petTouch) petTouch('tap'); from = down = null; turn -= Math.round(turnTo / (2 * PI)) * 2 * PI; turnTo = 0; petChanged(); });
 size(); run();
 }
 }
