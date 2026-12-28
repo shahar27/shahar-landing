@@ -26,6 +26,7 @@ const pic=(p,w)=>w?`<img src="food/water.webp" alt="" width="200" height="200">`
 // small line pictures, so that children who do not read yet can choose too
 const ICO={tickle:'M20 4C12 4 7 9 7 16l-3 4M7 16c7 1 12-4 13-12M10 13l5-5',hop:'M12 14V4M8 8l4-4 4 4M5 20h14M8 17h8',rope:'M5 3v6M19 3v6M5 9c0 15 14 15 14 0',hiphop:'M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 9V5h10v4M10.5 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 14.500a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',hula:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',balloon:'M18 9c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 12 0zM12 16c-2 2 2 4 0 6',skate:'M2 8c1 3 3 4 5 4h10c2 0 4-1 5-4M9 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',soccer:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l4 3-1.5 4.500h-5L8 11zM12 8V3M16 11l4.6-1.500M14.5 15.500l3 4M9.5 15.500l-3 4M8 11 3.400 9.5',dance:'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',jump:'M3 19c1-10 7-10 8 0M11 19c1-7 5-7 6 0M17 19c0-4 3-4 4-1',silly:'M20 12a8 8 0 1 1-2.5-5.800M20 3v5h-5',hear:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12',box:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 12h18M9 12v7M13 5v7',cart:'M2 4h3l3 11h9l3-8H6M10 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',play:'M8 5v14l11-7z',lucky:'M12 3l2.5 6.500L21 12l-6.5 2.500L12 21l-2.5-6.500L3 12l6.5-2.500z',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',undo:'M4 9h10a5 5 0 0 1 0 11H8M8 5 4 9l4 4'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
+const SAME=f=>`כבר יש ${f} בקופסה. בואו נגוון!`,DIM=f=>f?`<small>כבר יש ${f}</small>`:'';
 const FULL='זה כבר מלא.',SWAP=FULL+' אפשר להוציא משהו ולהחליף.',FG={extra:'ממרחים וטעמים',prot:'גבינות, ביצים ועוד',veg:'ירקות',fruit:'פרי, טעים עם גבינה לבנה או חמאת בוטנים'};
 const seekBox=(id,label)=>`<input id="${id}" class="kq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${label}" placeholder="${label}" value="${esc(kq)}">`;
 const NONE=()=>`<p>${kq?'לא מצאנו משהו שמתחיל כך.':'אין כרגע משהו מתאים כאן. אפשר להמשיך הלאה.'}</p>`;
@@ -88,7 +89,7 @@ const art=(d,open)=>{const L=d.in.map(id=>R.FILL.get(id)).filter(Boolean).map(x=
   return `<span class="art ${d.t==='pita'?'pit':''} ${open?'':'shut'} ${!open&&R.DISH[d.t].hot?'hot':''}">${inside}</span>`};
 /* the microwave: slices of yellow cheese become a crisp snack, which goes to the protein compartment */
 const CRISP='חטיף גבינה',SPOT=[[[27,27]],[[4,27],[50,27]],[[4,5],[50,5],[27,49]],[[4,5],[50,5],[4,49],[50,49]]];
-const canCrisp=k=>R.inside(k.box,'prot').includes(CRISP)||R.options(S,k,'prot').some(p=>p.id===CRISP);
+const canCrisp=k=>R.inside(k.box,'prot').includes(CRISP)||R.offers(S,k,'prot').some(p=>p.id===CRISP);
 const crisps=(n,look)=>`<span class="art">${(SPOT[n-1]||[]).map(([x,y])=>im(look,'pk',`left:${x}%;top:${y}%`)).join('')}</span>`;
 const crispStart=()=>{mk={d:{t:'crisp',n:0},st:'fill'};say='כמה פרוסות נשים?'};
 const micro=()=>{const n=mk.d.n;
@@ -97,7 +98,7 @@ const micro=()=>{const n=mk.d.n;
   paint($('make'),`<div class="board" id="board"><button id="bd" data-last ${n?'':'disabled'} aria-label="${n?'להוריד פרוסה, יש '+n:'עוד ריק'}">${crisps(n,'chs1')}</button></div><p class="hint"><b>${n} מתוך ${R.MAX_CRISP}.</b> לוחצים, או גוררים פרוסות פנימה. אפשר גם החוצה.</p>
   <div class="pick" id="fills"><button id="fl-slice" data-slice aria-pressed="false">${im('chs1')}פרוסת גבינה</button></div><div class="row" style="margin-top:10px"><button id="mk-go" class="main" ${n?'':'disabled'}>למיקרו!</button><button id="mk-back">חזרה</button></div>`)};
 const SHOW={sand:['חסה','עגבנייה'],toast:['גבינה צהובה','עגבנייה'],pita:['חסה','עגבנייה','מלפפון'],pizza:['רוטב עגבניות','גבינה צהובה','זיתים'],wrap:['חסה','עגבנייה']};
-const fillList=k=>R.seek(R.fillings(S,k,mk.d),kq).map((p,i,L)=>`${!kq&&(!i||L[i-1].slot!==p.slot)?`<p class="or"><b>${FG[p.slot]}</b></p>`:''}<button id="fl-${esc(p.id)}" data-fill="${esc(p.id)}" aria-pressed="${mk.d.in.includes(p.id)}"><img src="make/${R.FILL.get(p.id).look}.webp" alt="" width="200" height="200">${esc(p.n)}</button>`).join('')||NONE();
+const fillList=k=>R.seek(R.fillings(S,k,mk.d),kq).map((p,i,L)=>`${!kq&&(!i||L[i-1].slot!==p.slot)?`<p class="or"><b>${FG[p.slot]}</b></p>`:''}<button id="fl-${esc(p.id)}" data-fill="${esc(p.id)}" class="${mk.d.in.includes(p.id)||!R.outside(k,p.id)?'':'dim'}" aria-pressed="${mk.d.in.includes(p.id)}"><img src="make/${R.FILL.get(p.id).look}.webp" alt="" width="200" height="200">${esc(p.n)}${DIM(mk.d.in.includes(p.id)?'':R.outside(k,p.id))}</button>`).join('')||NONE();
 let back=null;   // the box before it was emptied or filled by surprise
 const kitchen=k=>{if(mk.d.t==='crisp')return micro();const d=mk.d,D=d.t&&R.DISH[d.t];
   if(mk.st==='kind')return paint($('make'),`<p class="hint"><b>מה מכינים?</b></p><div class="kinds">${R.dishes(S,d.base).map(t=>`<button id="mk-${t}" data-kind="${t}">${art({base:d.base,t,in:SHOW[t]})}<b>${R.DISH[t].n}</b></button>`).join('')}${canCrisp(k)&&!R.inside(k.box,'prot').includes(CRISP)?`<button id="mk-crisp">${crisps(4,'crispl')}<b>${CRISP} במיקרו</b></button>`:''}</div><button id="mk-skip" style="margin-top:12px">בלי להרכיב</button>`);
@@ -115,7 +116,7 @@ const crispClick=(b,d,k)=>{const c=mk.d;
   else if(b.id==='mk-go')heat('לתוך המיקרו! מחכים שיתחמם.','דינג! מוכן! אחרי שמתקרר זה נהיה קריספי.');
   else if(b.id==='mk-more'){mk.st='fill';say='כמה פרוסות נשים?'}
   else{let v='';if(b.id==='mk-box'&&!R.inside(k.box,'prot').includes(CRISP))v=R.put(S,k,'prot',CRISP);
-    if(v==='full')say=SWAP;else{const bread=k.box.grain&&!k.dish&&mk.bread;stopMake();slot='prot';say=b.id==='mk-box'?'איזו יצירה!':'';if(bread){mk={d:{base:k.box.grain,t:null,in:[]},st:'kind'};say='מה מכינים?'}else if(v==='on'){mood='';done()}}}
+    if(v==='full')say=SWAP;else{const bread=k.box.grain&&!k.dish&&mk.bread;stopMake();slot='prot';say=b.id==='mk-box'?'איזו יצירה!':'';if(bread){mk={d:{base:k.box.grain,t:null,in:[]},st:'kind'};say='מה מכינים?'}else if(v==='on'||v==='swap'){mood='';done()}}}
   save();child()};
 const makeClick=(b,d,k)=>{
   if(b.id==='mk-crisp'){crispStart();mk.bread=true;return child()}
@@ -123,15 +124,15 @@ const makeClick=(b,d,k)=>{
   if(d.kind){mk.d.t=d.kind;mk.d.in=[];mk.st='fill';say=`${R.DISH[d.kind].n}! ${d.kind==='pizza'?'מה נשים על הפיצה?':'מה נשים בפנים?'}`}
   else if(b.id==='mk-skip'){stopMake();k.dish=null;say='';next();if(R.level(k)===1)say=STEP[slot]}
   else if(b.id==='mk-back'){mk.st='kind';say='מה מכינים?'}
-  else if(d.fill||'last' in d){const id=d.fill||mk.d.in[mk.d.in.length-1],x=$('fills').scrollTop,v=id&&R.fill(S,k,mk.d,id);say={on:`${find(id).n}! ${R.moreIn(S,k,mk.d)?'עוד משהו?':FULL}`,off:'טוב, הורדתי.',full:SWAP}[v]||'';child();$('fills').scrollTop=x;return}
+  else if(d.fill||'last' in d){const id=d.fill||mk.d.in[mk.d.in.length-1],x=$('fills').scrollTop,v=id&&R.fill(S,k,mk.d,id);say={on:`${find(id).n}! ${R.moreIn(S,k,mk.d)?'עוד משהו?':FULL}`,swap:`${find(id).n}! החלפנו, כדי לגוון.`,same:SAME(R.outside(k,id)),off:'טוב, הורדתי.',full:SWAP}[v]||'';child();$('fills').scrollTop=x;return}
   else if(b.id==='mk-go'){if(R.DISH[mk.d.t].hot){heat('לתוך התנור! מחכים שיתחמם.','דינג! מוכן! איזה ריח טוב.')}else{mk.st='ready';say='איזו יצירה!'}}
   else if(b.id==='mk-more'){mk.st='fill';say='מה נשים בפנים?'}
-  else if(b.id==='mk-box'){k.dish={base:mk.d.base,t:mk.d.t,in:[...mk.d.in]};stopMake();const s=['veg','prot','fruit'].find(s=>!k.box[s]&&R.options(S,k,s).length);if(s)slot=s;else next();say=s?'איזו יצירה! מה נוסיף בצד?':'איזו יצירה!';mood='';done()}
+  else if(b.id==='mk-box'){k.dish={base:mk.d.base,t:mk.d.t,in:[...mk.d.in]};stopMake();const s=['veg','prot','fruit'].find(s=>!k.box[s]&&R.offers(S,k,s).length);if(s)slot=s;else next();say=s?'איזו יצירה! מה נוסיף בצד?':'איזו יצירה!';mood='';done()}
   save();child()};
 // The current compartment first; while searching, everything else at home too, and it goes to its own compartment.
 const pickList=k=>{if(slot==='water')return `<button id="p-w" data-water aria-pressed="${!!k.box.water}">${pic({},1)}מים</button>`;
-  const O=R.options(S,k,slot),L=kq?R.seek([...O,...Object.keys(SL).filter(s=>s!=='water'&&s!==slot).flatMap(s=>R.options(S,k,s).filter(p=>p.slot===s&&!O.includes(p)&&!O.some(x=>x.id===p.id)))],kq):O;let veg=false;
-  return L.map(p=>{const or=!kq&&slot==='fruit'&&p.slot==='veg'&&!veg;if(or)veg=true;const at=R.takes(slot,p)?slot:p.slot;return `${or?'<p class="or"><b>או עוד ירקות</b></p>':''}<button id="p-${esc(p.id)}" data-f="${esc(p.id)}" aria-pressed="${R.inside(k.box,at).includes(p.id)}">${pic(p)}${esc(p.n)}</button>`}).join('')+asks(k,L.length)};
+  const O=R.options(S,k,slot),L=kq?R.seek([...O,...Object.keys(SL).filter(s=>s!=='water'&&s!==slot).flatMap(s=>R.options(S,k,s).filter(p=>p.slot===s&&!O.includes(p)&&!O.some(x=>x.id===p.id)))],kq):[...O.filter(p=>!R.rival(k,slot,p.id)),...O.filter(p=>R.rival(k,slot,p.id))];let veg=false;
+  return L.map(p=>{const or=!kq&&slot==='fruit'&&p.slot==='veg'&&!veg;if(or)veg=true;const at=R.takes(slot,p)?slot:p.slot,on=R.inside(k.box,at).includes(p.id),f=on?'':R.rival(k,at,p.id);return `${or?'<p class="or"><b>או עוד ירקות</b></p>':''}<button id="p-${esc(p.id)}" data-f="${esc(p.id)}" class="${f?'dim':''}" aria-pressed="${on}">${pic(p)}${esc(p.n)}${DIM(f)}</button>`}).join('')+asks(k,L.length)};
 // searched for something that is not at home: it can go straight into the supermarket cart
 const asks=(k,some)=>{const A=kq&&S.cap?R.seek(R.shelf(S,k),kq).slice(0,8):[];return A.length?`<p class="or"><b>${some?'ומה שאין בבית, אפשר':'אין בבית עכשיו. אפשר'} לבקש מהסופר:</b></p>`+A.map(p=>`<button id="aq-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}</button>`).join(''):some?'':NONE()};
 const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid(),open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
@@ -187,7 +188,7 @@ window.petTouch=(how,first)=>{if($('kid').hidden||mk||shop)return false;touched=
 let dance=0;
 const party4=t=>{feast=1;say=t;clearInterval(dance);dance=setInterval(()=>{if(++feast>4){clearInterval(dance);feast=0;say=''}else party++;if(!$('kid').hidden)child()},3600)};
 const endParty=()=>{clearInterval(dance);feast=0;say=''};
-const after=k=>['grain','prot','veg','fruit','water'].find(s=>s!==slot&&(s==='water'?!k.box.water:!R.holds(S,k,s)&&R.options(S,k,s).length));
+const after=k=>['grain','prot','veg','fruit','water'].find(s=>s!==slot&&(s==='water'?!k.box.water:!R.holds(S,k,s)&&R.offers(S,k,s).length));
 const next=()=>{const n=after(kid());if(n)slot=n};
 /* dragging: from the shelf into the box, or out of the box to take it away. A plain tap still works, also from a keyboard. */
 let drag=null,justDragged=false,later2=0;
@@ -233,14 +234,15 @@ $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.s){slot=d.s;if(slot!=='water'&&slot!=='grain'&&R.inside(k.box,slot).length>=R.ROOM[slot])say=SWAP;if(d.s==='water')k.box.water?delete k.box.water:k.box.water=true}
   else if('water' in d)k.box.water?delete k.box.water:k.box.water=true;
   else if(b.id==='nx'){next();if(R.level(k)===1)say=STEP[slot]}
-  else if(d.f){const p=find(d.f),y=$('pick').scrollTop;if(!R.takes(slot,p))slot=p.slot;if(d.f===CRISP&&!R.inside(k.box,'prot').includes(CRISP)){crispStart();return child()}
+  else if(d.f){const p=find(d.f),y=$('pick').scrollTop;if(!R.takes(slot,p))slot=p.slot;const twin=R.inside(k.box,slot).includes(d.f)?'':R.rival(k,slot,d.f);if(twin){say=SAME(twin);child();$('pick').scrollTop=y;return}
+    if(d.f===CRISP&&!R.inside(k.box,'prot').includes(CRISP)){crispStart();return child()}
     const v=R.put(S,k,slot,d.f);if(slot==='grain'){k.dish=null;if(v==='on'&&R.dishes(S,d.f).length){mk={d:{base:d.f,t:null,in:[]},st:'kind'};say=`${p.n}! מה מכינים?`;save();return child()}if(v==='on'){next();if(R.level(k)===1)say=`${p.n}! ${STEP[slot]}`}done()}
-    else{say={on:`${p.n}! ${R.more(S,k,slot)?'עוד משהו?':FULL}`,off:'טוב, הורדתי.',full:SWAP}[v]||'';if(v==='on')done();save();child();$('pick').scrollTop=y;return}}
+    else{say={on:`${p.n}! ${R.more(S,k,slot)?'עוד משהו?':FULL}`,swap:`${p.n}! החלפנו, כדי לגוון.`,same:SAME(R.rival(k,slot,d.f)),off:'טוב, הורדתי.',full:SWAP}[v]||'';if(v==='on'||v==='swap')done();save();child();$('pick').scrollTop=y;return}}
   else if(d.g){k.g=d.g;k.c=d.g==='m'?'sky':'berry';k.a=d.g==='m'?'cap':'flower'}
   else if(d.c)k.c=d.c;else if(d.b)k.b=d.b;else if(d.play)mood=d.play;else if(d.a)k.a=d.a;
   else if(b.id==='undo'){if(back&&back.k===k.id&&R.fits(S,k,back.box,back.dish)){k.box=back.box;k.dish=back.dish}back=null;mood=''}
   else if(b.id==='clear'){back=was;k.dish=null;k.box={};slot='grain'}
-  else if(b.id==='surprise'){if(Object.keys(k.box).length)back=was;k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.options(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
+  else if(b.id==='surprise'){if(Object.keys(k.box).length)back=was;k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.offers(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
   else if(b.id==='done')k.done=!k.done;
   save();child();if(b.id==='done'&&k.done)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});   // the pet celebrates at the top
   if(d.play){line='';pet()}if(d.play==='hiphop')beat()});
