@@ -24,10 +24,13 @@ const C=[['לחמים ודגנים','אנרגיה',P(`לחם חיטה מלאה|�
 פנקייק שיבולת שועל ובננה|גלוטן, ביצים
 מאפינס ירקות מקמח מלא|גלוטן, ביצים`)],
 ['חלבון','בנייה',P(`ביצה קשה|ביצים|לשמור בקירור
+ביצה מקושקשת|ביצים|לשמור בקירור
 חביתה|ביצים|לשמור בקירור
+ביצת עין|ביצים|לטגן עד שגם החלמון קשה, לשמור בקירור
 קוטג'|חלב|חלבי, קירור
 גבינה לבנה|חלב|חלבי, קירור
 גבינה צהובה|חלב|חלבי, קירור
+חטיף גבינה|חלב|חלבי. פרוסות גבינה צהובה על נייר אפייה, במיקרו, כמה שניות בכל פעם עד שמזהיב. לקרר עד שמתקשה
 מוצרלה|חלב|חלבי, קירור
 גבינה בולגרית|חלב|חלבי, קירור
 גבינה צפתית|חלב|חלבי, קירור
@@ -159,11 +162,26 @@ const C=[['לחמים ודגנים','אנרגיה',P(`לחם חיטה מלאה|�
 מים עם נענע או לימון
 חלב|חלב|קירור, בבית
 משקה סויה ללא תוספת סוכר|סויה|מועשר בסידן
-משקה שיבולת שועל ללא תוספת סוכר|גלוטן|מועשר בסידן`)]];
+משקה שיבולת שועל ללא תוספת סוכר|גלוטן|מועשר בסידן`)],
+['פשטידות ומאפים','אפשר להכין מראש',P(`פשטידת ברוקולי|ביצים, חלב, גלוטן|חלבי, קירור
+פשטידת תירס|ביצים, חלב, גלוטן|חלבי, קירור
+פשטידת קישואים|ביצים, חלב, גלוטן|חלבי, קירור
+קיש ירקות|גלוטן, ביצים, חלב|חלבי, קירור
+לביבות תפוחי אדמה|ביצים, גלוטן|קירור, עדיף אפויות
+לביבות קישואים|ביצים, גלוטן|קירור, עדיף אפויות
+לביבות בטטה|ביצים, גלוטן|קירור, עדיף אפויות
+לביבות גבינה|חלב, ביצים, גלוטן|חלבי, קירור
+בורקס גבינה|גלוטן, חלב|חלבי. שמן ומלוח, לפעמים. לבדוק ביצים ושומשום
+שבלול תרד וגבינה|גלוטן, חלב|חלבי, קירור. לבדוק ביצים ושומשום
+לחמניות גבינה|גלוטן, חלב, ביצים|חלבי
+מאפה זעתר|גלוטן, שומשום|לבדוק שבתערובת אין דברים נוספים`)]];
 
 const ALLERGENS=['גלוטן','חלב','ביצים','שומשום','בוטנים','אגוזים','סויה','דגים','סלרי'];
-const SLOT_OF=['grain','prot','veg','fruit','extra','extra','extra','drink'];
-const PIC={"רוטב עגבניות":"sauced","לחם חיטה מלאה":"wheat","לחם כוסמין מלא":"spelt","לחם שיפון מלא":"rye","לחם ללא גלוטן":"gfree","לחמנייה מלאה":"roll","פיתה מלאה":"pita","טורטייה מלאה":"tortf","שיבולת שועל":"oats","ביצה קשה":"egg","ממרח חומוס":"hum","גבינה צהובה":"cheese","טונה במים":"tuna","מלפפון":"cuc","עגבנייה":"tom","עגבניות שרי":"cher","פלפל כתום":"pep","גמבה אדומה":"pepr","פלפל צהוב":"pepy","גבינה לבנה":"white","קוטג'":"cott","טחינה מוכנה":"tahini","אבוקדו":"avo","זעתר":"zaatar","אגס":"pear","אפרסק":"peach","נקטרינה":"necta","משמש":"apricot","שזיף":"plum","מנגו":"mango","קיווי":"kiwi","לימון":"lemon","אפרסמון":"persim","רימון":"pomeg","ענבים":"grapes","דובדבנים":"cherry","אבטיח":"wmelon","מלון":"melonc","אננס":"pine","תאנה":"fig","תמר":"date","ברוקולי מאודה":"broc","כרובית אפויה":"cauli","תירס":"corn","בטטה אפויה":"sweetc","סלק מבושל":"beet","צנונית":"radish","קולרבי":"kohl","כרוב לבן":"cabb","כרוב סגול":"rcabb","חסה":"lett","תרד":"spin","נענע":"mint","בזיליקום":"basil","פטריות":"shroom","חציל אפוי":"eggpl","קישוא":"zucc","שעועית ירוקה מאודה":"gbean","חמאת בוטנים 100%":"nutb","ממרח שקדים 100%":"almb","סילאן ללא תוספת סוכר":"silan","דבש":"honey","סירופ מייפל טבעי":"maple","ממרח פרי ללא תוספת סוכר":"jam","גבינה בולגרית":"feta","גבינה צפתית":"safed","טופו":"tofu","מוצרלה":"moz","פלאפל אפוי":"falaf","קציצות עדשים":"patty","חזה עוף ביתי":"chick","חזה הודו ביתי":"turk","סלמון אפוי":"salmon","חביתה":"omel","פסטה מלאה":"pasta","פנקייק שיבולת שועל ובננה":"panc","מאפינס ירקות מקמח מלא":"muff","קרקרים מחיטה מלאה":"crack","פריכיות אורז מלא":"ricec","פריכיות תירס":"cornc","אורז מלא":"rice","קינואה":"quinoa","בורגול":"bulgur","קוסקוס מלא":"cousc","כוסמת":"kasha","עדשים מבושלות":"lentil","גרגרי חומוס מבושלים":"chickp","אפונה ירוקה":"peas","אדממה":"edam","אוכמניות":"blueb","פטל":"rasp","צימוקים וחמוציות":"raisin","זיתים":"olive","משמש מיובש":"dapric","שקדים":"almond","אגוזי מלך":"walnut","גרעיני חמנייה":"sunfl","גרעיני דלעת":"pumps","זרעי צ'יה":"chia","פשתן טחון":"flax","יוגורט טבעי":"yog","יוגורט סויה ללא תוספת סוכר":"soyy","לאבנה":"labane","ריקוטה":"ricot","ממרח שעועית לבנה":"beand","ממרח חצילים":"eggd","ממרח פלפלים":"pepd","מטבוחה":"matb","פסטו":"pesto","ממרח תמרים":"jamd","פפריקה מתוקה":"papr","קקאו ללא סוכר":"cocoa","קינמון":"cinn","רסק תפוחים ללא תוספת סוכר":"appl","טחינה גולמית":"tahr","גרנולה ביתית":"granola","דגני בוקר מלאים ללא תוספת סוכר":"cereal","גזר":"car","תפוח":"app","בננה":"ban","תות שדה":"str","קלמנטינה":"clemm","תפוז":"orange","גבינת עיזים":"goat","סרדינים":"sard","סלרי":"cel","שומר":"fenn","דלעת אפויה":"squash","מלפפון חמוץ":"pickl","פומלית":"pomel","אשכולית":"grapef","גויאבה":"guava","סברס":"sabres","פפאיה":"papaya","פסיפלורה":"passion","שסק":"loquat","ליצ'י":"lychee","שמן זית":"oil","בננה מעוכה עם קינמון":"mashb","כדורי תמרים ושיבולת שועל":"dball","עוגיות שיבולת שועל ביתיות":"ocook","וניל":"vanil","פטרוזיליה":"parsl","שמיר":"dill","בצל ירוק":"onion","מים":"water","מים עם נענע או לימון":"waterm","חלב":"milk","משקה סויה ללא תוספת סוכר":"soym","משקה שיבולת שועל ללא תוספת סוכר":"oatm","גבינת שמנת":"crmc","גבינת שמנת זיתים":"crmol","חלומי":"hallo","משולשי גבינה":"tria","פומלה":"pomelo","אנונה":"anona","פיטאיה":"pitaya","פיג'ויה":"feij"};
+const SLOT_OF=['grain','prot','veg','fruit','extra','extra','extra','drink','grain'];
+const EGGY=['פשטידת ברוקולי','פשטידת תירס','פשטידת קישואים','קיש ירקות'];   // bakes that count as the protein
+// Made at home from another product, so it has no stock of its own: product -> what it needs.
+const MADE={'חטיף גבינה':'גבינה צהובה'};
+const PIC={"רוטב עגבניות":"sauced","לחם חיטה מלאה":"wheat","לחם כוסמין מלא":"spelt","לחם שיפון מלא":"rye","לחם ללא גלוטן":"gfree","לחמנייה מלאה":"roll","פיתה מלאה":"pita","טורטייה מלאה":"tortf","שיבולת שועל":"oats","ביצה קשה":"egg","ממרח חומוס":"hum","גבינה צהובה":"cheese","טונה במים":"tuna","מלפפון":"cuc","עגבנייה":"tom","עגבניות שרי":"cher","פלפל כתום":"pep","גמבה אדומה":"pepr","פלפל צהוב":"pepy","גבינה לבנה":"white","קוטג'":"cott","טחינה מוכנה":"tahini","אבוקדו":"avo","זעתר":"zaatar","אגס":"pear","אפרסק":"peach","נקטרינה":"necta","משמש":"apricot","שזיף":"plum","מנגו":"mango","קיווי":"kiwi","לימון":"lemon","אפרסמון":"persim","רימון":"pomeg","ענבים":"grapes","דובדבנים":"cherry","אבטיח":"wmelon","מלון":"melonc","אננס":"pine","תאנה":"fig","תמר":"date","ברוקולי מאודה":"broc","כרובית אפויה":"cauli","תירס":"corn","בטטה אפויה":"sweetc","סלק מבושל":"beet","צנונית":"radish","קולרבי":"kohl","כרוב לבן":"cabb","כרוב סגול":"rcabb","חסה":"lett","תרד":"spin","נענע":"mint","בזיליקום":"basil","פטריות":"shroom","חציל אפוי":"eggpl","קישוא":"zucc","שעועית ירוקה מאודה":"gbean","חמאת בוטנים 100%":"nutb","ממרח שקדים 100%":"almb","סילאן ללא תוספת סוכר":"silan","דבש":"honey","סירופ מייפל טבעי":"maple","ממרח פרי ללא תוספת סוכר":"jam","גבינה בולגרית":"feta","גבינה צפתית":"safed","טופו":"tofu","מוצרלה":"moz","פלאפל אפוי":"falaf","קציצות עדשים":"patty","חזה עוף ביתי":"chick","חזה הודו ביתי":"turk","סלמון אפוי":"salmon","חביתה":"omel","פסטה מלאה":"pasta","פנקייק שיבולת שועל ובננה":"panc","מאפינס ירקות מקמח מלא":"muff","קרקרים מחיטה מלאה":"crack","פריכיות אורז מלא":"ricec","פריכיות תירס":"cornc","אורז מלא":"rice","קינואה":"quinoa","בורגול":"bulgur","קוסקוס מלא":"cousc","כוסמת":"kasha","עדשים מבושלות":"lentil","גרגרי חומוס מבושלים":"chickp","אפונה ירוקה":"peas","אדממה":"edam","אוכמניות":"blueb","פטל":"rasp","צימוקים וחמוציות":"raisin","זיתים":"olive","משמש מיובש":"dapric","שקדים":"almond","אגוזי מלך":"walnut","גרעיני חמנייה":"sunfl","גרעיני דלעת":"pumps","זרעי צ'יה":"chia","פשתן טחון":"flax","יוגורט טבעי":"yog","יוגורט סויה ללא תוספת סוכר":"soyy","לאבנה":"labane","ריקוטה":"ricot","ממרח שעועית לבנה":"beand","ממרח חצילים":"eggd","ממרח פלפלים":"pepd","מטבוחה":"matb","פסטו":"pesto","ממרח תמרים":"jamd","פפריקה מתוקה":"papr","קקאו ללא סוכר":"cocoa","קינמון":"cinn","רסק תפוחים ללא תוספת סוכר":"appl","טחינה גולמית":"tahr","גרנולה ביתית":"granola","דגני בוקר מלאים ללא תוספת סוכר":"cereal","גזר":"car","תפוח":"app","בננה":"ban","תות שדה":"str","קלמנטינה":"clemm","תפוז":"orange","גבינת עיזים":"goat","סרדינים":"sard","סלרי":"cel","שומר":"fenn","דלעת אפויה":"squash","מלפפון חמוץ":"pickl","פומלית":"pomel","אשכולית":"grapef","גויאבה":"guava","סברס":"sabres","פפאיה":"papaya","פסיפלורה":"passion","שסק":"loquat","ליצ'י":"lychee","שמן זית":"oil","בננה מעוכה עם קינמון":"mashb","כדורי תמרים ושיבולת שועל":"dball","עוגיות שיבולת שועל ביתיות":"ocook","וניל":"vanil","פטרוזיליה":"parsl","שמיר":"dill","בצל ירוק":"onion","מים":"water","מים עם נענע או לימון":"waterm","חלב":"milk","משקה סויה ללא תוספת סוכר":"soym","משקה שיבולת שועל ללא תוספת סוכר":"oatm","גבינת שמנת":"crmc","גבינת שמנת זיתים":"crmol","חלומי":"hallo","משולשי גבינה":"tria","פומלה":"pomelo","אנונה":"anona","פיטאיה":"pitaya","פיג'ויה":"feij","ביצה מקושקשת":"scram","ביצת עין":"sunny","חטיף גבינה":"crispf","פשטידת ברוקולי":"pashb","פשטידת תירס":"pasht","פשטידת קישואים":"pashz","קיש ירקות":"quiche","לביבות תפוחי אדמה":"latp","לביבות קישואים":"latz","לביבות בטטה":"lats","לביבות גבינה":"levg","בורקס גבינה":"burek","שבלול תרד וגבינה":"swirl","לחמניות גבינה":"chrol","מאפה זעתר":"manak"};
 // Months when Israeli-grown produce is in season. Sources and gaps: README, "עונות". Not listed: all year, or no reliable source (NOSRC).
 const SEASON=new Map(`אגס 8-12
 קלמנטינה 11-2
@@ -206,10 +224,11 @@ const season=(p,m=month())=>{const r=SEASON.get(p.id);if(r)return (r[0]<=r[1]?m>
 const DRIED=['צימוקים וחמוציות','משמש מיובש','רסק תפוחים ללא תוספת סוכר','מלפפון חמוץ'];
 const rank=(p,m)=>({now:0,out:2})[season(p,m)]??1;
 const CATS=C.map(c=>({name:c[0],why:c[1]}));
-const catalog=C.flatMap((c,i)=>c[2].map(([n,a,t])=>({id:n,n,cat:i,slot:SLOT_OF[i],note:t,pic:PIC[n]||'',
+const catalog=C.flatMap((c,i)=>c[2].map(([n,a,t])=>({id:n,n,cat:i,slot:EGGY.includes(n)?'prot':SLOT_OF[i],note:t,from:MADE[n]||'',pic:PIC[n]||'',
   has:a?a.split(', ').map(x=>x.trim()):[], maybe:t.includes('לבדוק')?ALLERGENS.filter(x=>t.includes(x)):[],
   over5:t.startsWith(N5), meat:t.includes('בשרי'), milk:a.includes('חלב')})));
-const START=['לחם חיטה מלאה','פיתה מלאה','טורטייה מלאה','שיבולת שועל','ביצה קשה','ממרח חומוס','גבינה צהובה','גבינה לבנה','קוטג\'','טונה במים','מלפפון','עגבנייה','גמבה אדומה','גזר','תפוח','בננה','קלמנטינה','תות שדה','טחינה מוכנה','אבוקדו','זעתר','רוטב עגבניות'];
+const EGGS=['ביצה קשה','ביצה מקושקשת','חביתה','ביצת עין'];
+const START=['לחם חיטה מלאה','פיתה מלאה','טורטייה מלאה','שיבולת שועל',...EGGS,'ממרח חומוס','גבינה צהובה','גבינה לבנה','קוטג\'','טונה במים','מלפפון','עגבנייה','גמבה אדומה','גזר','תפוח','בננה','קלמנטינה','תות שדה','טחינה מוכנה','אבוקדו','זעתר','רוטב עגבניות'];
 const all=S=>[...catalog,...S.mine.map(m=>({id:'m:'+m.n,n:m.n,cat:m.c,slot:SLOT_OF[m.c],note:'',pic:'',has:[],maybe:[],over5:false,meat:false,milk:false,mine:true}))];
 // Why this child may not get this product; '' means it is fine. Unclear labels count as a "no".
 const blocked=(p,kid)=>{
@@ -217,14 +236,25 @@ const blocked=(p,kid)=>{
   const may=p.maybe.find(a=>kid.alg.includes(a)); if(may)return 'עלול להכיל '+may;
   if(p.over5&&kid.age<5)return 'לא מתחת לגיל 5';
   return ''};
-const available=(p,S)=>S.stock.includes(p.id)&&!S.off.includes(p.id);
+const available=(p,S)=>p.from?!!S.hot&&stocked(S,p.from):stocked(S,p.id);
 // Everything in the box as product ids: the compartments, and what is inside the sandwich (kid.dish).
-const parts=(kid,skip)=>[...Object.keys(kid.box).filter(s=>s!=='water'&&s!==skip).map(s=>kid.box[s]),...(kid.dish&&Array.isArray(kid.dish.in)?kid.dish.in:[])];
+const inside=(box,s)=>s==='water'?[]:[].concat(box[s]||[]);
+const parts=(kid,skip)=>[...Object.keys(kid.box).filter(s=>s!==skip).flatMap(s=>inside(kid.box,s)),...(kid.dish&&Array.isArray(kid.dish.in)?kid.dish.in:[])];
 const clash=(p,ids,S)=>S.kosher&&(p.meat||p.milk)&&ids.some(id=>{const o=all(S).find(x=>x.id===id);return !!o&&(o.meat&&p.milk||o.milk&&p.meat)});
-const options=(S,kid,slot)=>all(S).filter(p=>p.slot===slot&&available(p,S)&&!blocked(p,kid)&&!clash(p,parts(kid,slot),S));
+// How many things fit in each compartment. Vegetables may also go where the fruit goes.
+const ROOM={grain:1,prot:2,veg:4,fruit:4,extra:2};
+const takes=(slot,p)=>p.slot===slot||slot==='fruit'&&p.slot==='veg';
+// Everything at home that this child may put here. What arrived on request and what the child liked come first.
+const options=(S,kid,slot)=>{const other=slot==='veg'?inside(kid.box,'fruit'):slot==='fruit'?inside(kid.box,'veg'):[],side=parts(kid,slot);
+  const first=p=>(p.slot===slot?0:4)+((asked(S,kid,p.id)||{}).st==='home'?0:(kid.log[p.id]||{}).l?1:2);
+  return all(S).filter(p=>takes(slot,p)&&available(p,S)&&!blocked(p,kid)&&!other.includes(p.id)&&!clash(p,side,S)).sort((a,b)=>first(a)-first(b))};
+// Tap or drop: on | off | full | no. A meat product takes the place of a dairy one in the same compartment, and the other way round.
+const put=(S,kid,slot,id)=>{const L=inside(kid.box,slot),set=x=>{if(!x.length)delete kid.box[slot];else kid.box[slot]=slot==='grain'?x[0]:x};
+  if(L.includes(id)){set(L.filter(x=>x!==id));return 'off'}const p=options(S,kid,slot).find(x=>x.id===id);if(!p)return 'no';
+  const keep=slot==='grain'?[]:L.filter(x=>!clash(p,[x],S));if(keep.length>=ROOM[slot])return 'full';set([...keep,id]);return 'on'};
 // A group the house cannot offer today never holds the child back.
 // A filling counts like the same food on the side.
-const holds=(S,kid,s)=>!!kid.box[s]||!!kid.dish&&kid.dish.in.some(id=>(all(S).find(p=>p.id===id)||{}).slot===s);
+const holds=(S,kid,s)=>{if(kid.box[s])return true;const P=parts(kid);return P.length>0&&all(S).some(p=>p.slot===s&&P.includes(p.id))};
 const goals=(S,kid)=>{const has=s=>holds(S,kid,s)||options(S,kid,s).length>0,g=[];
   if(has('grain'))g.push(!!kid.box.grain); if(has('prot'))g.push(holds(S,kid,'prot'));
   if(has('veg')||has('fruit'))g.push(holds(S,kid,'veg')||holds(S,kid,'fruit')); g.push(!!kid.box.water); return g};
@@ -235,10 +265,10 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],last:null,dish:null});
-const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,hot:true});
+const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true});
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
-  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];S.kids=S.kids.map(k=>{k={...newKid(),...k};if(!k.log||typeof k.log!=='object')k.log={};for(const f of ['found','own','alg'])if(!Array.isArray(k[f]))k[f]=[];return k});S.req=S.req.filter(q=>q&&q.id&&q.k);if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
+  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];S.kids=S.kids.map(k=>{k={...newKid(),...k};if(!k.log||typeof k.log!=='object')k.log={};for(const f of ['found','own','alg'])if(!Array.isArray(k[f]))k[f]=[];if(!k.box||typeof k.box!=='object')k.box={};return k});S.req=S.req.filter(q=>q&&q.id&&q.k);if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
   else if(old){const k=S.kids[0];for(const f of ['g','n','c','a'])if(typeof old[f]==='string')k[f]=old[f];if(Array.isArray(old.off))S.off=old.off;if(Array.isArray(old.mine))S.mine=old.mine.map(n=>({n:String(n),c:4}));S.stock=S.stock.filter(x=>!S.off.includes(x)).concat(S.mine.map(m=>'m:'+m.n))}
   return S};
 /* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. */
@@ -252,7 +282,7 @@ const asked=(S,kid,id)=>S.req.find(q=>q.k===kid.id&&q.id===id);
 const openAsks=(S,kid)=>S.req.filter(q=>q.k===kid.id&&(q.st==='new'||q.st==='ok')).length;
 // Sweets and drinks are never on the child's shelf; a "not this time" rests for a week.
 // What is in season comes first on the supermarket shelf.
-const shelf=(S,kid,m=month())=>all(S).filter(p=>p.cat<7&&p.cat!==5&&!S.off.includes(p.id)&&!S.stock.includes(p.id)&&!blocked(p,kid)&&(asked(S,kid,p.id)||{}).st!=='no').sort((a,b)=>!a.pic-!b.pic||rank(a,m)-rank(b,m));
+const shelf=(S,kid,m=month())=>all(S).filter(p=>p.cat!==7&&p.cat!==5&&!p.from&&!S.off.includes(p.id)&&!S.stock.includes(p.id)&&!blocked(p,kid)&&(asked(S,kid,p.id)||{}).st!=='no').sort((a,b)=>!a.pic-!b.pic||rank(a,m)-rank(b,m));
 const ask=(S,kid,id,now)=>{const q=asked(S,kid,id);
   if(q){if(q.st!=='new')return 'fixed';S.req=S.req.filter(x=>x!==q);return 'off'}
   if(!shelf(S,kid).some(p=>p.id===id))return 'no';if(openAsks(S,kid)>=S.cap)return 'full';
@@ -265,11 +295,15 @@ const arrived=(S,id,now)=>{S.cart=S.cart.filter(x=>x!==id);S.off=S.off.filter(x=
 const level=kid=>kid.age<6?1:kid.age<8?2:3;
 const speaks=kid=>kid.voice===null?kid.age<7:!!kid.voice;
 const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);return (h^h>>>15)>>>0};
-// Small children get a short list that changes daily: the current pick, one known favourite, then a daily mix.
-const few=(L,kid,day,n,keep,first=()=>0)=>{if(level(kid)>1||L.length<=n)return L;const w=p=>hash(day+kid.id+p.id),mix=[...L].sort((a,b)=>first(a)-first(b)||w(a)-w(b)),out=mix.filter(keep);
-  const fav=mix.find(p=>kid.log[p.id]&&kid.log[p.id].l&&!out.includes(p));if(fav&&out.length<n)out.push(fav);
-  for(const p of mix)if(out.length<n&&!out.includes(p))out.push(p);return L.filter(p=>out.includes(p))};
-const offer=(S,kid,slot,day)=>few(options(S,kid,slot),kid,day,3,p=>kid.box[slot]===p.id||(asked(S,kid,p.id)||{}).st==='home');
+/* Search, the same everywhere: from the first letter, by the start of any word in the name, names that start with it first.
+   Spelling variants do not matter: quotes, final letters, double yod and vav. */
+const FINAL={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const norm=t=>t.replace(/["'׳״]/g,'').replace(/[ךםןףץ]/g,c=>FINAL[c]).replace(/יי/g,'י').replace(/וו/g,'ו').replace(/[^\u05d0-\u05eaa-z0-9%]+/gi,' ').toLowerCase().trim();
+const ALSO={'לאבנה':'לבנה','גמבה אדומה':'פלפל אדום','ביצה קשה':'ביצים','ביצה מקושקשת':'ביצים','חביתה':'ביצים אומלט','ביצת עין':'ביצים','סברס':'צבר','טורטייה מלאה':'לאפה','אפונה ירוקה':'אפונים','פיטאיה':'פיטהאיה','סילאן ללא תוספת סוכר':'דבש תמרים','תירס':'קלח','חטיף גבינה':'קריספי מיקרו צ\'יפס','בורקס גבינה':'מאפה','קיש ירקות':'פשטידה'};
+const words=new Map(),keyOf=p=>{if(!words.has(p.n))words.set(p.n,[norm(p.n),norm(p.n+' '+(ALSO[p.id]||'')).split(' ')]);return words.get(p.n)};
+const seek=(L,text,allergens)=>{const q=norm(text||'');if(!q)return L;const W=q.split(' '),hit=L.filter(p=>W.every(w=>keyOf(p)[1].some(x=>x.startsWith(w))));
+  const rest=q.length>2?L.filter(p=>!hit.includes(p)&&(keyOf(p)[0].includes(q)||allergens&&p.has.some(a=>norm(a)===q))):[];
+  return [...hit.filter(p=>keyOf(p)[0].startsWith(q)),...hit.filter(p=>!keyOf(p)[0].startsWith(q)),...rest]};
 
 /* Combinations: name, then grain, protein, vegetable, fruit, extra ('' = open) */
 const COMBOS=`הקשת בענן|פיתה מלאה|ממרח חומוס|גמבה אדומה||
@@ -284,7 +318,7 @@ const COMBOS=`הקשת בענן|פיתה מלאה|ממרח חומוס|גמבה �
 שקשוקה קרה|לחמנייה מלאה|חביתה|עגבנייה||ממרח פלפלים
 הסגול המסתורי|פיתה מלאה|ממרח שעועית לבנה|סלק מבושל||
 חגיגת תירס|טורטייה מלאה|גרגרי חומוס מבושלים|תירס||אבוקדו`.split('\n').map(x=>{const [n,...v]=x.split('|'),box={};['grain','prot','veg','fruit','extra'].forEach((s,i)=>{if(v[i])box[s]=v[i]});return {n,box}});
-const fits=(S,kid,box,dish)=>{const P=[...Object.values(box).filter(x=>x!==true),...(dish?dish.in:[])].map(id=>all(S).find(p=>p.id===id));return P.every(p=>p&&available(p,S)&&!blocked(p,kid))&&!(S.kosher&&P.some(p=>p.meat)&&P.some(p=>p.milk))};
+const fits=(S,kid,box,dish)=>{const P=parts({box,dish}).map(id=>all(S).find(p=>p.id===id));return P.every(p=>p&&available(p,S)&&!blocked(p,kid))&&!(S.kosher&&P.some(p=>p.meat)&&P.some(p=>p.milk))};
 /* The kitchen: dishes made on a bread. dish: {base, t: kind, in: [product ids]} */
 const BREAD=['לחם חיטה מלאה','לחם כוסמין מלא','לחם שיפון מלא','לחם ללא גלוטן'],BUN='לחמנייה מלאה',PITA='פיתה מלאה',TORT='טורטייה מלאה';
 const DISH={sand:{n:'כריך',on:[...BREAD,BUN],k:'c'},toast:{n:'טוסט',on:BREAD,k:'t',hot:true},pita:{n:'פיתה ממולאת',on:[PITA],k:'c'},pizza:{n:'פיצה',on:[PITA,TORT],k:'z',hot:true},wrap:{n:'טורטייה מגולגלת',on:[TORT],k:'c'}};
@@ -314,6 +348,8 @@ const FILL=new Map(`ממרח חומוס|hum|c
 גבינת עיזים|goatr|ctz
 טופו|tofu|ctz
 חביתה|omel|ct
+ביצה מקושקשת|scrl|ct
+ביצת עין|sunl|ct
 ביצה קשה|eggs|cz
 טונה במים|tunaf|ctz
 סלמון אפוי|salm|cz
@@ -347,17 +383,17 @@ const FILL=new Map(`ממרח חומוס|hum|c
 פפריקה מתוקה|papr|ctz
 בננה|ban|c
 תפוח|appl|ct`.split('\n').map(x=>{const [id,look,k]=x.split('|');return [id,{look,k}]}));
-const MAX_IN=5,GROUP=['extra','prot','veg','fruit'];
+const MAX_IN=5,MAX_CRISP=4,GROUP=['extra','prot','veg','fruit'];
 const dishes=(S,base)=>Object.keys(DISH).filter(t=>DISH[t].on.includes(base)&&(S.hot||!DISH[t].hot));
 // What can go in: at home, allowed for this child, right for this dish, and no meat with dairy in the whole box.
-const fillings=(S,kid,dish,day)=>{const side=parts({box:kid.box,dish},'grain'),ok=all(S).filter(p=>FILL.has(p.id)&&FILL.get(p.id).k.includes(DISH[dish.t].k)&&available(p,S)&&!blocked(p,kid)&&(dish.in.includes(p.id)||!clash(p,side,S)));
-  return GROUP.flatMap(s=>few(ok.filter(p=>p.slot===s),kid,day,s==='fruit'?1:3,p=>dish.in.includes(p.id)))};
-const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,{...kid,age:9},dish,'').some(p=>p.id===id))return 'no';if(dish.in.length>=MAX_IN)return 'full';dish.in.push(id);return 'on'};
+const fillings=(S,kid,dish)=>{const side=parts({box:kid.box,dish},'grain'),ok=all(S).filter(p=>FILL.has(p.id)&&FILL.get(p.id).k.includes(DISH[dish.t].k)&&available(p,S)&&!blocked(p,kid)&&(dish.in.includes(p.id)||!clash(p,side,S)));
+  return GROUP.flatMap(s=>ok.filter(p=>p.slot===s))};
+const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(dish.in.length>=MAX_IN)return 'full';dish.in.push(id);return 'on'};
 // Keeps only a dish that still matches the bread in the box and what may be eaten.
 const checkDish=(S,kid)=>{const d=kid.dish;if(!d)return false;if(!DISH[d.t]||d.base!==kid.box.grain||!Array.isArray(d.in)||!dishes(S,d.base).includes(d.t)){kid.dish=null;return true}
   const L=d.in.filter(id=>{const p=all(S).find(x=>x.id===id);return p&&FILL.has(id)&&available(p,S)&&!blocked(p,kid)});if(L.length===d.in.length)return false;d.in=L;if(!L.length)kid.dish=null;return true};
 const combos=(S,kid)=>COMBOS.filter(c=>fits(S,kid,c.box));
-const match=kid=>COMBOS.filter(c=>Object.keys(c.box).every(s=>kid.box[s]===c.box[s]||!!kid.dish&&kid.dish.in.includes(c.box[s])));
+const match=kid=>{const P=parts(kid);return COMBOS.filter(c=>Object.values(c.box).every(id=>P.includes(id)))};
 
 /* Day change: yesterday's box waits up to three days for "what did we taste", then today's box starts empty. */
 const settle=(S,kid,now)=>{const today=ymd(now),day=ymd(target(S,now)),old=d=>(new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d+'T00:00'))/864e5>3;let ch=false;
@@ -369,6 +405,6 @@ const taste=(kid,marks)=>{const first=[];for(const id in marks){if(!marks[id])co
 // Backup text for moving to another device. The parent code never leaves the device.
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=S.ready;return N};
-const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,few,offer,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,goals,isOpen,target,ymd,newKid,fresh,load};
+const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,goals,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
