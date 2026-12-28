@@ -98,19 +98,25 @@ const crispStart=()=>{mk={d:{t:'crisp',n:0},st:'fill'};say='כמה פרוסות 
 const micro=()=>{const n=mk.d.n;
   if(mk.st==='oven')return paint($('make'),`<div class="oven mw">${im('mwb')}<div class="tray3">${crisps(n,'chs1')}</div><div class="glow"></div>${im('mwf','door')}</div><p class="hint">בבית, רק מבוגר מפעיל את המיקרו. זה יוצא חם מאוד.</p>`);
   if(mk.st==='ready')return paint($('make'),`<div class="board done">${crisps(n,'crispl')}</div><p class="hint">אחרי שזה מתקרר, זה נהיה קריספי.</p><button id="mk-box" class="main ok">לשים בקופסה</button><button id="mk-more" style="margin-top:8px">לשנות משהו</button>`);
-  paint($('make'),`<div class="board" id="board"><button id="bd" data-last ${n?'':'disabled'} aria-label="${n?'להוריד פרוסה, יש '+n:'עוד ריק'}">${crisps(n,'chs1')}</button></div><p class="hint"><b>${n} מתוך ${R.MAX_CRISP}.</b> לוחצים, או גוררים פרוסות פנימה. אפשר גם החוצה.</p>
-  <div class="pick" id="fills"><button id="fl-slice" data-slice aria-pressed="false">${im('chs1')}פרוסת גבינה</button></div><div class="row" style="margin-top:10px"><button id="mk-go" class="main" ${n?'':'disabled'}>למיקרו!</button><button id="mk-back">חזרה</button></div>`)};
+  paint($('make'),`<div class="board" id="board"><button id="bd" data-last ${n?'':'disabled'} aria-label="${n?'להוריד פרוסה, יש '+n:'עוד ריק'}">${crisps(n,'chs1')}</button></div><div class="stp"><p class="hint"><b>${n} מתוך ${R.MAX_CRISP}.</b> לוחצים, או גוררים פרוסות פנימה. אפשר גם החוצה.</p>${UNDO()}</div>
+  <div class="pick" id="fills"><button id="fl-slice" data-slice aria-pressed="false">${im('chs1')}פרוסת גבינה</button></div><div class="row" style="margin-top:10px"><button id="mk-go" class="main" ${n?'':'disabled'}>למיקרו!</button><button id="mk-back">בלי חטיף</button></div>`)};
 const SHOW={sand:['חסה','עגבנייה'],toast:['גבינה צהובה','עגבנייה'],pita:['חסה','עגבנייה','מלפפון'],pizza:['רוטב עגבניות','גבינה צהובה','זיתים'],wrap:['חסה','עגבנייה']};
+const UNDO=()=>`<button id="mk-undo" class="undo" data-undo ${past.length?'':'disabled'}>${ic('undo')}<span>אחורה</span></button>`;
 const fillList=k=>R.seek(R.fillings(S,k,mk.d),kq).map((p,i,L)=>`${!kq&&(!i||L[i-1].slot!==p.slot)?`<p class="or"><b>${FG[p.slot]}</b></p>`:''}<button id="fl-${esc(p.id)}" data-fill="${esc(p.id)}" class="${mk.d.in.includes(p.id)||!R.outside(k,p.id)&&!R.rich(k,mk.d,p.id)?'':'dim'}" aria-pressed="${mk.d.in.includes(p.id)}"><img src="make/${R.FILL.get(p.id).look}.webp" alt="" width="200" height="200">${esc(p.n)}${mk.d.in.includes(p.id)?'':DIM(R.outside(k,p.id))||(R.rich(k,mk.d,p.id)?'<small>יש מספיק חלבון</small>':'')}</button>`).join('')||NONE();
-let back=null;   // the box before it was emptied or filled by surprise
+// "back": every change of the box, or of the sandwich being made, can be taken back one step at a time. child() notices the changes, so no action has to remember to report them.
+let past=[],seen=null;
+const snap=k=>({k:k.id+k.day,slot,s:JSON.stringify([k.box,k.dish,mk?{d:mk.d,st:mk.st==='kind'?'kind':'fill',bread:mk.bread}:null])});
+const note=k=>{const n=snap(k);if(!seen||seen.k!==n.k)past=[];else if(seen.s!==n.s){past.push(seen);if(past.length>30)past.shift()}seen=n};
+const forget=()=>{past=[];seen=null};   // after the parents' screen or news from another phone, an old box may no longer be right
+const goBack=k=>{for(let o;o=past.pop();){const [box,dish,m]=JSON.parse(o.s);if(!R.fits(S,k,box,dish))continue;stopMake();k.box=box;k.dish=dish;if(m)mk=m;slot=o.slot;mood='';say='חזרנו אחורה!';seen=snap(k);return}};
 const kitchen=k=>{if(mk.d.t==='crisp')return micro();const d=mk.d,D=d.t&&R.DISH[d.t];
-  if(mk.st==='kind')return paint($('make'),`<p class="hint"><b>מה מכינים?</b></p><div class="kinds">${R.dishes(S,d.base).map(t=>`<button id="mk-${t}" data-kind="${t}">${art({base:d.base,t,in:SHOW[t]})}<b>${R.DISH[t].n}</b></button>`).join('')}${canCrisp(k)&&!R.inside(k.box,'prot').includes(CRISP)?`<button id="mk-crisp">${crisps(4,'crispl')}<b>${CRISP} במיקרו</b></button>`:''}</div><button id="mk-skip" style="margin-top:12px">בלי להרכיב</button>`);
+  if(mk.st==='kind')return paint($('make'),`<div class="stp"><p class="hint"><b>מה מכינים?</b></p>${UNDO()}</div><div class="kinds">${R.dishes(S,d.base).map(t=>`<button id="mk-${t}" data-kind="${t}">${art({base:d.base,t,in:SHOW[t]})}<b>${R.DISH[t].n}</b></button>`).join('')}${canCrisp(k)&&!R.inside(k.box,'prot').includes(CRISP)?`<button id="mk-crisp">${crisps(4,'crispl')}<b>${CRISP} במיקרו</b></button>`:''}</div><button id="mk-skip" style="margin-top:12px">בלי להרכיב</button>`);
   if(mk.st==='oven')return paint($('make'),`<div class="oven">${im('ovenb')}<div class="tray2">${art(d)}</div><div class="glow"></div>${im('ovenf','door')}</div><p class="hint">בבית, רק מבוגר מפעיל את התנור.</p>`);
   if(mk.st==='ready')return paint($('make'),`<div class="board done">${art(d)}</div><button id="mk-box" class="main ok">לשים בקופסה</button><button id="mk-more" style="margin-top:8px">לשנות משהו</button>`);
   paint($('make'),`<div class="board" id="board"><button id="bd" data-last ${d.in.length?'':'disabled'} aria-label="${d.in.length?'להוציא '+esc(find(d.in[d.in.length-1]).n):'עוד ריק'}">${art(d,true)}</button></div>
-  <p class="hint"><b>${d.in.length} מתוך ${R.MAX_IN}.</b> לוחצים, או מחזיקים וגוררים פנימה. אפשר גם החוצה.</p>
+  <div class="stp"><p class="hint"><b>${d.in.length} מתוך ${R.MAX_IN}.</b> לוחצים, או מחזיקים וגוררים פנימה. אפשר גם החוצה.</p>${UNDO()}</div>
   ${seekBox('kq-f','חיפוש: מה להוסיף?')}<div class="pick" id="fills">${fillList(k)}</div>
-  <div class="row" style="margin-top:10px"><button id="mk-go" class="main" ${d.in.length?'':'disabled'}>${D.hot?'לתנור!':d.t==='wrap'?'לגלגל':d.t==='pita'?'מוכן':'לסגור'}</button><button id="mk-back">חזרה</button></div>`)};
+  <div class="row" style="margin-top:10px"><button id="mk-go" class="main" ${d.in.length?'':'disabled'}>${D.hot?'לתנור!':d.t==='wrap'?'לגלגל':d.t==='pita'?'מוכן':'לסגור'}</button><button id="mk-back">מנה אחרת</button></div>`)};
 const ding=()=>{if(audio)try{const t=audio.currentTime;for(const [f,s] of [[1568,0],[2093,.16]]){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t+s);g.gain.exponentialRampToValueAtTime(.0001,t+s+.9);o.connect(g).connect(audio.destination);o.start(t+s);o.stop(t+s+1)}}catch(e){}};
 const heat=(a,b)=>{mk.st='oven';say=a;bake=setTimeout(()=>{if(!mk)return;mk.st='ready';say=b;if($('kid').hidden)return;child();ding()},5000)};
 const crispClick=(b,d,k)=>{const c=mk.d;
@@ -138,7 +144,7 @@ const pickList=k=>{if(slot==='water')return `<button id="p-w" data-water aria-pr
   return L.map(p=>{const or=!kq&&slot==='fruit'&&p.slot==='veg'&&!veg;if(or)veg=true;const at=R.takes(slot,p)?slot:p.slot,on=R.inside(k.box,at).includes(p.id),f=on?'':R.rival(k,at,p.id);return `${or?'<p class="or"><b>או עוד ירקות</b></p>':''}<button id="p-${esc(p.id)}" data-f="${esc(p.id)}" class="${f?'dim':''}" aria-pressed="${on}">${pic(p)}${esc(p.n)}${DIM(f)}</button>`}).join('')+asks(k,L.length)};
 // searched for something that is not at home: it can go straight into the supermarket cart
 const asks=(k,some)=>{const A=kq&&S.cap?R.seek(R.shelf(S,k),kq).slice(0,8):[];return A.length?`<p class="or"><b>${some?'ומה שאין בבית, אפשר':'אין בבית עכשיו. אפשר'} לבקש מהסופר:</b></p>`+A.map(p=>`<button id="aq-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}</button>`).join(''):some?'':NONE()};
-const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid(),open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
+const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid();note(k);const open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
   mood=full?(mood==='bounce'||PARTY.includes(mood)?mood:PARTY[party++%PARTY.length]):n&&n>=g.length-1?'happy':any?'hungry':'tired';
   line=k.done?'הקופסה מוכנה! תודה שבחרתם איתי, נתראה בפעם הבאה.':!open?`בוחרים יחד בשעה ${S.from}. נתראה!`:'';if(!open&&!k.done)mood='happy';if(!open)shop=false;
   const home=S.req.filter(q=>q.k===k.id&&q.st==='home').map(q=>find(q.id).n);if(shop){mood='happy';line=say||(S.cap?'מה נבקש מהסופר?':'')}else if(home.length&&open&&!any){mood='dance';line=`${home.join(', ').replace(/, ([^,]*)$/,' ו$1')} ${home.length>1?'הגיעו':'כאן'} בבית! רוצים לטעום?`}
@@ -156,7 +162,7 @@ const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid(),open=R.isOpe
   $('kid').classList.toggle('packing',!t&&!feast&&(shop||!lock)&&!play);$('kid').classList.toggle('playing',play);
   // the box has just become complete: show the pet and the way to the games
   const now2=fed===2?k.id+k.day:'';if(now2&&now2!==seenFull&&touched&&!k.done&&!shop&&!mk&&$('stage').getBoundingClientRect().top<-40)$('stage').scrollIntoView({block:'start',behavior:'smooth'});if(now2||seenFull.startsWith(k.id))seenFull=now2;$('kid').classList.toggle('shopping',(shop||!!mk)&&!t);$('kid').classList.toggle('making',!!mk);$('step').textContent=step(k);const canMake=!lock&&slot==='grain'&&k.box.grain&&R.dishes(S,k.box.grain).length>0;const mw=!lock&&slot==='prot'&&canCrisp(k);$('mk-open').hidden=!canMake&&!mw;$('mk-open').textContent=mw?'חטיף גבינה במיקרו':k.dish?`לשנות את ה${R.DISH[k.dish.t].n}`:'להרכיב כריך או משהו חם';
-  $('choose').hidden=lock;$('first').hidden=S.ready||t||!!mk||shop||play||any>0;$('clear').disabled=!any;$('undo').hidden=!back||back.k!==k.id||back.day!==k.day;
+  $('choose').hidden=lock;$('first').hidden=S.ready||t||!!mk||shop||play||any>0;$('clear').disabled=!any;$('undo').disabled=!past.length;
   if(!lock){paint($('ideas'),ideas(k));const w=slot==='water';$('kq-p').hidden=w;if(document.activeElement!==$('kq-p')||!kq)$('kq-p').value=kq;$('room').textContent=w||slot==='grain'?'':`${R.inside(k.box,slot).length} מתוך ${R.room(k,slot)}. `;paint($('pick'),pickList(k));
     const N=!w&&R.inside(k.box,slot).length&&after(k);$('nx').hidden=!N;if(N)$('nx').textContent='הלאה: '+SL[N][0]}
   $('done').hidden=!any||(!k.done&&!open)||(k.done&&!open);$('done').textContent=k.done?'רוצה לשנות משהו':'סיימנו, זו הקופסה!';
@@ -210,16 +216,16 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.p)return;
   drag.ghost.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-60%)`;(mk?$('board'):shop?$('cart'):$('s-'+slot)).classList.toggle('aim',!drag.out&&over(e,24))});
 addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.p)return;const {id,out,ghost,moved,item}=drag;endDrag();if(!ghost&&(moved||e.pointerType==='mouse'))return;const b=$(id);   // the browser can swallow a quick tap after a drag, so touch taps are handled here
   clearTimeout(later2);later2=setTimeout(()=>justDragged=false,400);if(!b)return;if(!ghost){justDragged=false;b.click();justDragged=true;return}justDragged=true;
-  if(out){if(over(e,10))return;if(shop||mk){justDragged=false;b.click();justDragged=true}else{const k=kid(),s=b.dataset.s;if(item)R.put(S,k,s,item);else{delete k.box[s];if(s==='grain')k.dish=null}slot=s;back=null;say='';hush();save();child()}}else if(over(e,24)&&b.getAttribute('aria-pressed')!=='true'){justDragged=false;b.click();justDragged=true}});
+  if(out){if(over(e,10))return;if(shop||mk){justDragged=false;b.click();justDragged=true}else{const k=kid(),s=b.dataset.s;if(item)R.put(S,k,s,item);else{delete k.box[s];if(s==='grain')k.dish=null}slot=s;say='';hush();save();child()}}else if(over(e,24)&&b.getAttribute('aria-pressed')!=='true'){justDragged=false;b.click();justDragged=true}});
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.p)endDrag()});
 $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,k=kid();
   touched=true;wake();if(b.id==='toParent'){hush();stopMake();return enter()}
   if(b.id==='hear')return void speak(now);
   if(b.id==='go-stock'){hush();stopMake();tab='stock';return enter()}
-  const was={k:k.id,day:k.day,box:k.box,dish:k.dish};if(b.closest('#boxside')&&b.id!=='undo'&&!d.s)back=null;
   if(d.fun)return void petTouch(d.fun==='hop'?'tap':'rub',true);
   if(feast)endParty();
   if(d.ask==null)say='';kq='';const f=document.activeElement;if(f&&f.classList.contains('kq'))f.blur();
+  if('undo' in d){goBack(k);save();return child()}
   if(mk&&b.closest('#make'))return makeClick(b,d,k);
   if(b.id==='mk-open'&&slot==='prot'){crispStart();return child()}
   if(b.id==='mk-open'){mk={d:k.dish?{...k.dish,in:[...k.dish.in]}:{base:k.box.grain,t:null,in:[]},st:k.dish?'fill':'kind'};say=k.dish?'מה נשים בפנים?':'מה מכינים?';return child()}
@@ -243,9 +249,8 @@ $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     else{say={on:`${p.n}! ${R.more(S,k,slot)?'עוד משהו?':FULL}`,swap:`${p.n}! החלפנו, כדי לגוון.`,same:SAME(R.rival(k,slot,d.f)),off:'טוב, הורדתי.',full:SWAP}[v]||'';if(v==='on'||v==='swap')done();save();child();$('pick').scrollTop=y;return}}
   else if(d.g){k.g=d.g;k.c=d.g==='m'?'sky':'berry';k.a=d.g==='m'?'cap':'flower'}
   else if(d.c)k.c=d.c;else if(d.b)k.b=d.b;else if(d.play)mood=d.play;else if(d.a)k.a=d.a;
-  else if(b.id==='undo'){if(back&&back.k===k.id&&R.fits(S,k,back.box,back.dish)){k.box=back.box;k.dish=back.dish}back=null;mood=''}
-  else if(b.id==='clear'){back=was;k.dish=null;k.box={};slot='grain'}
-  else if(b.id==='surprise'){if(Object.keys(k.box).length)back=was;k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.offers(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
+  else if(b.id==='clear'){k.dish=null;k.box={};slot='grain'}
+  else if(b.id==='surprise'){k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.offers(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
   else if(b.id==='done')k.done=!k.done;
   save();child();if(b.id==='done'&&k.done)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});   // the pet celebrates at the top
   if(d.play){line='';pet()}if(d.play==='hiphop')beat()});
@@ -259,7 +264,7 @@ $('nm').oninput=()=>{kid().n=$('nm').value.trim();save();pet()};
 /* ---------- parent gate: keeps small hands out, it is not data security ---------- */
 let unlocked=false,tries=0,waitTo=0,sum=null,hiddenAt=0,tab='prep';
 const show=p=>{$('kid').hidden=p;$('parent').hidden=!p;scrollTo(0,0)};
-const enter=()=>{show(true);unlocked?draw():gate()};
+const enter=()=>{forget();show(true);unlocked?draw():gate()};
 const leave=()=>{if(unlocked&&tab==='stock'&&!S.ready){S.ready=true;save()}tab='prep';stopMake();unlocked=false;endParty();naming=wipe=false;shop=play=false;say='';sum=null;show(false);child()};
 const gate=(msg='')=>{$('panel').hidden=true;$('gate').hidden=false;const first=!S.pin;
   $('gate').innerHTML=`<form class="gate panel" id="gf"><h2>${first?'בחירת קוד הורים':sum?'איפוס הקוד':'כניסת הורים'}</h2><p>${first?'ארבע ספרות שהילדים לא יודעים.':sum?`כמה זה ${sum[0]} כפול ${sum[1]}?`:'הקוד בן ארבע הספרות'}</p>
@@ -388,7 +393,7 @@ if(server&&window.Sync&&window.isSecureContext){
   let typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
   const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code'].includes(a.id)?12e4:2e3)};
   link=Sync.phone(server,{get:()=>S,busy:()=>!!(mk||drag||naming||feast||Object.keys(marks).length||typing()),
-    set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});back=null;try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}if($('parent').hidden)child();else if(unlocked)draw()},
+    set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}if($('parent').hidden)child();else if(unlocked)draw()},
     tell:()=>{const p=$('famst');if(p)p.textContent=famState()}},
     {read:()=>read('buddyfam'),write:f=>{try{f?localStorage.setItem('buddyfam',JSON.stringify(f)):localStorage.removeItem('buddyfam')}catch(e){}}});
   let used=Date.now(),asked=used;for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{used=Date.now();if(used-asked>2e4){asked=used;link.later(300)}},{passive:true});
