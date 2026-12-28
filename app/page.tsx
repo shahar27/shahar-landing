@@ -30,7 +30,7 @@ const pageLinks = [
   },
   {
     title: "משחקים למשפחה",
-    href: "/games/family-time",
+    href: "/games",
   },
 ];
 

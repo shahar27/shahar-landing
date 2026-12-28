@@ -29,13 +29,17 @@ export default function GamesPage() {
             </p>
           </Link>
 
-          <div className="rounded-[2rem] border border-dashed border-[#DCCDB8] bg-white/30 p-8 text-right opacity-70">
-            <p className="mb-4 text-sm text-[#A58E6C]">בקרוב</p>
-            <h2 className="mb-3 text-2xl font-light">משחק נוסף</h2>
+          {/* A static app outside the router, so a plain link */}
+          <a
+            href="/games/breakfast/index.html"
+            className="rounded-[2rem] border border-[#DCCDB8] bg-white/55 p-8 text-right shadow-sm transition hover:-translate-y-1 hover:bg-white/75"
+          >
+            <p className="mb-4 text-sm text-[#A58E6C]">המשחק השני</p>
+            <h2 className="mb-3 text-2xl font-light">חבר לארוחת בוקר</h2>
             <p className="leading-7 text-[#6F6252]">
-              עוד חוויה משפחתית תצטרף לכאן בהמשך.
+              הילדים בוחרים ומרכיבים קופסת אוכל לבית הספר או לגן, יחד עם חבר פרוותי.
             </p>
-          </div>
+          </a>
         </div>
       </section>
     </main>
