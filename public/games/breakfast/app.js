@@ -32,7 +32,7 @@ const step=k=>R.inside(k.box,slot).length||!['prot','veg','fruit'].includes(slot
 const MUCH='כבר יש הרבה חלבון. אולי ירק?';
 const FULL='זה כבר מלא.',SWAP=FULL+' אפשר להוציא משהו ולהחליף.',FG={extra:'ממרחים וטעמים',prot:'גבינות, ביצים ועוד',veg:'ירקות',fruit:'פרי, טעים עם גבינה לבנה או חמאת בוטנים'};
 const seekBox=(id,label)=>`<input id="${id}" class="kq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${label}" placeholder="${label}" value="${esc(kq)}">`;
-const NONE=()=>`<p>${kq?'לא מצאנו משהו שמתחיל כך.':'אין כרגע משהו מתאים כאן. אפשר להמשיך הלאה.'}</p>`;
+const NONE=k=>`<p>${kq&&k&&R.seek(R.all(S).filter(p=>R.stocked(S,p.id)&&R.resting(p,S,k)),kq).length?'היום בוחרים לחם אחר.':kq?'לא מצאנו משהו שמתחיל כך.':'אין כרגע משהו מתאים כאן. אפשר להמשיך הלאה.'}</p>`;
 
 /* ---------- child ---------- */
 const roll=()=>{R.tidy(S,Date.now());const k=kid();if(R.settle(S,k,new Date())){marks={};slot='grain';save()}
@@ -84,11 +84,11 @@ const im=(n,c='',st='')=>`<img src="make/${n}.webp" alt="" class="${c}" style="$
 const HOT={chs:'melt',moz:'melm'},CONE=[[21,0,-14],[45,-1,12],[33,-5,3],[25,9,-6],[42,9,8]];   // cheese that melts in the oven; places at the mouth of a rolled tortilla
 const POCKET=[[3,9,-14],[50,7,12],[27,0,3],[10,20,-6],[45,21,8]];
 // open: while filling; otherwise closed, and baked when it is a hot dish
-const art=(d,open)=>{const L=d.in.map(id=>R.FILL.get(id)).filter(Boolean).map(x=>x.look),bun=d.base==='לחמנייה מלאה',flat=L.map(l=>im(l)).join('');
-  const inside=d.t==='pita'?im('pback')+L.map((l,i)=>im(l,'pk',`left:${POCKET[i][0]}%;top:${POCKET[i][1]}%;rotate:${POCKET[i][2]}deg`)).join('')+im('pfront')
-   :d.t==='pizza'?im(d.base==='טורטייה מלאה'?'tort':'pitab')+(open?flat:L.map(l=>im(HOT[l]||l)).join(''))
-   :d.t==='wrap'?open?im('tort')+flat:im('wback')+L.map((l,i)=>im(l,'pk wk',`left:${CONE[i][0]}%;top:${CONE[i][1]}%;rotate:${CONE[i][2]}deg`)).join('')+im('wfront')
-   :open?im(bun?'bunb':'bread')+flat:`<span class="low">${im(bun?'bunb':d.t==='toast'?'toast':'bread')}${L.map(l=>im(d.t==='toast'&&HOT[l]||l)).join('')}</span>${im(bun?'bunt':d.t==='toast'?'toast':'bread','lidt')}`;
+const art=(d,open)=>{const L=d.in.map(id=>R.FILL.get(id)).filter(Boolean).map(x=>x.look),[low,lid,hot=low]=R.look(d.base),lite=R.PLAIN.has(d.base)?'lite':'',flat=L.map(l=>im(l)).join('');
+  const inside=d.t==='pita'?im('pback',lite)+L.map((l,i)=>im(l,'pk',`left:${POCKET[i][0]}%;top:${POCKET[i][1]}%;rotate:${POCKET[i][2]}deg`)).join('')+im('pfront',lite)
+   :d.t==='pizza'?im(R.DISH.wrap.on.includes(d.base)?'tort':'pitab',lite)+(open?flat:L.map(l=>im(HOT[l]||l)).join(''))
+   :d.t==='wrap'?open?im('tort',lite)+flat:im('wback',lite)+L.map((l,i)=>im(l,'pk wk',`left:${CONE[i][0]}%;top:${CONE[i][1]}%;rotate:${CONE[i][2]}deg`)).join('')+im('wfront',lite)
+   :open?im(low)+flat:`<span class="low">${im(d.t==='toast'?hot:low)}${L.map(l=>im(d.t==='toast'&&HOT[l]||l)).join('')}</span>${im(d.t==='toast'?hot:lid,'lidt')}`;
   return `<span class="art ${d.t==='pita'?'pit':''} ${open?'':'shut'} ${!open&&R.DISH[d.t].hot?'hot':''}">${inside}</span>`};
 /* the microwave: slices of yellow cheese become a crisp snack, which goes to the protein compartment */
 const CRISP='חטיף גבינה',SPOT=[[[27,27]],[[4,27],[50,27]],[[4,5],[50,5],[27,49]],[[4,5],[50,5],[4,49],[50,49]]];
@@ -110,7 +110,7 @@ const note=k=>{const n=snap(k);if(!seen||seen.k!==n.k)past=[];else if(seen.s!==n
 const forget=()=>{past=[];seen=null};   // after the parents' screen or news from another phone, an old box may no longer be right
 const goBack=k=>{for(let o;o=past.pop();){const [box,dish,m]=JSON.parse(o.s);if(!R.fits(S,k,box,dish))continue;stopMake();k.box=box;k.dish=dish;if(m)mk=m;slot=o.slot;mood='';say='חזרנו אחורה!';seen=snap(k);return}};
 const kitchen=k=>{if(mk.d.t==='crisp')return micro();const d=mk.d,D=d.t&&R.DISH[d.t];
-  if(mk.st==='kind')return paint($('make'),`<div class="stp"><p class="hint"><b>מה מכינים?</b></p>${UNDO()}</div><div class="kinds">${R.dishes(S,d.base).map(t=>`<button id="mk-${t}" data-kind="${t}">${art({base:d.base,t,in:SHOW[t]})}<b>${R.DISH[t].n}</b></button>`).join('')}${canCrisp(k)&&!R.inside(k.box,'prot').includes(CRISP)?`<button id="mk-crisp">${crisps(4,'crispl')}<b>${CRISP} במיקרו</b></button>`:''}</div><button id="mk-skip" style="margin-top:12px">בלי להרכיב</button>`);
+  if(mk.st==='kind')return paint($('make'),`<div class="stp"><p class="hint"><b>מה מכינים?</b></p>${UNDO()}</div><div class="kinds">${R.dishes(S,d.base).map(t=>`<button id="mk-${t}" data-kind="${t}">${art({base:d.base,t,in:SHOW[t]})}<b>${R.dishName({t,base:d.base})}</b></button>`).join('')}${canCrisp(k)&&!R.inside(k.box,'prot').includes(CRISP)?`<button id="mk-crisp">${crisps(4,'crispl')}<b>${CRISP} במיקרו</b></button>`:''}</div><button id="mk-skip" style="margin-top:12px">בלי להרכיב</button>`);
   if(mk.st==='oven')return paint($('make'),`<div class="oven">${im('ovenb')}<div class="tray2">${art(d)}</div><div class="glow"></div>${im('ovenf','door')}</div><p class="hint">בבית, רק מבוגר מפעיל את התנור.</p>`);
   if(mk.st==='ready')return paint($('make'),`<div class="board done">${art(d)}</div><button id="mk-box" class="main ok">לשים בקופסה</button><button id="mk-more" style="margin-top:8px">לשנות משהו</button>`);
   paint($('make'),`<div class="board" id="board"><button id="bd" data-last ${d.in.length?'':'disabled'} aria-label="${d.in.length?'להוציא '+esc(find(d.in[d.in.length-1]).n):'עוד ריק'}">${art(d,true)}</button></div>
@@ -130,7 +130,7 @@ const crispClick=(b,d,k)=>{const c=mk.d;
 const makeClick=(b,d,k)=>{
   if(b.id==='mk-crisp'){crispStart();mk.bread=true;return child()}
   if(mk.d.t==='crisp')return crispClick(b,d,k);
-  if(d.kind){mk.d.t=d.kind;mk.d.in=[];mk.st='fill';say=`${R.DISH[d.kind].n}! ${d.kind==='pizza'?'מה נשים על הפיצה?':'מה נשים בפנים?'}`}
+  if(d.kind){mk.d.t=d.kind;mk.d.in=[];mk.st='fill';say=`${R.dishName(mk.d)}! ${d.kind==='pizza'?'מה נשים על הפיצה?':'מה נשים בפנים?'}`}
   else if(b.id==='mk-skip'){stopMake();k.dish=null;say='';next();if(R.level(k)===1)say=step(k)}
   else if(b.id==='mk-back'){mk.st='kind';say='מה מכינים?'}
   else if(d.fill||'last' in d){const id=d.fill||mk.d.in[mk.d.in.length-1],x=$('fills').scrollTop,v=id&&R.fill(S,k,mk.d,id);say={on:`${find(id).n}! ${R.moreIn(S,k,mk.d)?'עוד משהו?':FULL}`,swap:`${find(id).n}! החלפנו, כדי לגוון.`,same:SAME(R.outside(k,id)),much:MUCH,off:'טוב, הורדתי.',full:SWAP}[v]||'';child();$('fills').scrollTop=x;return}
@@ -143,7 +143,7 @@ const pickList=k=>{if(slot==='water')return `<button id="p-w" data-water aria-pr
   const O=R.options(S,k,slot),L=kq?R.seek([...O,...Object.keys(SL).filter(s=>s!=='water'&&s!==slot).flatMap(s=>R.options(S,k,s).filter(p=>p.slot===s&&!O.includes(p)&&!O.some(x=>x.id===p.id)))],kq):[...O.filter(p=>!R.rival(k,slot,p.id)),...O.filter(p=>R.rival(k,slot,p.id))];let veg=false;
   return L.map(p=>{const or=!kq&&slot==='fruit'&&p.slot==='veg'&&!veg;if(or)veg=true;const at=R.takes(slot,p)?slot:p.slot,on=R.inside(k.box,at).includes(p.id),f=on?'':R.rival(k,at,p.id);return `${or?'<p class="or"><b>או עוד ירקות</b></p>':''}<button id="p-${esc(p.id)}" data-f="${esc(p.id)}" class="${f?'dim':''}" aria-pressed="${on}">${pic(p)}${esc(p.n)}${DIM(f)}</button>`}).join('')+asks(k,L.length)};
 // searched for something that is not at home: it can go straight into the supermarket cart
-const asks=(k,some)=>{const A=kq&&S.cap?R.seek(R.shelf(S,k),kq).slice(0,8):[];return A.length?`<p class="or"><b>${some?'ומה שאין בבית, אפשר':'אין בבית עכשיו. אפשר'} לבקש מהסופר:</b></p>`+A.map(p=>`<button id="aq-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}</button>`).join(''):some?'':NONE()};
+const asks=(k,some)=>{const A=kq&&S.cap?R.seek(R.shelf(S,k),kq).slice(0,8):[];return A.length?`<p class="or"><b>${some?'ומה שאין בבית, אפשר':'אין בבית עכשיו. אפשר'} לבקש מהסופר:</b></p>`+A.map(p=>`<button id="aq-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}</button>`).join(''):some?'':NONE(k)};
 const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid();note(k);const open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
   mood=full?(mood==='bounce'||PARTY.includes(mood)?mood:PARTY[party++%PARTY.length]):n&&n>=g.length-1?'happy':any?'hungry':'tired';
   line=k.done?'הקופסה מוכנה! תודה שבחרתם איתי, נתראה בפעם הבאה.':!open?`בוחרים יחד בשעה ${S.from}. נתראה!`:'';if(!open&&!k.done)mood='happy';if(!open)shop=false;
@@ -158,7 +158,7 @@ const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid();note(k);cons
   $('modes').hidden=t||!!mk||!open||!S.cap&&k.done;paint($('modes'),btn('m-box',ic('box')+'הקופסה',!shop&&!play,'data-mode="box"')+(S.cap?btn('m-shop',ic('cart')+'לבקש מהסופר',shop,'data-mode="shop"'):'')+(k.done?'':btn('m-play',ic('play')+'משחקים',play,`data-mode="play" ${fed===2&&!play?'class="open"':''}`)));$('boxside').hidden=t||shop||!!mk;$('shop').hidden=t||!shop;if(shop&&!t)store(k);
   const lock=k.done||!open;
   paint($('tray'),Object.keys(SL).map(s=>{const w=s==='water',L=w?[]:R.inside(k.box,s).map(find).filter(Boolean),full=w?k.box.water:L.length,made=s==='grain'&&k.dish;
-    return `<button id="s-${s}" class="slot cell-${s} ${full?'full':''}" data-s="${s}" ${lock?'disabled':''} aria-pressed="${!lock&&slot===s}" aria-label="${SL[s][0]}: ${w?(full?'מים':'ריק'):L.length?(made?R.DISH[k.dish.t].n+', ':'')+esc(L.map(p=>p.n).join(', ')):'ריק'}">${w?pic({},1):made?art(k.dish):L.length>1?`<span class="many n${L.length}">${L.map(p=>`<i data-i="${esc(p.id)}">${pic(p)}</i>`).join('')}</span>`:L.length?(L[0].pic?pic(L[0]):`<span>${esc(L[0].n)}</span>`):`<span>${SL[s][0]}${R.holds(S,k,s)?'<small>יש בפנים</small>':''}</span>`}</button>`}).join('')+(k.done?'<div class="lid"></div>':''));
+    return `<button id="s-${s}" class="slot cell-${s} ${full?'full':''}" data-s="${s}" ${lock?'disabled':''} aria-pressed="${!lock&&slot===s}" aria-label="${SL[s][0]}: ${w?(full?'מים':'ריק'):L.length?(made?R.dishName(k.dish)+', ':'')+esc(L.map(p=>p.n).join(', ')):'ריק'}">${w?pic({},1):made?art(k.dish):L.length>1?`<span class="many n${L.length}">${L.map(p=>`<i data-i="${esc(p.id)}">${pic(p)}</i>`).join('')}</span>`:L.length?(L[0].pic?pic(L[0]):`<span>${esc(L[0].n)}</span>`):`<span>${SL[s][0]}${R.holds(S,k,s)?'<small>יש בפנים</small>':''}</span>`}</button>`}).join('')+(k.done?'<div class="lid"></div>':''));
   $('kid').classList.toggle('packing',!t&&!feast&&(shop||!lock)&&!play);$('kid').classList.toggle('playing',play);
   // the box has just become complete: show the pet and the way to the games
   const now2=fed===2?k.id+k.day:'';if(now2&&now2!==seenFull&&touched&&!k.done&&!shop&&!mk&&$('stage').getBoundingClientRect().top<-40)$('stage').scrollIntoView({block:'start',behavior:'smooth'});if(now2||seenFull.startsWith(k.id))seenFull=now2;$('kid').classList.toggle('shopping',(shop||!!mk)&&!t);$('kid').classList.toggle('making',!!mk);$('step').textContent=step(k);const canMake=!lock&&slot==='grain'&&k.box.grain&&R.dishes(S,k.box.grain).length>0;const mw=!lock&&slot==='prot'&&canCrisp(k);$('mk-open').hidden=!canMake&&!mw;$('mk-open').textContent=mw?'חטיף גבינה במיקרו':k.dish?`לשנות את ה${R.DISH[k.dish.t].n}`:'להרכיב כריך או משהו חם';
@@ -285,7 +285,7 @@ let sure=-1;
 const names=id=>S.req.filter(q=>q.id===id&&(q.st==='new'||q.st==='ok')).map(q=>S.kids.find(k=>k.id===q.k)).filter(Boolean).map(k=>k.n||'דמות');
 const panel=()=>{R.tidy(S,Date.now());$('gate').hidden=true;$('panel').hidden=false;paint($('tabs'),Object.keys(TABS).map(t=>btn('t-'+t,TABS[t]+((n=>t==='shop'&&n?` (${n})`:'')(new Set(S.req.filter(q=>q.st==='new').map(q=>q.id)).size)),t===tab,`data-tab="${t}"`)).join(''));paint($('view'),(canSave?'':'<p class="warn">הדפדפן לא מאפשר לשמור. השינויים יימחקו בסגירת הדף.</p>')+VIEW[tab]())};
 const prepText=()=>S.kids.map((k,i)=>{const L=lines(k);return `${k.n||'ילד '+(i+1)}: ${L.length?L.map(l=>l.n+(l.note?` (${l.note})`:'')).join(', '):'עוד לא נבחר'}`}).join('\n');
-const lines=k=>k.day!==R.ymd(R.target(S,new Date()))?[]:Object.keys(SL).filter(s=>k.box[s]).flatMap(s=>(s==='water'?[1]:R.inside(k.box,s)).flatMap(id=>{const D=k.dish&&k.box.grain===k.dish.base&&k.dish;if(s==='grain'&&D){const X=R.DISH[D.t],one=(i,pre)=>{const p=find(i);return p?{n:pre+p.n,note:p.note,bad:R.blocked(p,k)||(R.available(p,S)?'':'כבר לא במלאי')}:{n:pre+i,note:'',bad:'הוסר מהרשימה'}};const g=one(D.base,X.n+' על ');return [{...g,note:[X.hot?'להכין בבוקר בטוסטר או בתנור, ולארוז אחרי שהתקרר קצת':'',g.note].filter(Boolean).join('. ')},...D.in.map(id=>one(id,'בפנים: '))]}
+const lines=k=>k.day!==R.ymd(R.target(S,new Date()))?[]:Object.keys(SL).filter(s=>k.box[s]).flatMap(s=>(s==='water'?[1]:R.inside(k.box,s)).flatMap(id=>{const D=k.dish&&k.box.grain===k.dish.base&&k.dish;if(s==='grain'&&D){const X=R.DISH[D.t],one=(i,pre)=>{const p=find(i);return p?{n:pre+p.n,note:p.note,bad:R.blocked(p,k)||(R.available(p,S)?'':'כבר לא במלאי')}:{n:pre+i,note:'',bad:'הוסר מהרשימה'}};const g=one(D.base,R.dishName(D)+' על ');return [{...g,note:[X.hot?'להכין בבוקר בטוסטר או בתנור, ולארוז אחרי שהתקרר קצת':'',g.note].filter(Boolean).join('. ')},...D.in.map(id=>one(id,'בפנים: '))]}
   const pre=D&&s!=='water'?'בצד: ':'';if(s==='water')return {n:'בקבוק מים',note:''};const p=find(id);if(!p)return {n:id,note:'',bad:'הוסר מהרשימה'};
   return {n:pre+p.n,note:p.note,bad:R.blocked(p,k)||(R.available(p,S)?'':'כבר לא במלאי')}}));
 // Every product that is not at home, for the shopping list
@@ -313,12 +313,13 @@ ${(L=>L.length?`<details><summary>מה כבר טעמו (${L.length})</summary><u
 set:()=>`<h2>הגדרות</h2><div class="cols flow"><div class="panel"><h3>מתי בוחרים</h3><div class="row">${btn('wh-a','תמיד פתוח',S.when==='always','data-when="always"')}${btn('wh-h','בשעות קבועות',S.when==='hours','data-when="hours"')}</div>${S.when==='hours'?`<div class="row" style="margin-top:12px"><label for="from">מ־</label><input id="from" type="time" value="${S.from}" style="width:auto"><label for="to">עד</label><input id="to" type="time" value="${S.to}" style="width:auto"></div>`:''}<p style="margin:12px 0 0">אחר הצהריים מספרים מה טעמו היום ובוחרים ליום הלימודים הבא. עד 12:00 מסך "מה להכין" מציג את הקופסה של היום.</p></div>
 <div class="panel"><h3>ימי גן ובית ספר</h3><div class="days">${DL.map((d,i)=>`<button id="d${i}" data-day="${i}" aria-label="יום ${DAY[i]}" aria-pressed="${S.days.includes(i)}">${d}</button>`).join('')}</div></div>
 <div class="panel"><h3>בשר וחלב</h3><p>כשההפרדה פעילה, מי שבחר מוצר בשרי לא יראה מוצרים חלביים באותה קופסה, ולהפך.</p><div class="row">${btn('ko-1','עם הפרדה',S.kosher,'data-kosher="1"')}${btn('ko-0','בלי הפרדה',!S.kosher,'data-kosher="0"')}</div></div>
+<div class="panel"><h3>לחם רגיל, לא מלא</h3><p>כמה ימים בשבוע כל ילד יכול לבחור לחם, פיתה, לחמנייה או חלה שאינם מלאים. הלחמים המלאים תמיד מופיעים ראשונים. הספירה מתחילה מחדש ביום ראשון, וכשאין בבית דגן אחר הלחם הרגיל נשאר זמין. הילדים לא רואים על זה שום הערה. ההתחלה, יומיים, היא הצעה שלנו ולא הנחיה רשמית.</p><div class="row">${[1,2,3,4,R.NOLIMIT].map(n=>btn('wh'+n,n===R.NOLIMIT?'בלי הגבלה':n,S.white===n,`data-white="${n}"`)).join('')}</div></div>
 <div class="panel"><h3>טוסט, פיצה ומיקרו</h3><p>הילדים יכולים לבחור מנה שמכינים בטוסטר, בתנור או במיקרו. חטיף גבינה מופיע כשיש בבית גבינה צהובה. אם אין זמן לזה בבוקר, אפשר לכבות, ויישארו כריך, פיתה וטורטייה.</p><div class="row">${btn('ho-1','עם מנות חמות',S.hot,'data-hot="1"')}${btn('ho-0','בלי',!S.hot,'data-hot="0"')}</div></div>
 <div class="panel"><h3>קוד הורים</h3><p>הקוד עוצר ילדים, הוא לא הגנה על מידע. ${link?'לכל טלפון יש קוד משלו.':'הכול נשמר רק בדפדפן הזה, ולכן טלפון אחר לא יראה את אותם נתונים.'}</p><button id="newpin">החלפת קוד</button></div>
 ${link?family():''}<div class="panel"><h3>גיבוי ומעבר למכשיר אחר</h3><p>מעתיקים את הגיבוי, שולחים לעצמכם, ומדביקים כאן במכשיר השני. יש בו מלאי, דמויות ואלרגיות, בלי קוד ההורים.</p><div class="row"><button id="bkcopy">העתקת הגיבוי</button></div><label class="lbl" for="bk" style="display:block;margin-top:14px">שחזור מגיבוי</label><textarea id="bk" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder=""></textarea><button id="bkload" style="margin-top:8px">שחזור</button><p id="bkmsg" role="status" style="margin:10px 0 0"></p></div>
 ${window.Pwa?Pwa.panel():''}<div class="panel"><h3>קרדיטים</h3><p style="margin:0">הקול נוצר עם BlueTTS ומודל BlueV3, לפי קול מתוך מאגר LibriTTS-R (CC BY 4.0), ועובד לקול מצויר. תלת ממד: three.js. גופנים: Assistant ו-Fredoka (OFL).</p></div></div>`};
 const clock=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
-const famState=()=>({ok:`מחובר. עודכן ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
+const famState=()=>({ok:`מחובר. עודכן ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',old:'יש גרסה חדשה של המשחק. סוגרים אותו לגמרי ופותחים שוב, והחיבור ימשיך.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
 const family=()=>{const st=link.status(),on=st==='ok'||st==='wait';return `<div class="panel" id="fam"><h3>חיבור עוד טלפון</h3>${on||st==='gone'?`<p id="famst" role="status">${famState()}</p>`:''}
 ${on?`<p>כדי לחבר עוד טלפון או טאבלט, שולחים את הקוד. הוא כמו מפתח: מי שמחזיק בו רואה את הנתונים, ולכן שולחים רק למי שסומכים עליו.</p><div class="row"><button id="fmshare" class="main">לשלוח את הקוד</button></div><textarea id="fmcode" rows="4" readonly hidden aria-label="ההודעה עם הקוד"></textarea><div class="row" style="margin-top:12px"><button id="fmleave">לנתק את הטלפון הזה</button><button id="fmend">לבטל את הקוד לכולם</button></div>`
 :`<p>שני הורים, או טלפון וטאבלט, יכולים לראות אותם נתונים: מלאי, ילדים, אלרגיות, קופסאות ובקשות מהסופר. הנתונים ננעלים בטלפון לפני שהם נשלחים, ורק מי שיש לו את הקוד יכול לפתוח אותם.</p><div class="row"><button id="fmnew" class="main">ליצור קוד בטלפון הזה</button></div><label class="lbl" for="fmin" style="display:block;margin-top:14px">קיבלתם קוד מטלפון אחר? מדביקים כאן את כל ההודעה</label><textarea id="fmin" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="fmjoin" style="margin-top:8px">להתחבר</button>`}<p id="fmmsg" role="status" style="margin:10px 0 0"></p></div>`};
@@ -330,7 +331,7 @@ const famClick=async b=>{const say=t=>{const m=$('fmmsg');if(m)m.textContent=t},
     else if(b.id==='fmshare'){const t=invite(),x=$('fmcode'),show=()=>{x.hidden=false;x.value=t;x.focus();x.select()};if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
       try{await navigator.clipboard.writeText(t);say('ההודעה עם הקוד הועתקה. מדביקים אותה בוואטסאפ או במייל לטלפון השני.')}catch(e){show();say('אפשר להעתיק את ההודעה מהתיבה.')}}
     else if(b.id==='fmjoin'){if(b.dataset.sure==='1'&&found){found.go();found=null;unlocked=true;draw();say('מחובר! מעכשיו הנתונים משותפים.');return}
-      const c=Sync.readCode($('fmin').value);if(!c)return say('לא מצאנו קוד בטקסט. כדאי להעתיק שוב את כל ההודעה.');say('רגע, מחפשים.');found=await link.look(c);if(!found)return say('הקוד הזה כבר לא פעיל. מבקשים קוד חדש מהטלפון הראשון.');
+      const c=Sync.readCode($('fmin').value);if(!c)return say('לא מצאנו קוד בטקסט. כדאי להעתיק שוב את כל ההודעה.');say('רגע, מחפשים.');found=await link.look(c);if(!found)return say('הקוד הזה כבר לא פעיל. מבקשים קוד חדש מהטלפון הראשון.');if(found.old){found=null;return say('יש גרסה חדשה של המשחק. סוגרים אותו לגמרי ופותחים שוב, והחיבור ימשיך.')}
       b.dataset.sure='1';b.textContent='כן, להתחבר';say(`מצאנו: ${found.S.kids.map(k=>k.n||'דמות').join(', ')}. החיבור מחליף את מה ששמור בטלפון הזה.`)}
     else if(b.id==='fmleave'){if(sure('הנתונים יישארו גם כאן וגם אצל האחרים, אבל שינויים כבר לא יעברו.')){link.leave();draw()}}
     else if(b.id==='fmend'){if(sure('כל הטלפונים יתנתקו והעותק המשותף יימחק. בכל טלפון יישארו הנתונים שלו.')){if(await link.end())draw();else say(NET)}}
@@ -375,7 +376,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='להחליף את כל הנתונים כאן';m.textContent=`בגיבוי: ${N.kids.map(k=>k.n||'דמות').join(', ')}. השחזור מחליף את מה ששמור במכשיר הזה.`;return}S=N;save();draw();$('bkmsg').textContent='השחזור הושלם.';return}
   else if(b.id==='inst'){Pwa.install();return}
   else if(b.id==='upd'){location.reload();return}
-  else if(d.when)S.when=d.when;else if(d.kosher)S.kosher=d.kosher==='1';else if(d.hot)S.hot=d.hot==='1';
+  else if(d.when)S.when=d.when;else if(d.kosher)S.kosher=d.kosher==='1';else if(d.hot)S.hot=d.hot==='1';else if(d.white)S.white=+d.white;
   else if(d.day){const v=+d.day;if(S.days.includes(v)){if(S.days.length>1)S.days=S.days.filter(x=>x!==v)}else S.days.push(v)}
   else if(b.id==='newpin'){S.pin='';save();unlocked=false;return gate()}
   save();draw()});
@@ -392,7 +393,7 @@ if(server&&window.Sync&&window.isSecureContext){
   // a field counts only while someone really types in it; text that is not saved yet gets more time
   let typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
   const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code'].includes(a.id)?12e4:2e3)};
-  link=Sync.phone(server,{get:()=>S,busy:()=>!!(mk||drag||naming||feast||Object.keys(marks).length||typing()),
+  link=Sync.phone(server,{rel:R.REL,get:()=>S,busy:()=>!!(mk||drag||naming||feast||Object.keys(marks).length||typing()),
     set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}},
     show:()=>{if($('parent').hidden)child();else if(unlocked)draw()},
     tell:()=>{const p=$('famst');if(p)p.textContent=famState()}},

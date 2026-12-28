@@ -13,9 +13,9 @@ const list=(b,m,t,w,item)=>{const B=new Map((b||[]).map(x=>[name(x),x])),M=new M
   for(const y of t){const n=name(y);if(M.has(n))out.push(item(B.get(n),M.get(n),y,w));else if(!B.has(n))out.push(y)}
   const T=new Set(t.map(name));for(const x of m)if(!T.has(name(x))&&!B.has(name(x)))out.push(x);return out};
 const each=(b,m,t,w,skip=[])=>{const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){if(skip.includes(k))continue;const v=pick((b||{})[k],m[k],t[k],w);if(v!==undefined)o[k]=v}return o};
-const child=(b,m,t,w)=>{const cut=x=>x?Object.fromEntries(DAYBOX.map(k=>[k,x[k]])):undefined,o=each(b,m,t,w,[...DAYBOX,'log','alg','found','own']);
+const child=(b,m,t,w)=>{const cut=x=>x?Object.fromEntries(DAYBOX.map(k=>[k,x[k]])):undefined,o=each(b,m,t,w,[...DAYBOX,'log','alg','found','own','wh']);
   Object.assign(o,(m.day||'')!==(t.day||'')&&!same(cut(m),cut(b))&&!same(cut(t),cut(b))?cut((m.day||'')>(t.day||'')?m:t):pick(cut(b),cut(m),cut(t),w));
-  o.log=each((b||{}).log,m.log||{},t.log||{},w);for(const f of ['alg','found','own'])o[f]=list((b||{})[f],m[f]||[],t[f]||[],w,pick);return o};
+  o.log=each((b||{}).log,m.log||{},t.log||{},w);for(const f of ['alg','found','own','wh'])o[f]=list((b||{})[f],m[f]||[],t[f]||[],w,pick);return o};
 const merge=(b,m,t,w)=>{b=b||{};const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){
   if(!(k in m)||!(k in t))o[k]=k in m?m[k]:t[k];   // a phone with an older version of the game does not know every field
   else o[k]=Array.isArray(m[k])&&Array.isArray(t[k])?list(b[k],m[k],t[k],w,k==='kids'?child:pick):pick(b[k],m[k],t[k],w)}
@@ -39,7 +39,7 @@ const lock=async(key,o)=>{const iv=globalThis.crypto.getRandomValues(new Uint8Ar
 const unlock=async(key,s)=>{const u=un64(s);return JSON.parse(dec.decode(await globalThis.crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))))};
 
 /* ---------- one phone ---------- */
-// host: get() the current state, set(state) show a merged one, busy() a child is in the middle of something, tell() the status changed
+// host: rel the number of the food list, get() the current state, set(state) show a merged one, busy() a child is in the middle of something, tell() the status changed
 const phone=(url,host,store,send=fetch)=>{let fam=store.read(),keys=null,busy=false,again=false,timer=0,status=fam?fam.gone?'gone':'wait':'off',seen=fam?text(shared(host.get())):'';
   const show=N=>{host.set(JSON.parse(JSON.stringify(N)));seen=text(shared(host.get()));if(host.show)host.show()};   // always a copy: the base must not change together with what is on the screen. show() comes last: what it changes, like an item that ran out leaving the box, is news to send
   const keep=()=>store.write(fam),set=s=>{if(s!==status||s==='ok'){status=s;host.tell()}};
@@ -50,21 +50,22 @@ const phone=(url,host,store,send=fetch)=>{let fam=store.read(),keys=null,busy=fa
   const run=async last=>{if(!fam||fam.gone)return;if(busy){again=true;return}busy=true;again=false;const me=fam;
     try{const k=keys||(keys=await open(fam.code));
       for(let i=0;i<4;i++){let r;
-        if(dirty()){const mine=shared(host.get());r=await call(k,'put',me.rev,await lock(k.key,{v:1,at:me.at||0,S:mine}),last===true);if(fam!==me)return;if(r.status===200){me.base=mine;me.rev=r.rev;me.when=Date.now();keep();set('ok');if(dirty())continue;break}}
+        if(dirty()){const mine=shared(host.get());r=await call(k,'put',me.rev,await lock(k.key,{v:1,rel:host.rel,at:me.at||0,S:mine}),last===true);if(fam!==me)return;if(r.status===200){me.base=mine;me.rev=r.rev;me.when=Date.now();keep();set('ok');if(dirty())continue;break}}
         else r=await call(k,'get',me.rev);
         if(fam!==me)return;
         if(r.status===404){me.gone=true;me.base=null;keep();set('gone');break}
         if(r.status!==200&&r.status!==409){set('wait');break}
         if(!r.data){me.when=Date.now();keep();set('ok');break}
         const t=await unlock(k.key,r.data);if(fam!==me)return;
+        if((t.rel||0)>(host.rel||0)){set('old');break}   // written by a newer game: it may hold foods this one does not know and would throw out. Nothing is taken or sent until this phone updates
         if(host.busy()){later(3000);break}   // not while a child is in the middle of a sandwich
         const mine=shared(host.get()),N=merge(me.base,mine,t.S,(me.at||0)>=(t.at||0));
         me.base=t.S;me.rev=r.rev;me.when=Date.now();if(!same(N,mine))show(N);keep();set('ok');if(!dirty())break}
     }catch(e){if(fam===me)set('wait')}finally{busy=false;if(again)later(300)}};
   return {status:()=>status,code:()=>fam?fam.code:'',when:()=>fam?fam.when:0,run,later,dirty,
     changed:()=>{if(!fam||fam.gone)return;const s=text(shared(host.get()));if(s===seen)return;seen=s;fam.at=Date.now();keep();later()},
-    start:async()=>{const code=toCode(globalThis.crypto.getRandomValues(new Uint8Array(16))),k=await open(code),S=shared(host.get()),at=Date.now(),r=await call(k,'put',0,await lock(k.key,{v:1,at,S}));if(r.status!==200)return false;fam={code,rev:r.rev,base:S,at,when:at};keys=k;seen=text(S);keep();set('ok');return true},
-    look:async code=>{const k=await open(code),r=await call(k,'get',0);if(r.status===404)return null;if(r.status!==200)throw Error('net');const t=await unlock(k.key,r.data);return {S:t.S,go:()=>{fam={code,rev:r.rev,base:t.S,at:t.at||0,when:Date.now()};keys=k;show(t.S);keep();set('ok')}}},
+    start:async()=>{const code=toCode(globalThis.crypto.getRandomValues(new Uint8Array(16))),k=await open(code),S=shared(host.get()),at=Date.now(),r=await call(k,'put',0,await lock(k.key,{v:1,rel:host.rel,at,S}));if(r.status!==200)return false;fam={code,rev:r.rev,base:S,at,when:at};keys=k;seen=text(S);keep();set('ok');return true},
+    look:async code=>{const k=await open(code),r=await call(k,'get',0);if(r.status===404)return null;if(r.status!==200)throw Error('net');const t=await unlock(k.key,r.data);if((t.rel||0)>(host.rel||0))return {old:true};return {S:t.S,go:()=>{fam={code,rev:r.rev,base:t.S,at:t.at||0,when:Date.now()};keys=k;show(t.S);keep();set('ok')}}},
     leave:()=>{fam=null;keys=null;clearTimeout(timer);keep();set('off')},
     end:async()=>{const k=keys||await open(fam.code),r=await call(k,'del',0);if(r.status!==200)return false;fam=null;keys=null;clearTimeout(timer);keep();set('off');return true},
     reload:()=>{fam=store.read();keys=null;status=fam?fam.gone?'gone':'wait':'off'}}};
