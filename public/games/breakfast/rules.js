@@ -403,8 +403,10 @@ const settle=(S,kid,now)=>{const today=ymd(now),day=ymd(target(S,now)),old=d=>(n
 // marks: {product: 1 tasted | 2 liked}. Not tasting is never recorded. Returns products tasted for the first time.
 const taste=(kid,marks)=>{const first=[];for(const id in marks){if(!marks[id])continue;const e=kid.log[id]||(first.push(id),kid.log[id]={t:0,l:false});e.t++;e.l=marks[id]===2}kid.last=null;return first};
 // Backup text for moving to another device. The parent code never leaves the device.
+// what the parent says about one product or a whole category: 'in' at home, 'out' not now, 'off' never shown
+const setStock=(S,ids,v,now)=>{for(const id of ids){if(v==='in'){arrived(S,id,now);continue}S.stock=S.stock.filter(x=>x!==id);S.off=S.off.filter(x=>x!==id);if(v==='off')S.off.push(id)}S.ready=true;tidy(S,now)};
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
-const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=S.ready;return N};
-const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,goals,isOpen,target,ymd,newKid,fresh,load};
+const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
+const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,goals,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }

@@ -178,7 +178,7 @@ const frame = (ms, snap) => {
   gl.render(scene, cam);
 };
 const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h;
-  const a = Math.min(1, cam.aspect); cam.position.set(0, .5, 7.9 / Math.max(.66, a)); cam.lookAt(0, .34, 0); cam.updateProjectionMatrix(); frame(performance.now(), true); };
+  const a = Math.min(1, cam.aspect / 1.12); cam.position.set(0, .5, 7.9 / Math.max(.66, a)); cam.lookAt(0, .34, 0); cam.updateProjectionMatrix(); frame(performance.now(), true); };
 let prev = 0;
 const loop = ms => { raf = requestAnimationFrame(loop); const gap = ms - prev; prev = ms; frame(ms);
   if (gap > 34 && gap < 400) { if (++slow > 40 && (dens > .4 || dpr > 1)) { if (dens > .4) thin(dens *= .7); else dpr = Math.max(1, dpr * .75); slow = 0; size(); } } else slow = Math.max(0, slow - 1); };   // weak device: fewer hairs, then lower resolution, keep motion

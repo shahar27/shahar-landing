@@ -16,8 +16,10 @@ h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 14px}h2{font-size:
 p{margin:0 0 12px;max-width:64ch}
 .w{max-width:1200px;margin:auto;padding:24px 16px}
 .play{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-button{box-shadow:inset 0 0 0 1px var(--line);font-size:16px;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--card);color:var(--ink);cursor:pointer}
+/* wide screens: the pet, its games and its looks on one side, the box and the food on the other */
+@media(min-width:700px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:28px}.play>*{grid-column:1}.play>#side{grid-column:2;grid-row:1/4}.tray{width:min(82%,max(320px,54dvh))!important}}
+.ic{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.32em;margin-inline-end:6px}
+button{box-shadow:inset 0 0 0 1px var(--line);font-size:16px;min-height:44px;min-width:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true],button.main{background:var(--act);color:var(--acti)}
 :focus-visible{outline:3px solid var(--act);outline-offset:3px}
 input,textarea{font:inherit;font-size:17px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
@@ -25,10 +27,10 @@ input,textarea{font:inherit;font-size:17px;min-height:44px;padding:8px 14px;bord
 .stage{position:relative;border-radius:32px;overflow:hidden;background:var(--stage);height:clamp(330px,46vw,480px)}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 .no3d::after{content:"המכשיר הזה לא מציג תלת ממד, אבל אפשר להמשיך למלא את הקופסה";position:absolute;inset:40% 24px auto;text-align:center}
-.say{position:absolute;top:14px;right:14px;left:14px;margin:auto;width:fit-content;max-width:88%;background:var(--card);color:var(--ink);z-index:1;pointer-events:none;padding:9px 18px;border-radius:22px;font-size:19px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.say{position:absolute;top:14px;right:14px;left:14px;margin:auto;width:fit-content;max-width:88%;background:light-dark(#fff,#423d3a);color:var(--ink);z-index:1;pointer-events:none;padding:9px 18px;border-radius:22px;font-size:19px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .lunch{background:var(--box);border-radius:36px;padding:16px;border-bottom:12px solid var(--boxd);position:relative}
 /* the lunchbox: a rendered picture with the compartments laid over it, same numbers as tools/box.py */
-#fun{margin-top:10px;gap:8px}#fun button{padding-inline:14px}.packing #fun button{min-height:44px;font-size:15px;padding-inline:11px}
+#fun{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#fun button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;padding:6px 2px;font-size:15px;line-height:1.15;border-radius:18px}#fun .ic{width:26px;height:26px;margin:0}
 .tray{position:relative;width:82%;margin-inline:0 auto;aspect-ratio:68/52;background:var(--tray,url(food/box.webp)) center/100% 100% no-repeat}
 .slot{position:absolute;padding:0;min-height:0;background:none;box-shadow:none;color:#4b4541;border-radius:13%/18%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .slot[aria-pressed=true]{background:#fff9;color:#3b3633;box-shadow:inset 0 0 0 3px #7a6248}
@@ -48,7 +50,7 @@ input,textarea{font:inherit;font-size:17px;min-height:44px;padding:8px 14px;bord
 .cart.aim{filter:drop-shadow(0 0 7px #7a6248)}
 /* the kitchen: tools/layers.py renders every layer with one camera, so they stack */
 .art{position:relative;display:block;width:100%;aspect-ratio:1;pointer-events:none}.art img,.low{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.art .pk{width:47%;height:47%;inset:auto}
-.art .wk{width:35%;height:35%}.sea{color:#3f6b34!important;font-weight:600}#shelf .sea{display:block;font-size:13px;font-family:Assistant,Arial,sans-serif}.board .pit{translate:0 9%}.shut .low{transform:translate(-4%,8%) scale(.9)}.shut .lidt{transform:translate(4%,-9%) scale(.9);filter:drop-shadow(-2px 5px 3px #0004)}.hot{filter:saturate(1.08) brightness(.97)}
+.art .wk{width:35%;height:35%}.sea{color:light-dark(#2f6b3a,#9fd3a6);font-weight:600}#shelf .sea{display:block;font-size:13px;font-family:Assistant,Arial,sans-serif}.board .pit{translate:0 9%}.shut .low{transform:translate(-4%,8%) scale(.9)}.shut .lidt{transform:translate(4%,-9%) scale(.9);filter:drop-shadow(-2px 5px 3px #0004)}.hot{filter:saturate(1.08) brightness(.97)}
 .slot .art{width:auto;height:112%;margin:-6% auto;filter:drop-shadow(0 4px 3px #0003)}.slot small{display:block;font-size:12px;font-weight:400;font-family:Assistant,Arial,sans-serif}
 .kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:460px}.kinds button{border-radius:24px;padding:12px;display:grid;justify-items:center}.kinds .art{max-width:150px}.kinds b{font-weight:600;font-size:18px}
 .board{width:min(74%,320px);margin:auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 62%,#ece5dc 63%,#fdfbf8 67%,#e6ded3 100%);box-shadow:0 8px 18px #0002;display:grid;place-items:center}.board.aim{box-shadow:0 0 0 5px #7a6248}
@@ -62,22 +64,13 @@ input,textarea{font:inherit;font-size:17px;min-height:44px;padding:8px 14px;bord
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .pick button{padding:6px 2px;border-radius:18px;font-size:14px;line-height:1.15;display:grid;justify-items:center}
 .pick img{width:100%;max-width:76px;height:auto}
-.tools{display:grid;gap:14px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tools{display:grid;gap:16px;margin-top:6px;align-content:start}.days{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:5px}.days button{padding:0;min-width:0}.first{background:var(--soft);border-radius:18px;padding:10px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px;line-height:1.3}.first button{flex:none}.bulk{margin:10px 0 4px}
 .sw{width:44px;padding:0;border:4px solid var(--card)}.sw[aria-pressed=true]{border-color:var(--act)}
 .lbl{font-weight:700;margin:0 0 6px}
-.list{background:var(--card)}
-.bar{position:sticky;top:0;z-index:2;background:var(--card);padding:10px 0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
 .cat{padding:22px 0 6px;border-top:2px solid var(--line);margin-top:16px}
 .cat>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
-.items{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
-.it{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:10px 12px;cursor:pointer}
-.it input{appearance:none;flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:9px;margin:0;display:grid;place-items:center}
-.it input:checked{background:var(--act);border-color:var(--act)}.it input:checked::after{content:"";width:7px;height:13px;border:solid var(--acti);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
-.it b{display:block;line-height:1.3}.it small{font-size:14px;line-height:1.3;display:block}
-.it:has(input:not(:checked)) b{text-decoration:line-through;opacity:.65}
-.combo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
-.combo div{background:var(--soft);border-radius:20px;padding:14px 16px}
-@media(max-width:600px){.stage{height:400px}.packing .stage{height:150px}.packing .say{top:8px;font-size:16px;padding:6px 14px}.packing .top{margin-bottom:10px;align-items:center}.packing .top h1{font-size:25px}.packing.w{padding-top:12px}.packing .play{gap:10px}.packing #modes{margin-bottom:8px!important}.packing .hint{margin-top:6px}.packing .pick{margin-top:6px}.packing #hear{bottom:8px;right:8px}.say{font-size:17px}}
+@media(max-width:600px){.stage{height:400px}.packing .stage{height:150px}.packing .stage>canvas{transform:translateX(-23%)}.packing .say{inset:8px 8px auto auto;max-width:56%;font-size:16px;padding:6px 14px}.packing #fun{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px}.packing #fun button{flex:0 0 78px;min-height:58px}.packing .top{margin-bottom:10px;align-items:center}.packing .top h1{font-size:25px}.packing.w{padding-top:12px}.packing .play{gap:10px}.packing #modes{margin-bottom:8px!important}.packing .hint{margin-top:6px}.packing .pick{margin-top:6px}.packing #hear{bottom:8px;left:8px}.say{font-size:17px}}
+@media(max-width:1100px){#hear{padding:0;width:44px}#hear .ic{margin:0}#hear span{display:none}}
 [hidden]{display:none!important}
 @keyframes pop{50%{transform:scale(1.25) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -92,17 +85,17 @@ nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6p
 .scroll{overflow-x:auto;display:flex;gap:8px;padding:4px 3px 8px}.scroll button{flex:none}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px}
 .pr small{display:block;font-size:14px;line-height:1.35}.pr b{line-height:1.3;display:block}
-.seg{display:flex;background:var(--soft);border-radius:22px;padding:3px}.seg button{background:none;box-shadow:none;padding:4px 11px;font-size:15px;min-height:44px}.seg button[aria-pressed=true]{background:var(--act);color:var(--acti)}
+.seg{display:flex;background:var(--soft);border-radius:22px;padding:3px}.seg button{background:none;box-shadow:none;padding:4px 11px;font-size:15px;min-height:44px;min-width:44px}.seg button[aria-pressed=true]{background:var(--act);color:var(--acti)}
 .inv{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .panel{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}.panel h3{margin-bottom:8px}
-.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}.cols.flow{display:block;columns:330px;column-gap:14px}.flow>*{break-inside:avoid}
 .warn{font-weight:700}.panel ul{margin:0 0 12px;padding-inline-start:20px}.panel li{margin-bottom:6px}
 select{font:inherit;font-size:17px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:100%}
 .wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.wish div{background:var(--soft);border-radius:20px;padding:8px 6px;display:grid;justify-items:center;align-content:center;text-align:center;font-size:15px;line-height:1.2;min-height:124px}.wish img{width:68px;height:68px}.wish .txt{width:60px;background:var(--card)}.wish small{font-size:14px;margin-top:3px}.wish .empty{background:none;border:2px dashed var(--line)}.w-no{opacity:.7}.wish .w-ok,.wish .w-home{background:var(--card);outline:2px solid var(--act)}
 #aisles{margin-top:12px}.ai{display:grid;justify-items:center;border-radius:18px;font-size:14px;padding:6px 10px;min-width:76px}.ai img{width:44px;height:44px}
 .pi{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}.pi img,.pi .txt{width:56px;height:56px}.acts{flex-direction:column;align-items:stretch}.pr.wp{grid-template-columns:52px minmax(0,1fr) auto}.wp>img,.wp>.txt{width:52px;height:52px}.wp>.txt{font-size:22px}@media(max-width:420px){.wp .seg{grid-column:1/-1;justify-content:center}.wp .seg button{flex:1}}.sres{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:10px;max-height:60dvh;overflow-y:auto;padding:4px}.sres button{border-radius:18px;font-size:15px;line-height:1.2;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;text-align:start;padding:6px 10px}.sres img,.sres .txt{width:44px;height:44px;font-size:20px}
 .mini{font-size:14px;margin-top:6px;padding:4px 12px}
-#hear{position:absolute;bottom:14px;right:14px;z-index:1}
+::placeholder{color:var(--ink);opacity:.72}#hear{background:light-dark(#fff,#423d3a);position:absolute;bottom:14px;left:14px;z-index:1}
 .wish button{background:var(--soft);border-radius:20px;padding:8px 6px;display:grid;justify-items:center;align-content:center;font-size:15px;line-height:1.2;min-height:132px;color:var(--ink);box-shadow:none}.wish button b{font-weight:600}.wish .m1{background:var(--card);box-shadow:inset 0 0 0 3px var(--act)}.wish .m2{background:var(--act);color:var(--acti)}
 /* every option is in the list; the list scrolls by itself so the box stays in sight */
 #pick,#shelf,#fills{max-height:max(250px,calc(100dvh - 400px));overflow-y:auto;padding:4px 4px 10px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
@@ -110,27 +103,27 @@ select{font:inherit;font-size:17px;min-height:44px;padding:6px 12px;border:2px s
 .kq{margin-top:10px;border-radius:22px}#nx{margin-top:10px}.or{margin:6px 0 0!important}.held{transform:scale(1.06);box-shadow:0 8px 18px #0003!important}
 .many{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:0!important}.many i{display:grid;place-items:center;width:100%;height:100%;min-height:0;overflow:hidden;cursor:grab}.many img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0003);pointer-events:none}.many.n3 i:last-child{grid-column:1/-1;width:50%}.many.n2{display:block}.many.n2 i{position:absolute;width:64%;height:64%}.many.n2 i:first-child{top:4%;right:4%}.many.n2 i:last-child{bottom:4%;left:4%}
 .tray3{position:absolute;left:19%;top:60%;width:34%;height:12%;animation:turn 2.5s linear infinite}.tray3 .art{height:100%;aspect-ratio:auto}.tray3 .art img{object-fit:fill}@keyframes turn{0%,100%{transform:translateX(-3%)}50%{transform:translateX(3%)}}.mw .glow{background:radial-gradient(ellipse at 50% 60%,#ffe9a8aa,#ffd97033 65%,#0000)}
-.small #pick,.small #shelf,.small #fills{grid-template-columns:repeat(3,minmax(0,1fr))}.small .pick button{font-size:17px;padding:10px 4px}.small .pick img,.small .pick .txt{max-width:104px}
+.small #pick,.small #shelf,.small #fills{grid-template-columns:repeat(auto-fill,minmax(max(28%,92px),1fr))}@media(min-width:700px){.small #pick,.small #shelf,.small #fills{grid-template-columns:repeat(4,minmax(0,1fr))}}.small .pick button{font-size:17px;padding:10px 4px}.small .pick img,.small .pick .txt{max-width:104px}
 #ideas h3{margin:22px 0 8px}.combos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-bottom:10px}.combos button{border-radius:18px;padding:10px;display:grid;justify-items:center;line-height:1.2}.combos small{font-family:Assistant,Arial,sans-serif;font-weight:400;font-size:14px}
 .minis{display:flex;justify-content:center;margin-bottom:4px}.minis img,.minis .txt{width:42px;height:42px;margin-inline:-3px;font-size:18px}.why{background:var(--soft);border-radius:18px;padding:12px 16px;margin:14px 0 0}
 summary{cursor:pointer;min-height:44px;font-weight:700;padding:8px 0}
 .gate{max-width:400px;margin:6vh auto;text-align:center}.gate input{text-align:center;font-size:26px;letter-spacing:.3em;margin:10px 0}.gate p{margin-inline:auto}
 .find{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 2px}
-@media(max-width:600px){.shopping .stage{height:140px}.packing .cart{width:74%}.packing .board{width:62%}.shopping #hear{min-height:36px;padding:4px 12px;font-size:14px}.shopping .ai{display:flex;align-items:center;gap:4px;min-height:44px;padding:2px 12px 2px 8px}.shopping .ai img{width:32px;height:32px}.shopping #aisles{margin-top:4px;padding-bottom:4px}}
+@media(max-width:600px){.shopping .stage{height:140px}.packing .cart{width:74%}.packing .board{width:62%}.shopping .ai{display:flex;align-items:center;gap:4px;min-height:44px;padding:2px 12px 2px 8px}.shopping .ai img{width:32px;height:32px}.shopping #aisles{margin-top:4px;padding-bottom:4px}}
 @media(max-width:600px) and (max-height:700px){.packing .stage{height:120px}.shopping .stage{height:92px}.packing .cart{width:58%}.packing .board{width:52%}.packing .tray{width:70%;margin-inline:7% auto}.packing .w{padding-top:8px}.packing .top{margin-bottom:6px}}
 </style></head><body>
 <main id="kid"><section class="w">
 <div class="top"><h1 id="ttl">מה ניקח מחר לאכול?</h1><button id="toParent">להורים</button></div>
 <div class="row" id="who" style="margin-bottom:12px"></div>
 <div class="play">
-<div class="stage" id="stage"><canvas id="art" role="img" aria-label="הדמות הפרוותית בתלת ממד, אפשר לגרור כדי לסובב, וכשהיא לא רעבה גם לדגדג ולהקפיץ"></canvas><div class="say" id="say" aria-live="polite"></div><button id="hear" hidden>להשמיע שוב</button></div><div id="fun" class="row" role="group" aria-label="משחקים עם הדמות" hidden></div>
-<div><div id="taste" hidden></div><div class="row" id="modes" style="margin-bottom:12px"></div><div id="shop" hidden></div><div id="make" hidden></div><div id="boxside"><div class="tray" id="tray"></div><div id="choose"><p class="hint"><b id="step"></b> <span id="room"></span>לוחצים, או מחזיקים וגוררים.</p><div class="fnd"><button id="mk-open" hidden></button><input id="kq-p" class="kq" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש אוכל" placeholder="חיפוש אוכל"></div><div class="pick" id="pick"></div><button id="nx" class="main" hidden></button>
-<div class="row" style="margin-top:12px"><button id="clear">לרוקן את הקופסה</button><button id="surprise">תפתיעו אותי</button></div></div><button id="done" class="main ok"></button><div id="ideas"></div></div></div>
-</div>
+<div class="stage" id="stage"><canvas id="art" role="img" aria-label="הדמות הפרוותית בתלת ממד, אפשר לגרור כדי לסובב, וכשהיא לא רעבה גם לדגדג ולהקפיץ"></canvas><div class="say" id="say" aria-live="polite"></div><button id="hear" aria-label="להשמיע שוב" hidden></button></div><div id="fun" class="row" role="group" aria-label="משחקים עם הדמות" hidden></div>
+<div id="side"><div id="first" class="first" hidden><span><b>להורים:</b> קודם מסמנים מה יש בבית.</span><button id="go-stock">לסימון</button></div><div id="taste" hidden></div><div class="row" id="modes" style="margin-bottom:12px"></div><div id="shop" hidden></div><div id="make" hidden></div><div id="boxside"><div class="tray" id="tray"></div><div id="choose"><p class="hint"><b id="step"></b> <span id="room"></span>לוחצים, או מחזיקים וגוררים.</p><div class="fnd"><button id="mk-open" hidden></button><input id="kq-p" class="kq" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש אוכל" placeholder="חיפוש אוכל"></div><div class="pick" id="pick"></div><button id="nx" class="main" hidden></button>
+<div class="row" style="margin-top:12px"><button id="undo" class="main" hidden>להחזיר מה שהיה</button><button id="surprise">תפתיעו אותי</button><button id="clear">לרוקן את הקופסה</button></div></div><button id="done" class="main ok"></button><div id="ideas"></div></div></div>
 <div class="tools">
 <div><p class="lbl"><label for="nm">איך קוראים לדמות?</label></p><input id="nm" maxlength="14" autocomplete="off"></div>
 <div><p class="lbl">הדמות היא</p><div class="row" id="gen"></div><p class="lbl" style="margin-top:14px">צבע הפרווה</p><div class="row" id="col"></div><p class="lbl" style="margin-top:14px">צבע הקופסה</p><div class="row" id="bcol"></div></div>
 <div><p class="lbl">אביזר</p><div class="row" id="acc"></div></div>
+<p style="margin:0"><a href="/games" style="color:inherit;display:inline-block;padding:10px 0">לכל המשחקים</a></p></div>
 </div></section></main>
 <main id="parent" hidden><section class="w" id="gate"></section>
 <section class="w" id="panel" hidden><div class="top"><h1>מסך הורים</h1><button id="toKid">חזרה לילדים</button></div><nav id="tabs"></nav><div id="view"></div></section></main>
