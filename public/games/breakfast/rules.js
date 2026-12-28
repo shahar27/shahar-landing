@@ -250,6 +250,10 @@ const vary=o=>{const seen=[];let ch=false;const keep=L=>L.filter(id=>{if(twin(id
   for(const s of ['grain','prot','extra','veg','fruit']){const L=inside(o.box,s),K=keep(L);if(K.length===L.length)continue;if(K.length)o.box[s]=K;else delete o.box[s]}return ch};
 // How many things fit in each compartment. Vegetables may also go where the fruit goes.
 const ROOM={grain:1,prot:2,veg:4,fruit:4,extra:2};
+// Balance: protein in the sandwich is enough. One more on the side is a choice, and the sandwich itself takes up to three kinds.
+const PROT=new Set(catalog.filter(p=>p.slot==='prot').map(p=>p.id)),prots=L=>L.filter(id=>PROT.has(id)).length;
+const room=(kid,slot)=>slot==='prot'&&kid.dish&&prots(kid.dish.in||[])?1:ROOM[slot];
+const rich=(kid,dish,id)=>PROT.has(id)&&prots(dish.in.filter(x=>x!==id&&!twin(id,[x])))>=(inside(kid.box,'prot').length>1?2:3);
 const takes=(slot,p)=>p.slot===slot||slot==='fruit'&&p.slot==='veg';
 // Everything at home that this child may put here. What arrived on request and what the child liked come first.
 const options=(S,kid,slot)=>{const other=slot==='veg'?inside(kid.box,'fruit'):slot==='fruit'?inside(kid.box,'veg'):[],side=parts(kid,slot);
@@ -261,7 +265,7 @@ const offers=(S,kid,slot)=>options(S,kid,slot).filter(p=>!rival(kid,slot,p.id));
 // Tap or drop: on | swap (took the place of the other cheese or egg here) | off | full | same (there is one elsewhere in the box) | no. A meat product takes the place of a dairy one in the same compartment, and the other way round.
 const put=(S,kid,slot,id)=>{const L=inside(kid.box,slot),set=x=>{if(!x.length)delete kid.box[slot];else kid.box[slot]=slot==='grain'?x[0]:x};
   if(L.includes(id)){set(L.filter(x=>x!==id));return 'off'}const p=options(S,kid,slot).find(x=>x.id===id);if(!p)return 'no';if(rival(kid,slot,id))return 'same';
-  const keep=slot==='grain'?[]:L.filter(x=>!clash(p,[x],S)&&!twin(id,[x]));if(keep.length>=ROOM[slot])return 'full';const v=slot!=='grain'&&twin(id,L)?'swap':'on';set([...keep,id]);return v};
+  const keep=slot==='grain'?[]:L.filter(x=>!clash(p,[x],S)&&!twin(id,[x]));if(keep.length>=room(kid,slot))return 'full';const v=slot!=='grain'&&twin(id,L)?'swap':'on';set([...keep,id]);return v};
 // A group the house cannot offer today never holds the child back.
 // A filling counts like the same food on the side.
 const holds=(S,kid,s)=>{if(kid.box[s])return true;const P=parts(kid);return P.length>0&&all(S).some(p=>p.slot===s&&P.includes(p.id))};
@@ -271,8 +275,8 @@ const needs=(S,kid)=>{const has=s=>holds(S,kid,s)||offers(S,kid,s).length>0,g=[]
   if(has('veg')||has('fruit'))g.push(['ירק או פרי',holds(S,kid,'veg')||holds(S,kid,'fruit')]); g.push(['מים',!!kid.box.water]); return g};
 const goals=(S,kid)=>needs(S,kid).map(x=>x[1]);
 // Is there room in this compartment, and something at home left to put there?
-const more=(S,kid,slot)=>{const L=inside(kid.box,slot);return L.length<ROOM[slot]&&offers(S,kid,slot).some(p=>!L.includes(p.id)&&!twin(p.id,L))};
-const moreIn=(S,kid,dish)=>dish.in.length<MAX_IN&&fillings(S,kid,dish).some(p=>!dish.in.includes(p.id)&&!twin(p.id,parts({box:kid.box,dish})));
+const more=(S,kid,slot)=>{const L=inside(kid.box,slot);return L.length<room(kid,slot)&&offers(S,kid,slot).some(p=>!L.includes(p.id)&&!twin(p.id,L))};
+const moreIn=(S,kid,dish)=>dish.in.length<MAX_IN&&fillings(S,kid,dish).some(p=>!dish.in.includes(p.id)&&!twin(p.id,parts({box:kid.box,dish}))&&!rich(kid,dish,p.id));
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const isOpen=(S,d)=>{if(S.when==='always')return true;const t=d.getHours()*60+d.getMinutes(),a=mins(S.from),b=mins(S.to);return a<b?t>=a&&t<b:t>=a||t<b};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -405,7 +409,7 @@ const fillings=(S,kid,dish)=>{const side=parts({box:kid.box,dish},'grain'),ok=al
   return GROUP.flatMap(s=>ok.filter(p=>p.slot===s))};
 // a cheese or an egg that already waits on the side
 const outside=(kid,id)=>twin(id,parts({box:kid.box}));
-const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(outside(kid,id))return 'same';
+const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(outside(kid,id))return 'same';if(rich(kid,dish,id))return 'much';
   const L=dish.in.filter(x=>!twin(id,[x]));if(L.length>=MAX_IN)return 'full';const v=L.length<dish.in.length?'swap':'on';dish.in=[...L,id];return v};
 // Keeps only a dish that still matches the bread in the box and what may be eaten.
 const checkDish=(S,kid)=>{const d=kid.dish;if(!d)return false;if(!DISH[d.t]||d.base!==kid.box.grain||!Array.isArray(d.in)||!dishes(S,d.base).includes(d.t)){kid.dish=null;return true}
@@ -425,6 +429,6 @@ const taste=(kid,marks)=>{const first=[];for(const id in marks){if(!marks[id])co
 const setStock=(S,ids,v,now)=>{for(const id of ids){if(v==='in'){arrived(S,id,now);continue}S.stock=S.stock.filter(x=>x!==id);S.off=S.off.filter(x=>x!==id);if(v==='off')S.off.push(id)}S.ready=true;tidy(S,now)};
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
-const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const api={SEASON,season,rank,month,parts,holds,DISH,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
