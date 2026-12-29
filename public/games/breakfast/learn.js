@@ -19,6 +19,8 @@ const TOPICS=[
  tq:['למה אוכלים נקניק רק לפעמים?','למה לא שמים נקניק בכל יום?'],yes:'כי מוסיפים לו מלח ועוד חומרים',no:['כי יש לו צורה של עיגול','כי הוא כבד מדי לקופסה'],home:'לקרוא יחד את הרכיבים על אריזה של נקניק ועל אריזה של ביצים או גבינה.'},
 {id:'mix',name:'כמה סוגי אוכל בקופסה אחת',go:true,tip:'קופסה עם כמה סוגים של אוכל נותנת לגוף יותר!',q:['איזו קופסה תביא אותי עד הצהריים?','עם איזו קופסה יישאר לי כוח לשחק?'],a:[[...BREADS,'לחם ללא גלוטן'],PROT,['גזר','עגבנייה','מלפפון','גמבה אדומה','תפוח']],b:[['לחם רגיל','לחם ללא גלוטן'],['פיתה רגילה','פריכיות אורז מלא'],['לחמנייה רגילה','פריכיות תירס']],
  tq:['למה לא לשים בקופסה רק לחם?','למה כדאי לשים בקופסה כמה סוגים של אוכל?'],yes:'כי כל סוג אוכל נותן לגוף משהו אחר',no:['כי אין מקום ללחם','כי לחם לא טעים'],home:'לתת לילדים להרכיב צלחת אחת עם דגן, חלבון וירק.'}];
+TOPICS.splice(5,0,{id:'sweet',name:'גם מתוק טבעי, רק קצת',tip:'גם מתוק טבעי הוא מתוק, ולכן מספיק קצת!',q:['מה מהם מתאים לכל יום?','איזה מתוק אפשר לקחת בכל יום?'],a:[['תפוח','בננה','תות שדה','קלמנטינה']],b:[['כדורי תמרים ושיבולת שועל','דבש','סילאן ללא תוספת סוכר']],
+ tq:['למה מספיק קצת מתוק?','למה לא לוקחים כדור תמרים בכל יום?'],yes:'כי הרבה סוכר לא טוב לשיניים',no:['כי הוא כבד מדי לקופסה','כי הוא לא טעים'],home:'להכין יחד כדורי תמרים, ולתת לילדים להחליט באילו ימים בשבוע לוקחים אחד.'});
 const TALK=['בואו נגלה יחד','עכשיו הבנתי','תודה שהסברתם לי','גם אני התבלבלתי'];
 const topic=id=>TOPICS.find(t=>t.id===id);
 const at=(kid,id)=>(kid.know||{})[id]||{m:0,a:0,t:0,day:''};
@@ -26,8 +28,8 @@ const step=(kid,id)=>{const x=at(kid,id);return x.m<MEET?0:x.a<RIGHT?1:x.t<RIGHT
 const write=(kid,id,x)=>{kid.know={...kid.know,[id]:{...at(kid,id),...x,day:kid.day}}};
 const meet=(kid,id)=>{const x=at(kid,id);if(id&&!step(kid,id)&&x.day!==kid.day)write(kid,id,{m:x.m+1})};
 // Which ideas are in this box
-const about=(S,kid)=>{const P=R.parts(kid).map(id=>R.all(S).find(p=>p.id===id)).filter(Boolean),has={some:P.some(p=>p.id===R.SOME),whole:P.some(R.isWhole),prot:P.some(p=>p.slot==='prot'),fresh:P.some(p=>p.slot==='veg'||p.slot==='fruit'),water:!!kid.box.water,mix:R.road(S,kid).at===R.WAY};
-  return ['some','whole','prot','fresh','water','mix'].filter(id=>has[id])};
+const about=(S,kid)=>{const P=R.parts(kid).map(id=>R.all(S).find(p=>p.id===id)).filter(Boolean),has={some:P.some(p=>p.id===R.SOME),sweet:P.some(R.isSweet),whole:P.some(R.isWhole),prot:P.some(p=>p.slot==='prot'),fresh:P.some(R.isFresh),water:!!kid.box.water,mix:R.road(S,kid).at===R.WAY};
+  return ['some','sweet','whole','prot','fresh','water','mix'].filter(id=>has[id])};
 // One short explanation a day, about something that is in the box now. A parent who turned the questions off keeps the explanations.
 const tip=(S,kid)=>{if(kid.tip===kid.day)return '';const L=about(S,kid).filter(id=>at(kid,id).day!==kid.day&&(!step(kid,id)||!S.ask)).sort((a,b)=>at(kid,a).day<at(kid,b).day?-1:at(kid,a).day>at(kid,b).day?1:0);
   if(!L.length)return '';kid.tip=kid.day;meet(kid,L[0]);if(at(kid,L[0]).day!==kid.day)write(kid,L[0],{});return topic(L[0]).tip};
@@ -42,8 +44,8 @@ const due=(S,kid)=>{if(!S.ask)return null;const days=d=>R.gap(kid.day,d);
 const answer=(kid,id,ok)=>{const s=step(kid,id),x=at(kid,id);kid.quiz=kid.day;write(kid,id,s===1?ok?{a:x.a+1}:{m:MEET-1}:s===2?ok?{t:x.t+1}:{a:RIGHT-1}:ok?{}:{t:RIGHT-1})};
 // A riddle counts like a question, only while the pet is still asking about this idea, and once a day.
 const practice=(kid,id,ok)=>{const s=step(kid,id),x=at(kid,id);if(x.day===kid.day)return;if(!s)meet(kid,id);else if(s===1)write(kid,id,ok?{a:x.a+1}:{m:MEET-1})};
-// For the parents: what is at each step, what was not met yet, and one idea for home. Sausage is listed only after it was met: many homes never have it
-const report=kid=>{const by=[[],[],[],[]],none=[];for(const t of TOPICS)if(at(kid,t.id).day)by[step(kid,t.id)].push(t);else if(t.id!=='some')none.push(t);const now=[...by[0],...by[1],...by[2],...by[3]][0];return {by,none,home:now?now.home:''}};
+// For the parents: what is at each step, what was not met yet, and one idea for home. Sausage and sweets are listed only after they were met: many homes never have them
+const report=kid=>{const by=[[],[],[],[]],none=[];for(const t of TOPICS)if(at(kid,t.id).day)by[step(kid,t.id)].push(t);else if(t.id!=='some'&&t.id!=='sweet')none.push(t);const now=[...by[0],...by[1],...by[2],...by[3]][0];return {by,none,home:now?now.home:''}};
 const api={MEET,RIGHT,AGAIN,TOPICS,TALK,topic,step,meet,about,tip,due,answer,practice,report};
 if(N)module.exports=api;else window.Learn=api;
 }
