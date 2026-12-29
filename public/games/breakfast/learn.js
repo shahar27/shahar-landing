@@ -42,8 +42,8 @@ const due=(S,kid)=>{if(!S.ask)return null;const days=d=>(new Date(kid.day+'T12:0
 // After the box is closed there is one small thing a day: a mystery of the detective, or a question of the pet, in turns.
 const slot=(S,kid)=>{const d=kid.det&&kid.det.day||'',z=kid.quiz||'';if(d===kid.day||z===kid.day)return null;const c=C.next(S,kid),q=due(S,kid);return q&&(!c||!z||d>z)?q:c?{kind:'clue',c}:null};
 const answer=(kid,id,ok)=>{const s=step(kid,id),x=at(kid,id);kid.quiz=kid.day;write(kid,id,s===1?ok?{a:x.a+1}:{m:MEET-1}:s===2?ok?{t:x.t+1}:{a:RIGHT-1}:ok?{}:{t:RIGHT-1})};
-// For the parents: what is at each step, what was not met yet, and one idea for home
-const report=kid=>{const by=[[],[],[],[]],none=[];for(const t of TOPICS)(at(kid,t.id).day?by[step(kid,t.id)]:none).push(t);const now=[...by[0],...by[1],...by[2],...by[3]][0];return {by,none,home:now?now.home:''}};
+// For the parents: what is at each step, what was not met yet, and one idea for home. Sausage is listed only after it was met: many homes never have it
+const report=kid=>{const by=[[],[],[],[]],none=[];for(const t of TOPICS)if(at(kid,t.id).day)by[step(kid,t.id)].push(t);else if(t.id!=='some')none.push(t);const now=[...by[0],...by[1],...by[2],...by[3]][0];return {by,none,home:now?now.home:''}};
 const api={MEET,RIGHT,AGAIN,TOPICS,TALK,topic,step,meet,about,tip,due,slot,answer,report};
 if(N)module.exports=api;else window.Learn=api;
 }
