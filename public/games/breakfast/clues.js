@@ -1,11 +1,11 @@
 // The food detective (hide: names shown before the guess, when the real name would give it away): one small mystery a day, after the box is closed. The child guesses, then looks through a magnifying glass. No score and no wrong answer, only a surprise.
-// Content and order only, no DOM. t: the idea in learn.js that the mystery explains. a: the answer, b: the other one. keep: which one is offered for the next box, a when it is not written, '' for none. pic: in food/ or clue/ (item), z: in clue/, what the glass shows. lab: an example label, from age 8.
+// Content and order only, no DOM. t: the idea in learn.js that the mystery explains. a: the answer, b: the other one. keep: which one is offered for the next box, a when it is not written, '' for none. pic: in food/ or clue/ (item), z: in clue/, what the glass shows. lab: an example label, from age 8. s: other words up to age 5, about what is seen and not about what it is good for.
 {
 const R=typeof module!=='undefined'?require('./rules.js'):window.Rules;
 const it=(n,pic,z,lab='')=>({n,pic,z,lab});
 const CLUES=[
 {id:'bread',t:'whole',q:'באיזה לחם מסתתרת הקליפה של הגרעין?',a:it('לחם חיטה מלאה','food/wheat','zwheat','קמח חיטה מלא, מים, שמרים, מלח'),b:it('לחם רגיל','food/whiteb','zwhite','קמח חיטה, מים, שמרים, מלח'),find:'הנקודות החומות הן הקליפה של הגרעין!',why:'יש בה סיבים, והם עוזרים להישאר שבעים.'},
-{id:'juice',q:'מי מהם ישביע אותי יותר זמן?',a:it('תפוז','food/orange','zpulp'),b:it('מיץ תפוזים','clue/juice','zjuice'),find:'בתפוז שלם יש הרבה סיבים, ובמיץ כמעט לא!',why:'סיבים עוזרים להישאר שבעים, ולכן כדאי לבחור פרי שלם.'},
+{id:'juice',q:'מי מהם ישביע אותי יותר זמן?',a:it('תפוז','food/orange','zpulp'),b:it('מיץ תפוזים','clue/juice','zjuice'),s:{q:'איפה מסתתרות שקיות קטנות של מיץ?',find:'בתפוז שלם יש המון שקיות קטנות של מיץ!'},find:'בתפוז שלם יש הרבה סיבים, ובמיץ כמעט לא!',why:'סיבים עוזרים להישאר שבעים, ולכן כדאי לבחור פרי שלם.'},
 {id:'meat',t:'some',q:'איפה רואים סיבים של בשר?',a:it('חזה עוף ביתי','food/chick','zturk','חזה עוף'),b:it('נקניק','food/saus','zsaus','בשר הודו, מים, עמילן, מלח, חומרי טעם, חומר משמר'),find:'בחזה עוף מהבית רואים את הסיבים! בנקניק הכול טחון.',why:'לנקניק מוסיפים מלח ועוד חומרים, ולכן אוכלים אותו לעיתים רחוקות.'},
 {id:'loops',keep:'b',q:'לאיזה דגני בוקר הוסיפו סוכר?',a:it('דגנים צבעוניים','clue/loops','zloops','קמח תירס, סוכר, מלח, צבעי מאכל, חומרי טעם'),b:it('שיבולת שועל','food/oats','zoats','שיבולת שועל'),find:'לדגנים צבעוניים מוסיפים בדרך כלל סוכר!',why:'לשיבולת שועל אפשר להוסיף פרי אמיתי לבד.'},
 {id:'milk',t:'prot',q:'שניהם לבנים. מי מהם עשוי מחלב?',a:it('גבינה צפתית','food/safed','zmilk'),b:it('טופו','food/tofu','zsoy'),find:'גבינה עושים מחלב, וטופו עושים מפולי סויה!',why:'בשניהם יש חלבון, והוא משביע.'},
@@ -24,7 +24,7 @@ const fit=(S,kid)=>{const by=new Map(R.catalog.map(p=>[p.id,p]));return CLUES.fi
 const solved=kid=>!!kid.det&&kid.det.day===kid.day;
 // What was never seen comes first, from a different place for every child; then the one seen longest ago.
 const next=(S,kid)=>{const L=fit(S,kid),seen=(kid.det||{}).seen||[];if(!L.length)return null;const s=hash(kid.id)%L.length,turn=[...L.slice(s),...L.slice(0,s)];
-  return turn.find(c=>!seen.includes(c.id))||seen.map(id=>L.find(c=>c.id===id)).find(Boolean)};
+  const c=turn.find(c=>!seen.includes(c.id))||seen.map(id=>L.find(c=>c.id===id)).find(Boolean);return c&&c.s&&R.level(kid)===1?{...c,...c.s}:c};
 const flip=(kid,c)=>hash(kid.day+c.id)%2===1;
 const solve=(kid,c)=>{kid.det={day:kid.day,seen:[...((kid.det||{}).seen||[]).filter(x=>x!==c.id&&CLUES.some(y=>y.id===x)),c.id]}};
 // What this mystery leads to: a product for the next box, or ''
