@@ -485,6 +485,11 @@ const fillings=(S,kid,dish)=>{const side=parts({box:kid.box,dish},'grain'),ok=al
 const outside=(kid,id)=>twin(id,parts({box:kid.box}));
 const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(outside(kid,id))return 'same';if(rich(kid,dish,id))return 'much';
   const L=dish.in.filter(x=>!twin(id,[x]));if(L.length>=MAX_IN)return 'full';const v=L.length<dish.in.length?'swap':'on';dish.in=[...L,id];return v};
+// What of the filling also suits another kind of dish, and the breads a ready filling can move to with nothing left out: [{p, t: the dish it becomes}]. The same kind if it can be, or the nearest one.
+const suits=(S,t,L)=>L.filter(id=>{const l=layer(all(S).find(p=>p.id===id));return !!l&&l.k.includes(DISH[t].k)});
+const breads=(S,kid,d)=>offers(S,{...kid,dish:d},'grain').flatMap(p=>{const can=dishes(S,p.id),t=[d.t,...(DISH[d.t].hot?['toast']:[]),'sand','pita','wrap','pizza'].find(t=>can.includes(t)&&suits(S,t,d.in).length===d.in.length);return t?[{p,t}]:[]});
+// Another bread, the same filling. d is the dish on the table; the dish in the box, if there is one, becomes the same.
+const rebread=(S,kid,d,id)=>{const b=breads(S,kid,d).find(x=>x.p.id===id);if(!b)return false;kid.box.grain=d.base=id;d.t=b.t;if(kid.dish)kid.dish=d.in.length?{base:id,t:b.t,in:[...d.in]}:null;return true};
 // Keeps only a dish that still matches the bread in the box and what may be eaten.
 const checkDish=(S,kid)=>{const d=kid.dish;if(!d)return false;if(!DISH[d.t]||d.base!==kid.box.grain||!Array.isArray(d.in)||!dishes(S,d.base).includes(d.t)){kid.dish=null;return true}
   const L=d.in.filter(id=>{const p=all(S).find(x=>x.id===id);return layer(p)&&may(p,S,kid)});if(L.length===d.in.length)return false;d.in=L;if(!L.length)kid.dish=null;return true};
@@ -529,6 +534,6 @@ const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
 const REL=7;   // 7: spreads, sweets and herbs go into the sandwich; an older phone would throw them out of it
-const api={hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const api={suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
