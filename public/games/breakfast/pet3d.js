@@ -130,6 +130,7 @@ const POSE = {
   happy: t => ({sq: 1 + .025 * S(t * 4), r: 2.3 + .4 * S(t * 9), rz: .04 * S(t * 2), ear: .2}),
   soccer: t => { const p = t % 1.1 / 1.1, k = Math.max(0, S((p + .15) * PI * 2)) * (p < .35 || p > .85 ? 1 : 0); return {rz: .1 * k, sq: 1 + .03 * S(p * PI * 2), foot: k, l: -.9, r: .8, ry: -.15}; },
   dance: t => ({x: .34 * S(t * 5), y: .16 * Math.abs(S(t * 5)), rz: -.2 * S(t * 5), ry: .45 * S(t * 2.5), l: -1.7 + .7 * S(t * 10), r: 1.7 + .7 * S(t * 10), ear: .3 + .2 * S(t * 10)}),
+  run: t => { const a = S(t * 10); return {y: .13 * Math.abs(Math.cos(t * 10)), sq: 1 - .04 * Math.abs(a), ry: -.62, rz: .05 * a, l: -.9 + .75 * a, r: .9 + .75 * a, foot: Math.max(0, a), fl: Math.max(0, -a), ear: .55 + .25 * Math.abs(a), tilt: .1}; },
   jump: t => { const p = t % .95 / .95, a = p < .2 ? 0 : S((p - .2) / .8 * PI); return {y: .62 * a, sq: p < .2 ? 1 - .2 * S(p / .2 * PI) : 1 + .06 * a, l: -.4 - 2 * a, r: .4 + 2 * a, ear: .1 + .6 * a}; },
   silly: t => { const p = t % 3 / 3, e = p < .45 ? (1 - Math.cos(p / .45 * PI)) / 2 : p < .55 ? 1 : (1 + Math.cos((p - .55) / .45 * PI)) / 2; return {x: -.4 + .8 * e, spin: -2 * PI * e, y: .16 * S(e * PI), l: -2.2 + .3 * S(t * 16), r: 2.2 + .3 * S(t * 16), ear: .5 + .4 * S(t * 13)}; },
   bounce: t => ({sq: 1 + .025 * S(t * 4), l: -1.5 + .15 * S(t * 5), r: 1.5 - .15 * S(t * 5), ear: .2}),

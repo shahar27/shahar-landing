@@ -24,7 +24,7 @@ const pic=(p,w)=>w?`<img src="food/water.webp" alt="" width="200" height="200">`
 
 // one search box for every place where something is chosen; typing repaints only the list under it
 // small line pictures, so that children who do not read yet can choose too
-const ICO={tickle:'M20 4C12 4 7 9 7 16l-3 4M7 16c7 1 12-4 13-12M10 13l5-5',hop:'M12 14V4M8 8l4-4 4 4M5 20h14M8 17h8',rope:'M5 3v6M19 3v6M5 9c0 15 14 15 14 0',hiphop:'M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 9V5h10v4M10.5 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 14.500a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',hula:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',balloon:'M18 9c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 12 0zM12 16c-2 2 2 4 0 6',skate:'M2 8c1 3 3 4 5 4h10c2 0 4-1 5-4M9 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',soccer:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l4 3-1.5 4.500h-5L8 11zM12 8V3M16 11l4.6-1.500M14.5 15.500l3 4M9.5 15.500l-3 4M8 11 3.400 9.5',dance:'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',jump:'M3 19c1-10 7-10 8 0M11 19c1-7 5-7 6 0M17 19c0-4 3-4 4-1',silly:'M20 12a8 8 0 1 1-2.5-5.800M20 3v5h-5',hear:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12',box:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 12h18M9 12v7M13 5v7',cart:'M2 4h3l3 11h9l3-8H6M10 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',play:'M8 5v14l11-7z',lucky:'M12 3l2.5 6.500L21 12l-6.5 2.500L12 21l-2.5-6.500L3 12l6.5-2.500z',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',undo:'M4 9h10a5 5 0 0 1 0 11H8M8 5 4 9l4 4'};
+const ICO={tickle:'M20 4C12 4 7 9 7 16l-3 4M7 16c7 1 12-4 13-12M10 13l5-5',hop:'M12 14V4M8 8l4-4 4 4M5 20h14M8 17h8',rope:'M5 3v6M19 3v6M5 9c0 15 14 15 14 0',hiphop:'M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 9V5h10v4M10.5 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 14.500a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',hula:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',balloon:'M18 9c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 12 0zM12 16c-2 2 2 4 0 6',skate:'M2 8c1 3 3 4 5 4h10c2 0 4-1 5-4M9 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',soccer:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l4 3-1.5 4.500h-5L8 11zM12 8V3M16 11l4.6-1.500M14.5 15.500l3 4M9.5 15.500l-3 4M8 11 3.400 9.5',dance:'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',jump:'M3 19c1-10 7-10 8 0M11 19c1-7 5-7 6 0M17 19c0-4 3-4 4-1',silly:'M20 12a8 8 0 1 1-2.5-5.800M20 3v5h-5',hear:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12',box:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 12h18M9 12v7M13 5v7',cart:'M2 4h3l3 11h9l3-8H6M10 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',play:'M8 5v14l11-7z',lucky:'M12 3l2.5 6.500L21 12l-6.5 2.500L12 21l-2.5-6.500L3 12l6.5-2.500z',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',home:'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',draw:'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',book:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14',plate:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4',undo:'M4 9h10a5 5 0 0 1 0 11H8M8 5 4 9l4 4'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const SAME=f=>`כבר יש ${f} בקופסה. בואו נגוון!`,DIM=f=>f?`<small>כבר יש ${f}</small>`:'';
 // what to ask for this compartment; what is already inside the sandwich is not asked for again
@@ -104,6 +104,31 @@ const SHOW={sand:['חסה','עגבנייה'],toast:['גבינה צהובה','ע�
 const UNDO=()=>`<button id="mk-undo" class="undo" data-undo ${past.length?'':'disabled'}>${ic('undo')}<span>אחורה</span></button>`;
 const fillList=k=>R.seek(R.fillings(S,k,mk.d),kq).map((p,i,L)=>`${!kq&&(!i||L[i-1].slot!==p.slot)?`<p class="or"><b>${FG[p.slot]}</b></p>`:''}<button id="fl-${esc(p.id)}" data-fill="${esc(p.id)}" class="${mk.d.in.includes(p.id)||!R.outside(k,p.id)&&!R.rich(k,mk.d,p.id)?'':'dim'}" aria-pressed="${mk.d.in.includes(p.id)}"><img src="make/${R.FILL.get(p.id).look}.webp" alt="" width="200" height="200">${esc(p.n)}${mk.d.in.includes(p.id)?'':DIM(R.outside(k,p.id))||(R.rich(k,mk.d,p.id)?'<small>יש מספיק חלבון</small>':'')}</button>`).join('')||NONE();
 // "back": every change of the box, or of the sandwich being made, can be taken back one step at a time. child() notices the changes, so no action has to remember to report them.
+/* the morning trip: runs once the box is closed. It lives only on the screen; the box is already saved. tr: {at: stop, st: run | food | water | end, say, on: goes on without adding, grain: "what if" bread} */
+let tr=null,walk=0;
+const STOPS=[['home','יוצאים'],['soccer','משחקים'],['draw','מציירים'],['book','סיפור'],['plate','צהריים']];
+const FEEL={food:'נהיה לי רעב באמצע! מה נוסיף, כדי שהכוח יחזיק?',water:'נהיה לי חם מכל המשחקים! ומה שותים?'};
+const GIVE={grain:'הדגן נותן את האנרגיה לרוץ ולשחק.',prot:'חלבון משביע ליותר זמן, ולכן הרעב מגיע מאוחר יותר.',veg:'בירקות ובפירות יש סיבים ומים, והם עוזרים להרגיש שבעים.'};
+const tripEnd=()=>{clearTimeout(walk);tr=null};
+const stride=first=>{clearTimeout(walk);if(!tr)return;const T=tr.on?{to:R.WAY,stop:'',more:false}:R.trip(S,kid(),tr.grain);
+  if(tr.at<T.to){tr.st='run';walk=setTimeout(()=>{if(!tr||$('kid').hidden)return tripEnd();tr.at++;stride()},!first?1300:R.speaks(kid())&&clipsOk?4200:1600)}
+  else{tr.st=T.stop||'end';tr.more=T.more;tr.say=FEEL[T.stop]||(tr.on?'הגענו לצהריים! היה לי רעב בדרך.':T.more?'הגענו לצהריים, ועוד נשאר לי כוח לקפוץ!'+(tr.grain?' מה בוחרים?':''):'הגענו לצהריים, בדיוק בזמן!')}
+  child()};
+const tripGo=(say,x={})=>{tr={at:0,st:'run',say,...x};stride(true)};
+const journey=k=>{const A=tr.st==='food'?R.aids(S,k):[],need=tr.st==='food'?R.lacking(S,k).map(x=>x[0]):[],better=tr.st==='end'&&!tr.grain&&!tr.on?R.whole(S,k):'',n=id=>esc(find(id).n);
+  paint($('trip'),`<ol class="way" aria-label="הדרך עד הצהריים"><i style="width:${20*Math.min(R.WAY,tr.at+(tr.st==='run'?1:0))}%"></i>${STOPS.map(([i,t],j)=>`<li class="${j<=tr.at?'past':''} ${j===tr.at?'here':''}" ${j===tr.at?'aria-current="step"':''}><span>${ic(i)}</span>${t}</li>`).join('')}</ol>
+  ${tr.st==='food'?`<div class="pick">${A.map(p=>`<button id="ai-${esc(p.id)}" data-aid="${esc(p.id)}">${pic(p)}${esc(p.n)}<small>${SL[p.slot][0]}</small></button>`).join('')}</div>${R.level(k)>1?`<p class="why" style="margin:0 0 12px"><b>למה זה עוזר?</b> ${GIVE[need[0]==='fruit'?'veg':need[0]]}</p>`:''}<div class="row"><button id="tr-self">לבחור משהו אחר</button><button id="tr-on">להמשיך ככה</button></div>`
+  :tr.st==='water'?`<div class="pick"><button id="ai-water" data-aid="water">${pic({},1)}מים</button></div><div class="row"><button id="tr-on">להמשיך ככה</button></div>`
+  :tr.st==='end'?tr.grain?`<button id="tr-swap" class="main ok">להחליף ל${n(tr.grain)}</button><button id="tr-ok" style="margin-top:8px">להשאיר ${n(k.box.grain)}</button>`
+    :`<button id="tr-ok" class="main ok">זו הקופסה!</button>${better?`<button id="tr-try" data-try="${esc(better)}" style="margin-top:8px">מה היה קורה עם ${n(better)}?</button>`:''}<button id="tr-self" style="margin-top:8px">לשנות משהו</button>`
+  :'<button id="tr-ok">לדלג</button>'}`)};
+const tripClick=(b,d,k)=>{hush();
+  if(d.aid){if(d.aid==='water')k.box.water=true;else{const p=find(d.aid);R.put(S,k,p.slot,d.aid);if(p.slot==='grain')k.dish=null}save();tr.say=`${d.aid==='water'?'מים':find(d.aid).n}! הכוח חוזר אליי!`;return stride(true)}
+  if(d.try)return tripGo(`מה היה קורה עם ${find(d.try).n}?`,{grain:d.try});
+  if(b.id==='tr-on'){tr.on=true;tr.say='';return stride()}
+  if(b.id==='tr-swap'){k.box.grain=tr.grain;if(k.dish)k.dish.base=tr.grain}
+  if(b.id==='tr-self'){const L=R.lacking(S,k);k.done=false;slot=L.length?L[0][0]:'grain'}
+  tripEnd();save();child();$('stage').scrollIntoView({block:'nearest'})};
 let past=[],seen=null;
 const snap=k=>({k:k.id+k.day,slot,s:JSON.stringify([k.box,k.dish,mk?{d:mk.d,st:mk.st==='kind'?'kind':'fill',bread:mk.bread}:null])});
 const note=k=>{const n=snap(k);if(!seen||seen.k!==n.k)past=[];else if(seen.s!==n.s){past.push(seen);if(past.length>30)past.shift()}seen=n};
@@ -146,16 +171,16 @@ const pickList=k=>{if(slot==='water')return `<button id="p-w" data-water aria-pr
 const asks=(k,some)=>{const A=kq&&S.cap?R.seek(R.shelf(S,k),kq).slice(0,8):[];return A.length?`<p class="or"><b>${some?'ומה שאין בבית, אפשר':'אין בבית עכשיו. אפשר'} לבקש מהסופר:</b></p>`+A.map(p=>`<button id="aq-${esc(p.id)}" data-ask="${esc(p.id)}" aria-pressed="${!!R.asked(S,k,p.id)}">${pic(p)}${esc(p.n)}</button>`).join(''):some?'':NONE(k)};
 const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid();note(k);const open=R.isOpen(S,new Date()),d=R.target(S,new Date()),g=R.goals(S,k),n=g.filter(Boolean).length,full=n===g.length,any=Object.keys(k.box).length;
   mood=full?(mood==='bounce'||PARTY.includes(mood)?mood:PARTY[party++%PARTY.length]):n&&n>=g.length-1?'happy':any?'hungry':'tired';
-  line=k.done?'הקופסה מוכנה! תודה שבחרתם איתי, נתראה בפעם הבאה.':!open?`בוחרים יחד בשעה ${S.from}. נתראה!`:'';if(!open&&!k.done)mood='happy';if(!open)shop=false;
+  if(tr&&(!k.done||!open||k.last&&!feast))tripEnd();line=k.done?'הקופסה מוכנה! תודה שבחרתם איתי, נתראה בפעם הבאה.':!open?`בוחרים יחד בשעה ${S.from}. נתראה!`:'';if(!open&&!k.done)mood='happy';if(!open)shop=false;
   const home=S.req.filter(q=>q.k===k.id&&q.st==='home').map(q=>find(q.id).n);if(shop){mood='happy';line=say||(S.cap?'מה נבקש מהסופר?':'')}else if(home.length&&open&&!any){mood='dance';line=`${home.join(', ').replace(/, ([^,]*)$/,' ו$1')} ${home.length>1?'הגיעו':'כאן'} בבית! רוצים לטעום?`}
   const t=!!k.last&&!feast,small=R.level(k)===1;if(t||feast||shop||!open)stopMake();$('taste').hidden=!t;$('make').hidden=!mk;document.querySelector('.tools').hidden=!!mk;if(mk){kitchen(k);mood=mk.st==='oven'?'dance':mk.st==='ready'?'happy':mood}$('kid').classList.toggle('small',small);
-  if(feast){mood=PARTY[party%PARTY.length];line=say}else if(t)tasting(k);else if(mk)line=say||'מה מכינים?';else if(!shop&&open&&!k.done){if(say)line=say;else if(small&&n&&!full||small&&!any&&!home.length)line=play?'':step(k)}
-  fed=full||k.done||feast?2:t||!open||n&&n>=g.length-1?1:0;if(k.done||t||feast||mk||shop||!open)play=false;const row=!mk&&!shop&&!t&&!feast&&(fed===2||play),off=n=>fed<n?'disabled':'';$('fun').hidden=!row;
+  $('trip').hidden=$('far').hidden=!tr;$('kid').classList.toggle('tripping',!!tr);if(tr){journey(k);$('far').classList.toggle('go',tr.st==='run');document.querySelector('.tools').hidden=true;mood=tr.st==='run'?'run':tr.st==='food'?'hungry':tr.st==='water'?'tired':tr.more?'jump':'happy';line=tr.say||'יוצאים לבוקר!'}else if(feast){mood=PARTY[party%PARTY.length];line=say}else if(t)tasting(k);else if(mk)line=say||'מה מכינים?';else if(!shop&&open&&!k.done){if(say)line=say;else if(small&&n&&!full||small&&!any&&!home.length)line=play?'':step(k)}
+  fed=full||k.done||feast?2:t||!open||n&&n>=g.length-1?1:0;if(k.done||t||feast||mk||shop||!open)play=false;const row=!tr&&!mk&&!shop&&!t&&!feast&&(fed===2||play),off=n=>fed<n?'disabled':'';$('fun').hidden=!row;
   if(row)paint($('fun'),`${fed<2?`<p><b>המשחקים נפתחים כשהקופסה מלאה.</b> עוד חסר: ${R.needs(S,k).filter(x=>!x[1]).map(x=>x[0]).join(', ')}.${fed===1?' בינתיים אפשר לדגדג.':''}</p>`:''}<button id="f-tickle" data-fun="tickle" ${off(1)}>${ic('tickle')}לדגדג</button><button id="f-hop" data-fun="hop" ${off(2)}>${ic('hop')}להקפיץ</button>${Object.keys(PLAY).map(p=>btn('f-'+p,ic(p)+PLAY[p],mood===p,`data-play="${p}" ${off(2)}`)).join('')}`);
   const bc=BOX[k.b]&&k.b!=='sand'?'-'+k.b:'';$('tray').style.setProperty('--tray',`url(food/box${bc}.webp)`);$('tray').style.setProperty('--cover',`url(food/lid${bc}.webp)`);
-  $('ttl').textContent=t||feast?'איך היה?':`מה ניקח ביום ${DAY[d.getDay()]}?`;
+  $('ttl').textContent=tr?'מסע הבוקר':t||feast?'איך היה?':`מה ניקח ביום ${DAY[d.getDay()]}?`;
   paint($('who'),S.kids.length>1?S.kids.map((x,i)=>btn('w'+i,esc(x.n||'דמות '+(i+1)),i===S.cur,`data-who="${i}"`)).join(''):'');
-  $('modes').hidden=t||!!mk||!open||!S.cap&&k.done;paint($('modes'),btn('m-box',ic('box')+'הקופסה',!shop&&!play,'data-mode="box"')+(S.cap?btn('m-shop',ic('cart')+'לבקש מהסופר',shop,'data-mode="shop"'):'')+(k.done?'':btn('m-play',ic('play')+'משחקים',play,`data-mode="play" ${fed===2&&!play?'class="open"':''}`)));$('boxside').hidden=t||shop||!!mk;$('shop').hidden=t||!shop;if(shop&&!t)store(k);
+  $('modes').hidden=t||!!mk||!!tr||!open||!S.cap&&k.done;paint($('modes'),btn('m-box',ic('box')+'הקופסה',!shop&&!play,'data-mode="box"')+(S.cap?btn('m-shop',ic('cart')+'לבקש מהסופר',shop,'data-mode="shop"'):'')+(k.done?'':btn('m-play',ic('play')+'משחקים',play,`data-mode="play" ${fed===2&&!play?'class="open"':''}`)));$('boxside').hidden=t||shop||!!mk||!!tr;$('shop').hidden=t||!shop;if(shop&&!t)store(k);
   const lock=k.done||!open;
   paint($('tray'),Object.keys(SL).map(s=>{const w=s==='water',L=w?[]:R.inside(k.box,s).map(find).filter(Boolean),full=w?k.box.water:L.length,made=s==='grain'&&k.dish;
     return `<button id="s-${s}" class="slot cell-${s} ${full?'full':''}" data-s="${s}" ${lock?'disabled':''} aria-pressed="${!lock&&slot===s}" aria-label="${SL[s][0]}: ${w?(full?'מים':'ריק'):L.length?(made?R.dishName(k.dish)+', ':'')+esc(L.map(p=>p.n).join(', ')):'ריק'}">${w?pic({},1):made?art(k.dish):L.length>1?`<span class="many n${L.length}">${L.map(p=>`<i data-i="${esc(p.id)}">${pic(p)}</i>`).join('')}</span>`:L.length?(L[0].pic?pic(L[0]):`<span>${esc(L[0].n)}</span>`):`<span>${SL[s][0]}${R.holds(S,k,s)?'<small>יש בפנים</small>':''}</span>`}</button>`}).join('')+(k.done?'<div class="lid"></div>':''));
@@ -187,7 +212,7 @@ const done=()=>{const f=R.match(kid()).filter(c=>!kid().found.includes(c.n));if(
 let giggle=0,under='';   // under: what the pet was doing before the tickle
 const sound=notes=>{if(!audio||!R.speaks(kid()))return;try{const t=audio.currentTime+.01;for(const [f,to,at,len,type,vol] of notes){const o=audio.createOscillator(),g=audio.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+len);g.gain.setValueAtTime(.0001,t+at);g.gain.exponentialRampToValueAtTime(vol||.09,t+at+.012);g.gain.exponentialRampToValueAtTime(.0001,t+at+len);o.connect(g).connect(audio.destination);o.start(t+at);o.stop(t+at+len+.02);playing.push(o)}}catch(e){}};
 const beat=()=>{const N=[];for(let i=0;i<8;i++){const a=1.9+i*.667;N.push([130,46,a,.2,'sine',.2],[130,46,a+.42,.15,'sine',.12],[2400,1700,a+.333,.06,'triangle',.05]);if(i%2)N.push([330,392,a+.5,.12,'triangle',.05])}sound(N)};
-window.petTouch=(how,first)=>{if($('kid').hidden||mk||shop)return false;touched=true;wake();const own=fed===2&&!feast;
+window.petTouch=(how,first)=>{if($('kid').hidden||mk||shop||tr)return false;touched=true;wake();const own=fed===2&&!feast;
   if(!fed){if(how==='tap'){spoken='';pet()}return false}
   if(how==='tap'&&own){clearTimeout(giggle);const was=mood;mood='bounce';line='';say='';if(was!=='bounce'){$('fun').querySelectorAll('[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));pet()}if(window.petHop?petHop():true)sound([[240,620,0,.22,'triangle',.12]]);return true}
   if(feast)return false;
@@ -219,13 +244,14 @@ addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.p)return;const {id
   if(out){if(over(e,10))return;if(shop||mk){justDragged=false;b.click();justDragged=true}else{const k=kid(),s=b.dataset.s;if(item)R.put(S,k,s,item);else{delete k.box[s];if(s==='grain')k.dish=null}slot=s;say='';hush();save();child()}}else if(over(e,24)&&b.getAttribute('aria-pressed')!=='true'){justDragged=false;b.click();justDragged=true}});
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.p)endDrag()});
 $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,k=kid();
-  touched=true;wake();if(b.id==='toParent'){hush();stopMake();return enter()}
+  touched=true;wake();if(b.id==='toParent'){hush();stopMake();tripEnd();return enter()}
   if(b.id==='hear')return void speak(now);
   if(b.id==='go-stock'){hush();stopMake();tab='stock';return enter()}
   if(d.fun)return void petTouch(d.fun==='hop'?'tap':'rub',true);
   if(feast)endParty();
   if(d.ask==null)say='';kq='';const f=document.activeElement;if(f&&f.classList.contains('kq'))f.blur();
   if('undo' in d){goBack(k);save();return child()}
+  if(tr&&b.closest('#trip'))return tripClick(b,d,k);
   if(mk&&b.closest('#make'))return makeClick(b,d,k);
   if(b.id==='mk-open'&&slot==='prot'){crispStart();return child()}
   if(b.id==='mk-open'){mk={d:k.dish?{...k.dish,in:[...k.dish.in]}:{base:k.box.grain,t:null,in:[]},st:k.dish?'fill':'kind'};say=k.dish?'מה נשים בפנים?':'מה מכינים?';return child()}
@@ -239,7 +265,7 @@ $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='rnew')naming=true;else if(b.id==='rwipe')wipe=!wipe;
   else if(b.id==='rsave'){const n=$('rn').value.trim();if(!n)return $('rn').focus();const {water,...box}=k.box;k.own=k.own.filter(o=>o.n!==n);k.own.push({n,box:JSON.parse(JSON.stringify(box)),...(k.dish?{dish:{...k.dish,in:[...k.dish.in]}}:{})});naming=false;say=`${n}! שמרתי את המתכון.`}
   else if(d.rdel){k.own.splice(+d.rdel,1)}
-  else if(d.who){S.cur=+d.who;marks={};naming=wipe=false;shop=play=false;slot='grain';mood='tired'}
+  else if(d.who){tripEnd();S.cur=+d.who;marks={};naming=wipe=false;shop=play=false;slot='grain';mood='tired'}
   else if(d.s){slot=d.s;if(slot!=='water'&&slot!=='grain'&&R.inside(k.box,slot).length>=R.room(k,slot))say=SWAP;if(d.s==='water')k.box.water?delete k.box.water:k.box.water=true}
   else if('water' in d)k.box.water?delete k.box.water:k.box.water=true;
   else if(b.id==='nx'){next();if(R.level(k)===1)say=step(k)}
@@ -250,8 +276,8 @@ $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.g){k.g=d.g;k.c=d.g==='m'?'sky':'berry';k.a=d.g==='m'?'cap':'flower'}
   else if(d.c)k.c=d.c;else if(d.b)k.b=d.b;else if(d.play)mood=d.play;else if(d.a)k.a=d.a;
   else if(b.id==='clear'){k.dish=null;k.box={};slot='grain'}
-  else if(b.id==='surprise'){k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const o=R.offers(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP);if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
-  else if(b.id==='done')k.done=!k.done;
+  else if(b.id==='surprise'){k.dish=null;k.box={};for(const s of ['grain','prot','veg','fruit']){const all=R.offers(S,k,s).filter(p=>p.slot===s&&p.id!==CRISP),whole=all.filter(p=>!R.PLAIN.has(p.id)),o=whole.length?whole:all;if(o.length)R.put(S,k,s,o[Math.random()*o.length|0].id)}k.box.water=true;mood='';done()}
+  else if(b.id==='done'){k.done=!k.done;if(k.done&&R.parts(k).length){save();tripGo('יוצאים לבוקר! בואו נראה, כמה כוח יש בקופסה?');return void scrollTo(0,0)}}
   save();child();if(b.id==='done'&&k.done)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});   // the pet celebrates at the top
   if(d.play){line='';pet()}if(d.play==='hiphop')beat()});
 $('kid').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('kq'))return;kq=t.value;const k=kid(),el=$({'kq-p':'pick','kq-f':'fills','kq-s':'shelf'}[t.id]);el.innerHTML={'kq-p':pickList,'kq-f':fillList,'kq-s':shelfList}[t.id](k);el.scrollTop=0});
@@ -313,7 +339,8 @@ ${(L=>L.length?`<details><summary>מה כבר טעמו (${L.length})</summary><u
 set:()=>`<h2>הגדרות</h2><div class="cols flow"><div class="panel"><h3>מתי בוחרים</h3><div class="row">${btn('wh-a','תמיד פתוח',S.when==='always','data-when="always"')}${btn('wh-h','בשעות קבועות',S.when==='hours','data-when="hours"')}</div>${S.when==='hours'?`<div class="row" style="margin-top:12px"><label for="from">מ־</label><input id="from" type="time" value="${S.from}" style="width:auto"><label for="to">עד</label><input id="to" type="time" value="${S.to}" style="width:auto"></div>`:''}<p style="margin:12px 0 0">אחר הצהריים מספרים מה טעמו היום ובוחרים ליום הלימודים הבא. עד 12:00 מסך "מה להכין" מציג את הקופסה של היום.</p></div>
 <div class="panel"><h3>ימי גן ובית ספר</h3><div class="days">${DL.map((d,i)=>`<button id="d${i}" data-day="${i}" aria-label="יום ${DAY[i]}" aria-pressed="${S.days.includes(i)}">${d}</button>`).join('')}</div></div>
 <div class="panel"><h3>בשר וחלב</h3><p>כשההפרדה פעילה, מי שבחר מוצר בשרי לא יראה מוצרים חלביים באותה קופסה, ולהפך.</p><div class="row">${btn('ko-1','עם הפרדה',S.kosher,'data-kosher="1"')}${btn('ko-0','בלי הפרדה',!S.kosher,'data-kosher="0"')}</div></div>
-<div class="panel"><h3>לחם רגיל, לא מלא</h3><p>כמה ימים בשבוע כל ילד יכול לבחור לחם, פיתה, לחמנייה או חלה שאינם מלאים. הלחמים המלאים תמיד מופיעים ראשונים. הספירה מתחילה מחדש ביום ראשון, וכשאין בבית דגן אחר הלחם הרגיל נשאר זמין. הילדים לא רואים על זה שום הערה. ההתחלה, יומיים, היא הצעה שלנו ולא הנחיה רשמית.</p><div class="row">${[1,2,3,4,R.NOLIMIT].map(n=>btn('wh'+n,n===R.NOLIMIT?'בלי הגבלה':n,S.white===n,`data-white="${n}"`)).join('')}</div></div>
+<div class="panel"><h3>לחם רגיל, לא מלא</h3><p>לחם, פיתה, לחמנייה או חלה שאינם מלאים זמינים בכל יום, אחרי הלחמים המלאים. ההבדל מתגלה במסע הבוקר, ולא מסתתר. מי שמעדיף הגבלה קובע כאן כמה ימים בשבוע כל ילד יכול לבחור בהם. הספירה מתחילה מחדש ביום ראשון, וכשאין בבית דגן אחר הלחם הרגיל נשאר זמין.</p><div class="row">${[1,2,3,4,R.NOLIMIT].map(n=>btn('wh'+n,n===R.NOLIMIT?'בלי הגבלה':n,S.white===n,`data-white="${n}"`)).join('')}</div></div>
+<div class="panel"><h3>מסע הבוקר</h3><p>אחרי שסוגרים את הקופסה הדמות יוצאת לבוקר, ומה שבקופסה קובע עד איפה הכוח שלה מחזיק. אם היא רעבה באמצע, הילד מוסיף משהו ורואה מיד מה השתנה. זו הדגמה פשוטה של ארוחה מאוזנת, ולא תחזית לגוף של הילד. אין ציונים, ואף פעם לא חסר לה משהו שאין בבית או שאסור לילד. אפשר גם לדלג.</p></div>
 <div class="panel"><h3>טוסט, פיצה ומיקרו</h3><p>הילדים יכולים לבחור מנה שמכינים בטוסטר, בתנור או במיקרו. חטיף גבינה מופיע כשיש בבית גבינה צהובה. אם אין זמן לזה בבוקר, אפשר לכבות, ויישארו כריך, פיתה וטורטייה.</p><div class="row">${btn('ho-1','עם מנות חמות',S.hot,'data-hot="1"')}${btn('ho-0','בלי',!S.hot,'data-hot="0"')}</div></div>
 <div class="panel"><h3>קוד הורים</h3><p>הקוד עוצר ילדים, הוא לא הגנה על מידע. ${link?'לכל טלפון יש קוד משלו.':'הכול נשמר רק בדפדפן הזה, ולכן טלפון אחר לא יראה את אותם נתונים.'}</p><button id="newpin">החלפת קוד</button></div>
 ${link?family():''}<div class="panel"><h3>גיבוי ומעבר למכשיר אחר</h3><p>מעתיקים את הגיבוי, שולחים לעצמכם, ומדביקים כאן במכשיר השני. יש בו מלאי, דמויות ואלרגיות, בלי קוד ההורים.</p><div class="row"><button id="bkcopy">העתקת הגיבוי</button></div><label class="lbl" for="bk" style="display:block;margin-top:14px">שחזור מגיבוי</label><textarea id="bk" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder=""></textarea><button id="bkload" style="margin-top:8px">שחזור</button><p id="bkmsg" role="status" style="margin:10px 0 0"></p></div>
