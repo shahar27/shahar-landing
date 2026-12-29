@@ -196,7 +196,7 @@ const ALLERGENS=['גלוטן','חלב','ביצים','שומשום','בוטנים
 const SLOT_OF=['grain','prot','veg','fruit','extra','extra','extra','drink','grain'];
 const EGGY=['פשטידת ברוקולי','פשטידת תירס','פשטידת קישואים','קיש ירקות'];   // bakes that count as the protein
 // Made at home from another product, so it has no stock of its own: product -> what it needs.
-const HALF='לחם חצי חצי',MADE={'חטיף גבינה':'גבינה צהובה',[HALF]:'לחם רגיל'};
+const HALF='לחם חצי חצי',CRISP='חטיף גבינה',MADE={'חטיף גבינה':'גבינה צהובה',[HALF]:'לחם רגיל'};
 const PIC={"נקניק":"saus","לחם חצי חצי":"half","לחם רגיל":"whiteb","לחם קל":"lightb","פיתה רגילה":"pitaw","לחמנייה רגילה":"rollw","חלה":"challah","בגט":"baguette","טורטייה רגילה":"tortw","לאפה":"laffa","בייגל ירושלמי":"kaak","מצה":"matza","אצבעות מוצרלה":"mozs","סלט ביצים":"eggsal","סלט טונה":"tunasal","יוגורט יווני":"ygreek","שמנת חמוצה":"scream","סלט ירקות קצוץ":"chopsal","סלט כרוב":"slaw","רוטב עגבניות":"sauced","לחם חיטה מלאה":"wheat","לחם כוסמין מלא":"spelt","לחם שיפון מלא":"rye","לחם ללא גלוטן":"gfree","לחמנייה מלאה":"roll","פיתה מלאה":"pita","טורטייה מלאה":"tortf","שיבולת שועל":"oats","ביצה קשה":"egg","ממרח חומוס":"hum","גבינה צהובה":"cheese","טונה במים":"tuna","מלפפון":"cuc","עגבנייה":"tom","עגבניות שרי":"cher","פלפל כתום":"pep","גמבה אדומה":"pepr","פלפל צהוב":"pepy","גבינה לבנה":"white","קוטג'":"cott","טחינה מוכנה":"tahini","אבוקדו":"avo","זעתר":"zaatar","אגס":"pear","אפרסק":"peach","נקטרינה":"necta","משמש":"apricot","שזיף":"plum","מנגו":"mango","קיווי":"kiwi","לימון":"lemon","אפרסמון":"persim","רימון":"pomeg","ענבים":"grapes","דובדבנים":"cherry","אבטיח":"wmelon","מלון":"melonc","אננס":"pine","תאנה":"fig","תמר":"date","ברוקולי מאודה":"broc","כרובית אפויה":"cauli","תירס":"corn","בטטה אפויה":"sweetc","סלק מבושל":"beet","צנונית":"radish","קולרבי":"kohl","כרוב לבן":"cabb","כרוב סגול":"rcabb","חסה":"lett","תרד":"spin","נענע":"mint","בזיליקום":"basil","פטריות":"shroom","חציל אפוי":"eggpl","קישוא":"zucc","שעועית ירוקה מאודה":"gbean","חמאת בוטנים 100%":"nutb","ממרח שקדים 100%":"almb","סילאן ללא תוספת סוכר":"silan","דבש":"honey","סירופ מייפל טבעי":"maple","ממרח פרי ללא תוספת סוכר":"jam","גבינה בולגרית":"feta","גבינה צפתית":"safed","טופו":"tofu","מוצרלה":"moz","פלאפל אפוי":"falaf","קציצות עדשים":"patty","חזה עוף ביתי":"chick","חזה הודו ביתי":"turk","סלמון אפוי":"salmon","חביתה":"omel","פסטה מלאה":"pasta","פנקייק שיבולת שועל ובננה":"panc","מאפינס ירקות מקמח מלא":"muff","קרקרים מחיטה מלאה":"crack","פריכיות אורז מלא":"ricec","פריכיות תירס":"cornc","אורז מלא":"rice","קינואה":"quinoa","בורגול":"bulgur","קוסקוס מלא":"cousc","כוסמת":"kasha","עדשים מבושלות":"lentil","גרגרי חומוס מבושלים":"chickp","אפונה ירוקה":"peas","אדממה":"edam","אוכמניות":"blueb","פטל":"rasp","צימוקים וחמוציות":"raisin","זיתים":"olive","משמש מיובש":"dapric","שקדים":"almond","אגוזי מלך":"walnut","גרעיני חמנייה":"sunfl","גרעיני דלעת":"pumps","זרעי צ'יה":"chia","פשתן טחון":"flax","יוגורט טבעי":"yog","יוגורט סויה ללא תוספת סוכר":"soyy","לאבנה":"labane","ריקוטה":"ricot","ממרח שעועית לבנה":"beand","ממרח חצילים":"eggd","ממרח פלפלים":"pepd","מטבוחה":"matb","פסטו":"pesto","ממרח תמרים":"jamd","פפריקה מתוקה":"papr","קקאו ללא סוכר":"cocoa","קינמון":"cinn","רסק תפוחים ללא תוספת סוכר":"appl","טחינה גולמית":"tahr","גרנולה ביתית":"granola","דגני בוקר מלאים ללא תוספת סוכר":"cereal","גזר":"car","תפוח":"app","בננה":"ban","תות שדה":"str","קלמנטינה":"clemm","תפוז":"orange","גבינת עיזים":"goat","סרדינים":"sard","סלרי":"cel","שומר":"fenn","דלעת אפויה":"squash","מלפפון חמוץ":"pickl","פומלית":"pomel","אשכולית":"grapef","גויאבה":"guava","סברס":"sabres","פפאיה":"papaya","פסיפלורה":"passion","שסק":"loquat","ליצ'י":"lychee","שמן זית":"oil","בננה מעוכה עם קינמון":"mashb","כדורי תמרים ושיבולת שועל":"dball","עוגיות שיבולת שועל ובננה":"ocook","וניל":"vanil","פטרוזיליה":"parsl","שמיר":"dill","בצל ירוק":"onion","מים":"water","מים עם נענע או לימון":"waterm","חלב":"milk","משקה סויה ללא תוספת סוכר":"soym","משקה שיבולת שועל ללא תוספת סוכר":"oatm","גבינת שמנת":"crmc","גבינת שמנת זיתים":"crmol","חלומי":"hallo","משולשי גבינה":"tria","פומלה":"pomelo","אנונה":"anona","פיטאיה":"pitaya","פיג'ויה":"feij","ביצה מקושקשת":"scram","ביצת עין":"sunny","חטיף גבינה":"crispf","פשטידת ברוקולי":"pashb","פשטידת תירס":"pasht","פשטידת קישואים":"pashz","קיש ירקות":"quiche","לביבות תפוחי אדמה":"latp","לביבות קישואים":"latz","לביבות בטטה":"lats","לביבות גבינה":"levg","לחמניות גבינה":"chrol","מאפה זעתר":"manak"};
 // Months when Israeli-grown produce is in season. Sources and gaps: README, "עונות". Not listed: all year, or no reliable source (NOSRC).
 const SEASON=new Map(`אגס 8-12
@@ -252,7 +252,7 @@ const blocked=(p,kid)=>{
   const may=p.maybe.find(a=>kid.alg.includes(a)); if(may)return 'עלול להכיל '+may;
   if(p.over5&&kid.age<5)return 'לא מתחת לגיל 5';
   return ''};
-const available=(p,S)=>p.id===HALF?stocked(S,p.from)&&BREAD.slice(0,3).some(b=>stocked(S,b)):p.from?!!S.hot&&stocked(S,p.from):stocked(S,p.id);
+const available=(p,S)=>p.id===HALF?stocked(S,p.from)&&BREAD.slice(0,3).some(b=>stocked(S,b)):p.from?!!S.hot&&stocked(S,p.from)&&(p.id!==CRISP||S.crisp>0):stocked(S,p.id);
 // Breads that are not whole grain: any day, or on up to S.white days of a school week per child when a parent asks for a limit, after the whole ones. kid.wh remembers the days.
 // With no other grain at home the limit rests, because bread is better than none. The child is told nothing about it.
 const PLAIN=new Set(['לחם רגיל','פיתה רגילה','לחמנייה רגילה','חלה','בגט','טורטייה רגילה','לאפה','בייגל ירושלמי','לחם קל','מצה']),NOLIMIT=7;
@@ -319,7 +319,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],sw:[],ate:{},last:null,hun:null,det:null,know:{},tip:'',quiz:'',turn:{},idea:null,hist:{},sg:'',dish:null,plan:{}});
-const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,way:true,some:'auto',ask:true});
+const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
 // Damaged or foreign data (a backup is pasted by hand): only values of the right kind stay.
 const texts=L=>L.filter(x=>typeof x==='string'),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),isDay=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 const boxed=b=>{const o={};if(obj(b))for(const s of Object.keys(b)){if(!['grain','prot','veg','fruit','extra'].includes(s))continue;const L=texts([].concat(b[s]||[]));if(L.length)o[s]=s==='grain'?L[0]:L}if(obj(b)&&b.water)o.water=true;return o};
@@ -329,7 +329,7 @@ const sound=k=>{const n=newKid();for(const f of ['id','n','c','a','b'])if(typeof
   k.last=obj(k.last)&&isDay(k.last.day)&&Array.isArray(k.last.ids)?{day:k.last.day,ids:texts(k.last.ids)}:null;for(const f of ['found','alg','wh','sw'])k[f]=texts(k[f]);k.ate=obj(k.ate)?Object.fromEntries(Object.entries(k.ate).filter(([,d])=>isDay(d))):{};k.own=k.own.filter(o=>obj(o)&&typeof o.n==='string'&&obj(o.box)).map(o=>{const d=dished(o.dish);return {n:o.n,box:boxed(o.box),...(d?{dish:d}:{})}});
   k.plan=obj(k.plan)?Object.fromEntries(Object.entries(k.plan).filter(([d,e])=>isDay(d)&&obj(e)).map(([d,e])=>[d,{...Object.fromEntries(['grain','prot','fresh'].filter(x=>typeof e[x]==='string').map(x=>[x,e[x]])),...(Array.isArray(e.q)?{q:texts(e.q)}:{})}])):{};return k};
 const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart'])S[f]=texts(S[f]);S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
-  S.days=[...new Set(S.days.filter(d=>n(d,0,6,-1)>=0))];if(!S.days.length)S.days=F.days;for(const f of ['from','to'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(S[f]))S[f]=F[f];if(S.when!=='hours')S.when='always';S.cap=n(S.cap,0,5,F.cap);S.white=n(S.white,1,NOLIMIT,F.white);S.sweet=n(S.sweet,1,NOLIMIT,F.sweet);S.cur=n(S.cur,0,99,0);S.kids=S.kids.filter(obj)};
+  S.days=[...new Set(S.days.filter(d=>n(d,0,6,-1)>=0))];if(!S.days.length)S.days=F.days;for(const f of ['from','to'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(S[f]))S[f]=F[f];if(S.when!=='hours')S.when='always';S.cap=n(S.cap,0,5,F.cap);S.white=n(S.white,1,NOLIMIT,F.white);S.sweet=n(S.sweet,1,NOLIMIT,F.sweet);S.crisp=n(S.crisp,0,MAX_CRISP,F.crisp);S.cur=n(S.cur,0,99,0);S.kids=S.kids.filter(obj)};
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
   if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];valid(S);S.kids=S.kids.map(k=>{k={...newKid(),...k};for(const f of ['found','own','alg','wh','sw'])if(!Array.isArray(k[f]))k[f]=[];sound(k);if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.det||typeof k.det!=='object'||!Array.isArray(k.det.seen))k.det=null;for(const f of ['tip','quiz','sg'])if(typeof k[f]!=='string')k[f]='';k.know=k.know&&typeof k.know==='object'?Object.fromEntries(Object.entries(k.know).filter(([,x])=>x&&typeof x.day==='string'&&[x.m,x.a,x.t].every(n=>n>=0))):{};for(const f of ['turn','hist'])k[f]=k[f]&&typeof k[f]==='object'?Object.fromEntries(Object.entries(k[f]).filter(([,x])=>typeof x==='string')):{};if(!(k.idea&&typeof k.idea.id==='string'&&typeof k.idea.day==='string'))k.idea=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!/^(auto|week|d[0-6])$/.test(S.some))S.some='auto';if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
@@ -389,24 +389,24 @@ const LOOK={[HALF]:['breadw','bread','toastw','toast'],[BUN]:['bunb','bunt'],'ל
 const DISH={sand:{n:'כריך',on:[...SLICED,...Object.keys(LOOK).filter(b=>!SLICED.includes(b))],k:'c'},toast:{n:'טוסט',on:SLICED,k:'t',hot:true},pita:{n:'פיתה ממולאת',on:PITAS,k:'c'},pizza:{n:'פיצה',on:[...PITAS,...TORTS],k:'z',hot:true},wrap:{n:'טורטייה מגולגלת',on:[...TORTS,'לאפה'],k:'c'}};
 const dishName=d=>d.t==='wrap'&&d.base==='לאפה'?'לאפה מגולגלת':DISH[d.t].n;
 // product | picture layer | where it fits: c cold, t toast, z pizza
-const FILL=new Map(`ממרח חומוס|hum|c
-ממרח שעועית לבנה|bean|c
+const FILL=new Map(`ממרח חומוס|hum|ct
+ממרח שעועית לבנה|bean|ct
 גבינה לבנה|wht|ct
 קוטג'|cott|ct
 גבינת שמנת|crm|ct
 גבינת שמנת זיתים|crmo|ct
-שמנת חמוצה|scrm|c
-לאבנה|labn|c
+שמנת חמוצה|scrm|ct
+לאבנה|labn|ct
 ריקוטה|ric|ctz
-רוטב עגבניות|sauce|tz
+רוטב עגבניות|sauce|ctz
 ממרח פלפלים|redsp|ctz
 מטבוחה|matb|ctz
 פסטו|pesto|ctz
-טחינה מוכנה|tah|c
-ממרח חצילים|aubs|c
-חמאת בוטנים 100%|nut|c
-ממרח שקדים 100%|almo|c
-אבוקדו|avo|c
+טחינה מוכנה|tah|ct
+ממרח חצילים|aubs|ct
+חמאת בוטנים 100%|nut|ct
+ממרח שקדים 100%|almo|ct
+אבוקדו|avo|ct
 גבינה צהובה|chs|ctz
 מוצרלה|moz|ctz
 גבינה בולגרית|feta|ctz
@@ -454,9 +454,28 @@ const FILL=new Map(`ממרח חומוס|hum|c
 זעתר|zaat|ctz
 פפריקה מתוקה|papr|ctz
 בננה|ban|c
-תפוח|appl|ct`.split('\n').map(x=>{const [id,look,k]=x.split('|');return [id,{look,k}]}));
+תפוח|appl|ct
+טחינה גולמית|tahr|ct
+שמן זית|oil|ctz
+אגוזי מלך|waln|ct
+שקדים|almd|ct
+גרעיני חמנייה|sunf|ctz
+גרעיני דלעת|pump|ctz
+זרעי צ'יה|chia|ct
+פשתן טחון|flax|ct
+סילאן ללא תוספת סוכר|silan|ct
+דבש|honey|ct
+ממרח תמרים|date|ct
+ממרח פרי ללא תוספת סוכר|jam|ct
+בננה מעוכה עם קינמון|mashb|ct
+קינמון|cinn|ct
+לימון|lemn|c
+נענע|mint|c
+פטרוזיליה|pars|ctz
+שמיר|dill|ctz`.split('\n').map(x=>{const [id,look,k]=x.split('|');return [id,{look,k}]}));
 // A product that a parent added has no picture, so it goes in as a small note with its first letter. Not a yogurt, and not breads, sweets, drinks and pastries.
 const NOTE={look:'',k:'ctz'},layer=p=>p&&(FILL.get(p.id)||(p.mine&&[1,2,3,4,6].includes(p.cat)&&!KIN['יוגורט'].test(p.n)?NOTE:null));
+// the most slices in one cheese snack that a parent can set; S.crisp is what this family allows, 0 for no snack
 const MAX_IN=5,MAX_CRISP=4,GROUP=['extra','prot','veg','fruit'];
 const dishes=(S,base)=>Object.keys(DISH).filter(t=>DISH[t].on.includes(base)&&(S.hot||!DISH[t].hot));
 // What can go in: at home, allowed for this child, right for this dish, and no meat with dairy in the whole box.
@@ -509,7 +528,7 @@ const setStock=(S,ids,v,now)=>{for(const id of ids){if(v==='in'){arrived(S,id,no
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
-const REL=6;
-const api={isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const REL=7;   // 7: spreads, sweets and herbs go into the sandwich; an older phone would throw them out of it
+const api={hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }

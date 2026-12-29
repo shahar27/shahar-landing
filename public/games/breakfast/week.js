@@ -3,7 +3,7 @@
 // Saved: kid.plan = {'2027-01-05': {grain, prot, fresh, q}}, only for the days ahead. q: what was asked for because of this plan, so a change of mind takes the request back.
 {
 const node=typeof module!=='undefined',R=node?require('./rules.js'):window.Rules,Q=node?require('./riddles.js'):window.Riddles;
-const AHEAD=5,PARTS=['grain','prot','fresh'],CRISP='חטיף גבינה';
+const AHEAD=5,PARTS=['grain','prot','fresh'];
 const grown=kid=>R.level(kid)===3;
 const find=(S,id)=>R.all(S).find(p=>p.id===id);
 const slotOf=part=>part==='fresh'?'fruit':part;   // a vegetable may also go where the fruit goes
@@ -17,7 +17,7 @@ const as=(S,kid,day,skip)=>{const e=entry(kid,day),box={water:true},wh=[...kid.w
   if(R.PLAIN.has(kid.box.grain))wh.push(kid.day);for(const d in kid.plan)if(d!==day&&R.PLAIN.has(kid.plan[d].grain))wh.push(d);return {...kid,day,box,dish:null,wh:[...new Set(wh)]}};
 const home=(S,id)=>{const p=find(S,id);return !!p&&R.available(p,S)};
 // Everything that fits this part of this day: what is at home first, then what can be asked for. Sausage is never offered here.
-const options=(S,kid,day,part)=>{const H=house(S,kid),k=as(S,kid,day,part),s=slotOf(part),L=R.offers(H,k,s).filter(p=>p.id!==R.SOME&&p.id!==CRISP&&(part!=='fresh'||R.isFresh(p))&&(R.available(p,S)||!p.from&&p.id!==R.HALF)),at=L.filter(p=>R.available(p,S));
+const options=(S,kid,day,part)=>{const H=house(S,kid),k=as(S,kid,day,part),s=slotOf(part),L=R.offers(H,k,s).filter(p=>p.id!==R.SOME&&p.id!==R.CRISP&&(part!=='fresh'||R.isFresh(p))&&(R.available(p,S)||!p.from&&p.id!==R.HALF)),at=L.filter(p=>R.available(p,S));
   return [...at,...L.filter(p=>!at.includes(p)).sort((a,b)=>!a.pic-!b.pic||R.rank(a)-R.rank(b))]};
 // home | new | ok | no | out, for the small word under the picture
 const state=(S,kid,id)=>{if(home(S,id))return 'home';const q=R.asked(S,kid,id);return S.cart.includes(id)?'ok':q&&q.st!=='home'?q.st:'out'};
