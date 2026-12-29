@@ -139,6 +139,7 @@ const POSE = {
   back: t => { const a = S(t * 8); return {y: .08 * Math.abs(Math.cos(t * 8)), ry: .62, rz: .05 * a, l: -.7 + .5 * a, r: .7 + .5 * a, foot: Math.max(0, a), fl: Math.max(0, -a), ear: .5, tilt: .1}; },
   paint: t => ({ry: .12 * S(t * 1.6), rz: .04 * S(t * 3.2), sq: 1 + .02 * S(t * 3.2), l: -.75, r: 1.75 + .55 * S(t * 3.2), ear: .25}),
   spy: t => ({ry: .22 * S(t * 1.1), rz: .05 * S(t * 1.1), sq: 1 + .012 * S(t * 2.2), tilt: .1, l: -.6, r: 1.9, ear: .5 + .12 * S(t * 2.2)}),
+  think: t => ({rz: .13 + .05 * S(t * 1.3), ry: .16 * S(t * .9), sq: 1 + .012 * S(t * 2), l: .35, r: 1.35 + .1 * S(t * 2.6), ear: .3 + .18 * S(t * 1.7)}),
   read: t => ({rz: .05 * S(t * 1.6), sq: 1 + .015 * S(t * 2), tilt: .16, l: .5, r: -.5, ear: .35 + .1 * S(t * 1.6)}),
   jump: t => { const p = t % .95 / .95, a = p < .2 ? 0 : S((p - .2) / .8 * PI); return {y: .62 * a, sq: p < .2 ? 1 - .2 * S(p / .2 * PI) : 1 + .06 * a, l: -.4 - 2 * a, r: .4 + 2 * a, ear: .1 + .6 * a}; },
   silly: t => { const p = t % 3 / 3, e = p < .45 ? (1 - Math.cos(p / .45 * PI)) / 2 : p < .55 ? 1 : (1 + Math.cos((p - .55) / .45 * PI)) / 2; return {x: -.4 + .8 * e, spin: -2 * PI * e, y: .16 * S(e * PI), l: -2.2 + .3 * S(t * 16), r: 2.2 + .3 * S(t * 16), ear: .5 + .4 * S(t * 13)}; },
