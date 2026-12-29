@@ -72,6 +72,6 @@ const invite=(S,kid,slot)=>{if(!['veg','fruit','prot'].includes(slot))return nul
   if(slot==='prot'){const P=R.all(S).filter(p=>p.slot==='prot'&&had.includes(p.id));if(P.length!==1)return null;const p=first(L.filter(p=>is.prot(p)&&!R.twin(p.id,had)));return p?{p,tag:'לגוון',say:`רוצים לגוון את החלבון? יש לנו בבית ${p.n}!`}:null}
   const C7=new Set([...had,...R.parts(kid)].map(id=>COLOR.get(id))),p=first(L.filter(p=>COLOR.has(p.id)&&!C7.has(COLOR.get(p.id))));return p?{p,tag:'צבע חדש',say:`השבוע עוד לא היה בקופסה משהו ${COLOR.get(p.id)}. רוצים ${p.n}?`}:null};
 const TALK=['שניהם דומים','מי מהם ישמור לי על הכוח יותר זמן','במי מהם יש יותר חלבון','הכוח שלי נגמר לפני הצהריים','מה חסר בקופסה',ASK.miss[1],'עזרו לי להגיע רחוק יותר','מה נוציא כדי לשים',GRAIN,PLANT,'בחרו מאכל אחד בסוד ואל תגלו לי',...QUESTIONS.map(q=>q[0]),'אולי בחרתם','ניחשתי','אז מה בחרתם','זוכרים מה גילינו','יש לנו בבית','רוצים','בקופסה הבאה'];
-const api={LADDER,bite,again,COLOR,invite,KINDS,PAIRS,TALK,is,make,question,about,secret,slot,done,answer,keep,remind,ofClue,go};
+const api={LADDER,bite,again,COLOR,plant,invite,KINDS,PAIRS,TALK,is,make,question,about,secret,slot,done,answer,keep,remind,ofClue,go};
 if(N)module.exports=api;else window.Riddles=api;
 }

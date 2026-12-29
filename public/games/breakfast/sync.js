@@ -13,9 +13,9 @@ const list=(b,m,t,w,item)=>{const B=new Map((b||[]).map(x=>[name(x),x])),M=new M
   for(const y of t){const n=name(y);if(M.has(n))out.push(item(B.get(n),M.get(n),y,w));else if(!B.has(n))out.push(y)}
   const T=new Set(t.map(name));for(const x of m)if(!T.has(name(x))&&!B.has(name(x)))out.push(x);return out};
 const each=(b,m,t,w,skip=[])=>{const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){if(skip.includes(k))continue;const v=pick((b||{})[k],m[k],t[k],w);if(v!==undefined)o[k]=v}return o};
-const child=(b,m,t,w)=>{const cut=x=>x?Object.fromEntries(DAYBOX.map(k=>[k,x[k]])):undefined,o=each(b,m,t,w,[...DAYBOX,'log','know','turn','hist','ate','alg','found','own','wh','sw']);
+const child=(b,m,t,w)=>{const cut=x=>x?Object.fromEntries(DAYBOX.map(k=>[k,x[k]])):undefined,o=each(b,m,t,w,[...DAYBOX,'log','know','turn','hist','ate','plan','alg','found','own','wh','sw']);
   Object.assign(o,(m.day||'')!==(t.day||'')&&!same(cut(m),cut(b))&&!same(cut(t),cut(b))?cut((m.day||'')>(t.day||'')?m:t):pick(cut(b),cut(m),cut(t),w));
-  for(const f of ['log','know','turn','hist','ate'])o[f]=each((b||{})[f],m[f]||{},t[f]||{},w);for(const f of ['alg','found','own','wh','sw'])o[f]=list((b||{})[f],m[f]||[],t[f]||[],w,pick);return o};
+  for(const f of ['log','know','turn','hist','ate','plan'])o[f]=each((b||{})[f],m[f]||{},t[f]||{},w);for(const f of ['alg','found','own','wh','sw'])o[f]=list((b||{})[f],m[f]||[],t[f]||[],w,pick);return o};
 const merge=(b,m,t,w)=>{b=b||{};const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){
   if(!(k in m)||!(k in t))o[k]=k in m?m[k]:t[k];   // a phone with an older version of the game does not know every field
   else o[k]=Array.isArray(m[k])&&Array.isArray(t[k])?list(b[k],m[k],t[k],w,k==='kids'?child:pick):pick(b[k],m[k],t[k],w)}
