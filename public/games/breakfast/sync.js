@@ -6,7 +6,7 @@ const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=x=>Array.isArray(x)?'['+x.map(text).join()+']':plain(x)?'{'+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+text(x[k])).join()+'}':JSON.stringify(x===undefined?null:x);
 const same=(a,b)=>text(a)===text(b);
 const name=x=>plain(x)?(x.k?x.k+'|'+x.id:String(x.id||x.n)):String(x);
-const DAYBOX=['day','box','dish','done','last'];   // one child's box moves as a whole, so a sandwich never mixes with another box
+const DAYBOX=['day','box','dish','crisp','done','last'];   // one child's box moves as a whole, so a sandwich never mixes with another box
 // base: what both had last time. What only one side changed is taken; when both changed the same thing, the later one (mineLater) wins.
 const pick=(b,m,t,w)=>same(m,b)?t:same(t,b)?m:w?m:t;
 const list=(b,m,t,w,item)=>{const B=new Map((b||[]).map(x=>[name(x),x])),M=new Map(m.map(x=>[name(x),x])),out=[];
