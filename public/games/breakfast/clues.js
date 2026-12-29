@@ -16,6 +16,9 @@ const CLUES=[
 {id:'yogurt',q:'לאיזה יוגורט הוסיפו סוכר?',a:it('יוגורט ורוד','clue/yogp','zsug','חלב, סוכר, תותים, חומרי טעם וצבע, חיידקי יוגורט'),b:it('יוגורט טבעי','food/yog','zyog','חלב, חיידקי יוגורט'),find:'ליוגורט ורוד מהחנות מוסיפים בדרך כלל סוכר!',why:'ליוגורט טבעי אפשר להוסיף פרי אמיתי לבד.'},
 {id:'seeds',q:'למי מהם יש זרעים מבחוץ?',a:it('תות שדה','food/str','zstr'),b:it('קיווי','food/kiwi','zkiwi'),find:'בכל נקודה קטנה על התות מסתתר זרע!',why:'אוכלים אותם יחד עם התות, ויש בהם סיבים.'}];
 const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+// The same child gets the same riddle all day, and another one tomorrow.
+const dice=(kid,salt)=>{let s=hash(salt+kid.day+kid.id)||1;const n=k=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)%k};for(let i=0;i<4;i++)n(2);
+  return {n,one:L=>L[n(L.length||1)],mix:L=>{const o=[...L];for(let i=o.length-1;i>0;i--){const j=n(i+1);[o[i],o[j]]=[o[j],o[i]]}return o}}};
 // Not about something this child may not eat, or the family does not keep.
 const fit=(S,kid)=>{const by=new Map(R.catalog.map(p=>[p.id,p]));return CLUES.filter(c=>(c.lv||1)<=R.level(kid)&&[c.a,c.b].every(x=>{const p=by.get(x.n);return !p||!S.off.includes(p.id)&&!R.blocked(p,kid)}))};
 const solved=kid=>!!kid.det&&kid.det.day===kid.day;
@@ -25,6 +28,6 @@ const next=(S,kid)=>{const L=fit(S,kid),seen=(kid.det||{}).seen||[];if(!L.length
 const flip=(kid,c)=>hash(kid.day+c.id)%2===1;
 const solve=(kid,c)=>{kid.det={day:kid.day,seen:[...((kid.det||{}).seen||[]).filter(x=>x!==c.id&&CLUES.some(y=>y.id===x)),c.id]}};
 const PATH=['בואו נבדוק בזכוכית המגדלת','בדיוק','איזו הפתעה','גילינו משהו חדש','אפשר לחפש את זה גם באמת במטבח'];
-const api={CLUES,PATH,hash,fit,next,solved,solve,flip};
+const api={CLUES,PATH,hash,dice,fit,next,solved,solve,flip};
 if(typeof module!=='undefined')module.exports=api;else window.Clues=api;
 }
