@@ -304,11 +304,11 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 // Before noon the box is for today, afterwards for the next school day.
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],last:null,dish:null});
+const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],last:null,hun:null,dish:null});
 const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,way:true});
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
-  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];S.kids=S.kids.map(k=>{k={...newKid(),...k};if(!k.log||typeof k.log!=='object')k.log={};for(const f of ['found','own','alg','wh'])if(!Array.isArray(k[f]))k[f]=[];if(!k.box||typeof k.box!=='object')k.box={};if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});S.req=S.req.filter(q=>q&&q.id&&q.k);if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
+  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];S.kids=S.kids.map(k=>{k={...newKid(),...k};if(!k.log||typeof k.log!=='object')k.log={};for(const f of ['found','own','alg','wh'])if(!Array.isArray(k[f]))k[f]=[];if(!k.box||typeof k.box!=='object')k.box={};if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});S.req=S.req.filter(q=>q&&q.id&&q.k);if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
   else if(old){const k=S.kids[0];for(const f of ['g','n','c','a'])if(typeof old[f]==='string')k[f]=old[f];if(Array.isArray(old.off))S.off=old.off;if(Array.isArray(old.mine))S.mine=old.mine.map(n=>({n:String(n),c:4}));S.stock=S.stock.filter(x=>!S.off.includes(x)).concat(S.mine.map(m=>'m:'+m.n))}
   return S};
 /* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. */
@@ -443,22 +443,17 @@ const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>
 // Keeps only a dish that still matches the bread in the box and what may be eaten.
 const checkDish=(S,kid)=>{const d=kid.dish;if(!d)return false;if(!DISH[d.t]||d.base!==kid.box.grain||!Array.isArray(d.in)||!dishes(S,d.base).includes(d.t)){kid.dish=null;return true}
   const L=d.in.filter(id=>{const p=all(S).find(x=>x.id===id);return p&&FILL.has(id)&&available(p,S)&&!blocked(p,kid)});if(L.length===d.in.length)return false;d.in=L;if(!L.length)kid.dish=null;return true};
-/* The morning trip: the pet sets out with the box, and the box decides how long the strength lasts. A simple picture of balance, not a forecast for a real child.
-   A whole grain gives 2 steps, another grain 1, protein 2, vegetables or fruit 1. WAY steps reach lunch, and one more leaves strength to spare. */
-const WAY=4,GIVES={whole:2,grain:1,prot:2,fresh:1},DRINK=1;   // DRINK: the stop where a pet without water gets thirsty
+/* The morning road: while the box fills up, the pet moves along the morning. A simple picture of balance, not a forecast for a real child.
+   A whole grain gives 2 steps, another grain 1, protein 2, vegetables or fruit 1. Only a complete box reaches lunch, and more than WAY leaves strength to spare. */
+const WAY=4,GIVES={whole:2,grain:1,prot:2,fresh:1};   // 0 home, 1 playground, 2 drawing, 3 story, 4 lunch
 const quick=p=>!!p&&(PLAIN.has(p.id)||p.cat===8||p.id==='פריכיות תירס');
 const strength=(S,kid,grain=inside(kid.box,'grain')[0])=>(grain?quick(all(S).find(p=>p.id===grain))?GIVES.grain:GIVES.whole:0)+(holds(S,kid,'prot')?GIVES.prot:0)+(holds(S,kid,'veg')||holds(S,kid,'fruit')?GIVES.fresh:0);
-// What is missing and can be found at home, by group. Something liked comes first, then something never tasted; the rest changes from day to day.
-const lacking=(S,kid)=>{const s=[];if(!kid.box.grain)s.push('grain');if(!holds(S,kid,'prot'))s.push('prot');if(!holds(S,kid,'veg')&&!holds(S,kid,'fruit'))s.push('veg','fruit');
-  return s.map(g=>{const L=offers(S,kid,g).filter(p=>p.slot===g&&!p.from).sort((a,b)=>quick(a)-quick(b)||hash(kid.day+a.id)-hash(kid.day+b.id)),a=L.find(p=>(kid.log[p.id]||{}).l)||L[0],b=L.find(p=>p!==a&&!kid.log[p.id]);return [g,[...new Set([a,b,...L])].filter(Boolean)]}).filter(x=>x[1].length)};
-const aids=(S,kid,n=3)=>{const L=lacking(S,kid).map(x=>x[1]),out=[];for(let i=0;out.length<n&&L.some(l=>i<l.length);i++)for(const l of L)if(l[i]&&out.length<n)out.push(l[i]);return out};
-// {to: the stop it reaches, stop: '' | 'food' | 'water', more: strength to spare}. A box is never short of something the house cannot offer. grain: "what if" with another bread.
-const trip=(S,kid,grain)=>{const n=strength(S,kid,grain),to=n>=WAY||!lacking(S,kid).length?WAY:Math.max(1,n);
-  if(!kid.box.water&&!grain&&to>=DRINK)return {to:DRINK,stop:'water',more:false};return {to,stop:to<WAY?'food':'',more:n>WAY}};
+// {at: where the pet stands, more: strength to spare}. A box is never short of something the house cannot offer.
+const road=(S,kid)=>{const n=strength(S,kid),all=goals(S,kid).every(Boolean);return {at:!n?0:all?WAY:Math.min(WAY-1,n),more:all&&n>WAY}};
 // A whole bread at home to compare with, only when it would change the end of the trip and fits what was made.
 const PAIR={'פיתה רגילה':'פיתה מלאה','לחמנייה רגילה':'לחמנייה מלאה','טורטייה רגילה':'טורטייה מלאה','לאפה':'טורטייה מלאה'};
 const whole=(S,kid)=>{const g=inside(kid.box,'grain')[0];if(!PLAIN.has(g))return '';const L=[PAIR[g],...BREAD.slice(0,3),BUN,PITAS[0],TORTS[0]].filter(id=>{const p=id&&all(S).find(x=>x.id===id);return p&&available(p,S)&&!blocked(p,kid)&&(!kid.dish||DISH[kid.dish.t].on.includes(id))});
-  return L.length&&strength(S,kid)===WAY&&strength(S,kid,L[0])>WAY?L[0]:''};
+  return L.length&&road(S,kid).at===WAY&&strength(S,kid)===WAY&&strength(S,kid,L[0])>WAY?L[0]:''};
 const combos=(S,kid)=>COMBOS.filter(c=>fits(S,kid,c.box));
 const match=kid=>{const P=parts(kid);return COMBOS.filter(c=>Object.values(c.box).every(id=>P.includes(id)))};
 
@@ -476,6 +471,6 @@ const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
 const REL=3;
-const api={WAY,strength,lacking,aids,trip,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const api={WAY,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }

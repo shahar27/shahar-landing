@@ -115,6 +115,9 @@ const balloon = grp(toy('balloon')); { const m = mat(0xd98a94, 110); balloon.add
 const deck = grp(toy('skate')); { const m = mat(0xc89a6c, 40), w = mat(0xf1e6d2, 40), k = mat(0x7d9cb3, 60); box3(deck, 1.7, .07, .62, m, 0, 0, 0); for (const s of [-1, 1]) { cyl(deck, .31, .07, m, s * .85, .0, 0); for (const z of [-.24, .24]) cyl(deck, .11, .12, w, s * .55, -.15, z, Math.PI / 2); box3(deck, .12, .08, .4, k, s * .55, -.09, 0); } }
 const radio = grp(toy('hiphop')); radio.position.set(1.5, -.86, -.35); radio.rotation.y = -.25; const cones = [];
 { const m = mat(0x8a9fb0, 40), d = mat(0x4b4a50, 30), l = mat(0xe9dfd0, 60); box3(radio, 1.15, .66, .36, m, 0, 0, 0); for (const s of [-1, 1]) { cyl(radio, .22, .05, l, s * .33, -.06, .18, Math.PI / 2); cones.push(cyl(radio, .16, .06, d, s * .33, -.06, .2, Math.PI / 2)); box3(radio, .05, .2, .07, l, s * .48, .42, 0); } box3(radio, 1.01, .05, .07, l, 0, .52, 0); box3(radio, .34, .1, .03, l, 0, .22, .18); }
+const brush = grp(toy('paint')); { cyl(brush, .035, .8, mat(0xc89a6c, 40), 0, .1, 0); cyl(brush, .05, .12, mat(0xb9b4ae, 90), 0, .53, 0); brush.add(ball(.09, mat(0xd98f7a, 40), 0, .66, 0, .8, 1.5, .8)); }
+const pots = grp(prop.paint); { const b = cyl(pots, .36, .05, mat(0xe2c9a2, 40), 0, 0, 0, Math.PI / 2); b.scale.z = .8; [0xd98f7a, 0xe6c27a, 0x8fb0c4, 0xa5b98a].forEach((c, i) => pots.add(ball(.085, mat(c, 60), -.17 + .115 * i, .08 * Math.sin(i * 1.05) + .03, .04, 1, 1, .5))); }
+const book = grp(toy('read')); { const c = mat(0x7d9cb3, 40), w = mat(0xfaf6ec, 20), l = mat(0xc9c1b4, 10); for (const s of [-1, 1]) { const g = grp(book, s * .33, 0, .06); g.rotation.y = -s * .32; box3(g, .68, .84, .05, c, 0, 0, 0); box3(g, .62, .78, .05, w, 0, 0, .03); } }
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {o: {value: .3}},
   vertexShader: 'varying vec2 u; void main(){u=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'varying vec2 u; uniform float o; void main(){gl_FragColor=vec4(.16,.13,.12,o*smoothstep(.5,.08,length(u)));}'}));
@@ -131,6 +134,9 @@ const POSE = {
   soccer: t => { const p = t % 1.1 / 1.1, k = Math.max(0, S((p + .15) * PI * 2)) * (p < .35 || p > .85 ? 1 : 0); return {rz: .1 * k, sq: 1 + .03 * S(p * PI * 2), foot: k, l: -.9, r: .8, ry: -.15}; },
   dance: t => ({x: .34 * S(t * 5), y: .16 * Math.abs(S(t * 5)), rz: -.2 * S(t * 5), ry: .45 * S(t * 2.5), l: -1.7 + .7 * S(t * 10), r: 1.7 + .7 * S(t * 10), ear: .3 + .2 * S(t * 10)}),
   run: t => { const a = S(t * 10); return {y: .13 * Math.abs(Math.cos(t * 10)), sq: 1 - .04 * Math.abs(a), ry: -.62, rz: .05 * a, l: -.9 + .75 * a, r: .9 + .75 * a, foot: Math.max(0, a), fl: Math.max(0, -a), ear: .55 + .25 * Math.abs(a), tilt: .1}; },
+  back: t => { const a = S(t * 8); return {y: .08 * Math.abs(Math.cos(t * 8)), ry: .62, rz: .05 * a, l: -.7 + .5 * a, r: .7 + .5 * a, foot: Math.max(0, a), fl: Math.max(0, -a), ear: .5, tilt: .1}; },
+  paint: t => ({ry: .12 * S(t * 1.6), rz: .04 * S(t * 3.2), sq: 1 + .02 * S(t * 3.2), l: -.75, r: 1.75 + .55 * S(t * 3.2), ear: .25}),
+  read: t => ({rz: .05 * S(t * 1.6), sq: 1 + .015 * S(t * 2), tilt: .16, l: .5, r: -.5, ear: .35 + .1 * S(t * 1.6)}),
   jump: t => { const p = t % .95 / .95, a = p < .2 ? 0 : S((p - .2) / .8 * PI); return {y: .62 * a, sq: p < .2 ? 1 - .2 * S(p / .2 * PI) : 1 + .06 * a, l: -.4 - 2 * a, r: .4 + 2 * a, ear: .1 + .6 * a}; },
   silly: t => { const p = t % 3 / 3, e = p < .45 ? (1 - Math.cos(p / .45 * PI)) / 2 : p < .55 ? 1 : (1 + Math.cos((p - .55) / .45 * PI)) / 2; return {x: -.4 + .8 * e, spin: -2 * PI * e, y: .16 * S(e * PI), l: -2.2 + .3 * S(t * 16), r: 2.2 + .3 * S(t * 16), ear: .5 + .4 * S(t * 13)}; },
   bounce: t => ({sq: 1 + .025 * S(t * 4), l: -1.5 + .15 * S(t * 5), r: 1.5 - .15 * S(t * 5), ear: .2}),
@@ -165,12 +171,14 @@ const frame = (ms, snap) => {
   const b = !still.matches && t % 4.3 < .14 ? 1.35 : cur.lid; yL.lid.rotation.x = yR.lid.rotation.x = b; yL.lid.rotation.z = st.mood === 'tired' ? .42 : 0; yR.lid.rotation.z = -yL.lid.rotation.z;
   yL.joy.visible = yR.joy.visible = st.mood === 'tickle' && cur.lid > .6;
   const party = !['tired', 'hungry'].includes(st.mood);
-  gaze.value.set(lookX, -lookY, 1);
+  gaze.value.set(lookX, st.mood === 'read' ? -.3 : -lookY, 1);
   smile.visible = party; oh.visible = !smile.visible; tongue.visible = st.mood === 'silly' || st.mood === 'tickle'; oh.scale.setScalar(st.mood === 'tired' ? 1.25 : 1);
   soccer.visible = st.mood === 'soccer';
   if (soccer.visible) { const p = still.matches ? .5 : t % 1.1 / 1.1; soccer.position.set(.62, -.72 + 1.75 * 4 * p * (1 - p), 1.25); soccer.rotation.set(t * 5, t * 2, 0); }
   for (const k in prop) prop[k].visible = k === st.mood;
   if (st.mood === 'rope') { const a = t * TURN, y = -.27 + cur.y, z = .3, c = Math.cos(a); prop.rope.position.set(cur.x, y, z); rope.rotation.x = -a; rope.scale.y = c > 0 ? 1.45 + .0 * c : 1.45 - .75 * c; }
+  if (st.mood === 'paint') { const a = cur.r; brush.position.set(cur.x + .98 + .62 * S(a), cur.y + .02 - .62 * Math.cos(a), .75); brush.rotation.z = -.5 + .5 * S(t * 3.2); pots.position.set(cur.x - 1.22, cur.y - .42, .8); }
+  if (st.mood === 'read') { book.position.set(cur.x, cur.y - .72, 1.42); book.rotation.set(-.5, 0, cur.rz); }
   if (st.mood === 'hula') { hoop.position.set(-.16 * S(t * 7), -.6 + .04 * S(t * 3), .16 * Math.cos(t * 7)); hoop.rotation.set(PI / 2 + .09 * Math.cos(t * 7), .09 * S(t * 7), -t * 7); }
   if (st.mood === 'balloon') { const q = t % 2.4 / 2.4, e = q < .5 ? q * 2 : 2 - q * 2, u = q * 2 % 1; balloon.position.set(-1.18 + 2.36 * e, 1 + 2.2 * u * (1 - u), .55); balloon.rotation.z = .25 * S(t * 2.6); }
   if (st.mood === 'skate') { deck.position.set(cur.x, -1.27 + .26 + Math.max(0, cur.y - .3) * .92, .12); deck.rotation.set(0, cur.ry * .5, cur.y > .32 ? .16 : 0); }
