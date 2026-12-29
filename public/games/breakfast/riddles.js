@@ -46,7 +46,7 @@ const done=(kid,k)=>{kid.turn={...kid.turn,[k]:kid.day}};   // turn.seen: the pa
 const answer=(kid,w,i)=>{const ok=w.yes.includes(i);done(kid,w.kind);if(w.kind==='pair'){const me=PAIRS.find(x=>x[1]===w.idea&&w.L.some(p=>p[0].id===x[2])),id=me[1]+me[2];kid.turn.seen=[...(kid.turn.seen||'').split(',').filter(x=>x&&x!==id),id].join(',')}L.practice(kid,w.T,ok);return ok};
 // What was discovered waits for the next box: only something that is at home and fits this child. A reminder, never a must.
 const keep=(kid,id)=>{if(id)kid.idea={id,day:kid.day}};
-const remind=(S,kid)=>{const x=kid.idea;if(!x||x.day>=kid.day||(new Date(kid.day+'T12:00')-new Date(x.day+'T12:00'))/864e5>KEEP)return null;const p=R.all(S).find(p=>p.id===x.id);return p&&!R.PLAIN.has(p.id)&&p.id!==R.SOME&&R.takes(p.slot,p)&&R.offers(S,kid,p.slot).some(o=>o.id===p.id)?p:null};
+const remind=(S,kid)=>{const x=kid.idea;if(!x||x.day>=kid.day||R.gap(kid.day,x.day)>KEEP)return null;const p=R.all(S).find(p=>p.id===x.id);return p&&!R.PLAIN.has(p.id)&&p.id!==R.SOME&&R.takes(p.slot,p)&&R.offers(S,kid,p.slot).some(o=>o.id===p.id)?p:null};
 const ofClue=c=>c.id==='yogurt'?c.b.n:c.a.n;
 const TALK=['שניהם דומים','מי מהם ישמור לי על הכוח יותר זמן','במי מהם יש יותר חלבון','הכוח שלי נגמר לפני הצהריים','מה חסר בקופסה',ASK.miss[1],'עזרו לי להגיע רחוק יותר','מה נוציא כדי לשים',GRAIN,PLANT,'בחרו מאכל אחד בסוד ואל תגלו לי',...QUESTIONS.map(q=>q[0]),'אולי בחרתם','ניחשתי','אז מה בחרתם','זוכרים מה גילינו','יש לנו בבית','רוצים','בקופסה הבאה'];
 const api={KINDS,PAIRS,TALK,is,make,question,about,secret,slot,done,answer,keep,remind,ofClue,go};

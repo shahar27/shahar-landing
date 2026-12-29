@@ -34,7 +34,7 @@ const tip=(S,kid)=>{if(kid.tip===kid.day)return '';const L=about(S,kid).filter(i
 const pick=(S,kid,alts,d)=>{const L=alts.map(id=>R.all(S).find(p=>p.id===id)).filter(p=>p&&!R.blocked(p,kid)&&!S.off.includes(p.id)),H=L.filter(p=>R.available(p,S));return d.one(H.length?H:L)};
 const side=(S,kid,L,d)=>{const P=L.map(alts=>pick(S,kid,alts,d));return P.every(Boolean)?P:null};
 // The question that waits for this child, or null
-const due=(S,kid)=>{if(!S.ask)return null;const days=d=>(new Date(kid.day+'T12:00')-new Date(d+'T12:00'))/864e5;
+const due=(S,kid)=>{if(!S.ask)return null;const days=d=>R.gap(kid.day,d);
   const L=TOPICS.filter(t=>{const s=step(kid,t.id),d=at(kid,t.id).day;return s&&d!==kid.day&&(s<3||days(d)>=AGAIN)}).sort((x,y)=>at(kid,x.id).day<at(kid,y.id).day?-1:1);
   for(const T of L){if(step(kid,T.id)>1){const no=T.no.slice(0,R.level(kid)>1?2:1),n=C.hash(kid.day+T.id)%(no.length+1);return {kind:'teach',T,q:T.tq[at(kid,T.id).t%2],L:[...no.slice(0,n),T.yes,...no.slice(n)],yes:n}}
     const d=C.dice(kid,T.id),a=side(S,kid,T.a,d),b=side(S,kid,T.b,d);if(a&&b){const n=d.n(2);return {kind:'ask',T,q:T.q[at(kid,T.id).a%T.q.length],L:n?[b,a]:[a,b],yes:n}}}
