@@ -41,11 +41,18 @@ const unlock=async(key,s)=>{const u=un64(s);return JSON.parse(dec.decode(await g
 
 /* ---------- one phone ---------- */
 // host: rel the number of the food list, get() the current state, set(state) show a merged one, busy() a child is in the middle of something, tell() the status changed
-const phone=(url,host,store,send=fetch)=>{let fam=store.read(),keys=null,busy=false,again=false,timer=0,status=fam?fam.gone?'gone':'wait':'off',seen=fam?text(shared(host.get())):'';
+// url: one address or several to the same server. A network that blocks one may let the next through; the one that answered is asked first from then on
+const phone=(url,host,store,send=fetch)=>{const ways=[].concat(url);let way=0,why='',fam=store.read(),keys=null,busy=false,again=false,timer=0,status=fam?fam.gone?'gone':'wait':'off',seen=fam?text(shared(host.get())):'';
   const show=N=>{host.set(JSON.parse(JSON.stringify(N)));seen=text(shared(host.get()));if(host.show)host.show()};   // always a copy: the base must not change together with what is on the screen. show() comes last: what it changes, like an item that ran out leaving the box, is news to send
   const keep=()=>store.write(fam),set=s=>{if(s!==status||s==='ok'){status=s;host.tell()}};
-  const call=async(k,op,rev,data,last)=>{const r=await send(url,{method:'POST',body:JSON.stringify({op,id:k.id,rev,data}),keepalive:!!last&&(data||'').length<60000,credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
-    const o=r.status===200||r.status===409?await r.json():{};return {...o,status:r.status}};
+  const NOT=(kind,e)=>Object.assign(Error(kind),{why:kind,of:e});
+  const ask=async(at,o,ms)=>{const r=await send(at,{...o,signal:AbortSignal.timeout?AbortSignal.timeout(ms):undefined}),t=await r.text();
+    if(r.status===200||r.status===409){const m=JSON.parse(t);if(!Number.isSafeInteger(m.rev))throw Error('not ours');return {...m,status:r.status}}
+    if(t||r.status===404&&r.headers.get('Cache-Control')!=='no-store'||r.status===405||r.status>500&&r.status!==503&&r.status!==507)throw Error('not ours '+r.status);   // our server refuses without a word, and marks it no-store. Anything else comes from something on the way, and its 404 must not end the sharing
+    return {status:r.status}};
+  const call=async(k,op,rev,data,last)=>{const o={method:'POST',body:JSON.stringify({op,id:k.id,rev,data}),keepalive:!!last&&(data||'').length<60000,credentials:'omit',referrerPolicy:'no-referrer'};let bad;
+    for(let i=0;i<ways.length;i++){const w=(way+i)%ways.length;try{const r=await ask(ways[w],o,i+1<ways.length?8000:15000);way=w;return r}catch(e){bad=e}}
+    throw NOT('net',bad)};
   const dirty=()=>!!fam&&!fam.gone&&!same(shared(host.get()),fam.base);
   const later=(ms=2500)=>{clearTimeout(timer);timer=setTimeout(run,ms)};
   const run=async last=>{if(!fam||fam.gone)return;if(busy){again=true;return}busy=true;again=false;const me=fam;
@@ -55,20 +62,20 @@ const phone=(url,host,store,send=fetch)=>{let fam=store.read(),keys=null,busy=fa
         else r=await call(k,'get',me.rev);
         if(fam!==me)return;
         if(r.status===404){me.gone=true;me.base=null;keep();set('gone');break}
-        if(r.status!==200&&r.status!==409){set('wait');break}
+        if(r.status!==200&&r.status!==409){why='server '+r.status;set('wait');break}
         if(!r.data){me.when=Date.now();keep();set('ok');break}
         const t=await unlock(k.key,r.data);if(fam!==me)return;
         if((t.rel||0)>(host.rel||0)){set('old');break}   // written by a newer game: it may hold foods this one does not know and would throw out. Nothing is taken or sent until this phone updates
         if(host.busy()){later(3000);break}   // not while a child is in the middle of a sandwich
         const mine=shared(host.get()),N=merge(me.base,mine,t.S,(me.at||0)>=(t.at||0));
         me.base=t.S;me.rev=r.rev;me.when=Date.now();if(!same(N,mine))show(N);keep();set('ok');if(!dirty())break}
-    }catch(e){if(fam===me)set('wait')}finally{busy=false;if(again)later(300)}};
-  return {status:()=>status,code:()=>fam?fam.code:'',when:()=>fam?fam.when:0,run,later,dirty,
+    }catch(e){if(fam===me){why=e.why||'here '+e.name;set('wait')}}finally{busy=false;if(again)later(300)}};
+  return {status:()=>status,why:()=>status==='wait'?why:'',code:()=>fam?fam.code:'',when:()=>fam?fam.when:0,run,later,dirty,
     changed:()=>{if(!fam||fam.gone)return;const s=text(shared(host.get()));if(s===seen)return;seen=s;fam.at=Date.now();keep();later()},
-    start:async()=>{const code=toCode(globalThis.crypto.getRandomValues(new Uint8Array(16))),k=await open(code),S=shared(host.get()),at=Date.now(),r=await call(k,'put',0,await lock(k.key,{v:1,rel:host.rel,at,S}));if(r.status!==200)return false;fam={code,rev:r.rev,base:S,at,when:at};keys=k;seen=text(S);keep();set('ok');return true},
-    look:async code=>{const k=await open(code),r=await call(k,'get',0);if(r.status===404)return null;if(r.status!==200)throw Error('net');const t=await unlock(k.key,r.data);if((t.rel||0)>(host.rel||0))return {old:true};return {S:t.S,go:()=>{fam={code,rev:r.rev,base:t.S,at:t.at||0,when:Date.now()};keys=k;show(t.S);keep();set('ok')}}},
+    start:async()=>{const code=toCode(globalThis.crypto.getRandomValues(new Uint8Array(16))),k=await open(code),S=shared(host.get()),at=Date.now(),r=await call(k,'put',0,await lock(k.key,{v:1,rel:host.rel,at,S}));if(r.status!==200)throw NOT('server '+r.status);fam={code,rev:r.rev,base:S,at,when:at};keys=k;seen=text(S);keep();set('ok');return true},
+    look:async code=>{const k=await open(code),r=await call(k,'get',0);if(r.status===404)return null;if(r.status!==200)throw NOT('server '+r.status);const t=await unlock(k.key,r.data);if((t.rel||0)>(host.rel||0))return {old:true};return {S:t.S,go:()=>{fam={code,rev:r.rev,base:t.S,at:t.at||0,when:Date.now()};keys=k;show(t.S);keep();set('ok')}}},
     leave:()=>{fam=null;keys=null;clearTimeout(timer);keep();set('off')},
-    end:async()=>{const k=keys||await open(fam.code),r=await call(k,'del',0);if(r.status!==200)return false;fam=null;keys=null;clearTimeout(timer);keep();set('off');return true},
+    end:async()=>{const k=keys||await open(fam.code),r=await call(k,'del',0);if(r.status!==200)throw NOT('server '+r.status);fam=null;keys=null;clearTimeout(timer);keep();set('off');return true},
     reload:()=>{fam=store.read();keys=null;status=fam?fam.gone?'gone':'wait':'off'}}};
 const api={merge,shared,same,toCode,readCode,toBytes,open,lock,unlock,phone};
 if(typeof module!=='undefined')module.exports=api;else window.Sync=api;

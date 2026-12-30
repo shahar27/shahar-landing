@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
       { source: "/games/breakfast", destination: "/games/breakfast/index.html", permanent: false },
     ];
   },
+  // The family sync server of the breakfast game through this site's own address: used only on networks that block workers.dev.
+  // It sits outside the proxy.ts matcher, and the server itself checks who is asking.
+  async rewrites() {
+    return [
+      { source: "/games/breakfast/sync", destination: "https://breakfast-sync.shahartakofisher.workers.dev/" },
+    ];
+  },
   // connect-src: the family sync server of the breakfast game (breakfast-sync/).
   async headers() {
     return [

@@ -566,6 +566,8 @@ set:()=>{const run=S.days.slice().sort(),span=run.length>2&&run[run.length-1]-ru
 const clock=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 const famState=()=>({ok:`מסונכרן. עודכן ${new Date(link.when()).toDateString()===new Date().toDateString()?'היום':'בתאריך '+new Date(link.when()).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',old:'בטלפון הזה המשחק בגרסה ישנה, ולכן הסנכרון עצר. השינויים שמורים כאן ויעברו מיד אחרי העדכון.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
 // how the phones stand, and one button: to sync now, or to update when this phone is behind. In the settings and above what to make.
+// says what really stopped it, so that a screenshot is enough to know where to look
+const trouble=w=>navigator.onLine===false?'אין אינטרנט בטלפון הזה.':/^server/.test(w)?`השרת ענה, אבל לא קיבל את הבקשה (קוד ${w.slice(7)}). כדאי לנסות שוב בעוד דקה.`:/^here/.test(w)?`משהו השתבש בטלפון הזה (${w.slice(5)}). סוגרים את המשחק לגמרי ופותחים שוב.`:'הטלפון הזה לא מצליח להגיע לשרת. כדאי לעבור מ-Wi-Fi לרשת הסלולרית או להפך, ואם יש VPN, חוסם פרסומות או סינון אתרים, לכבות אותו ולנסות שוב.';
 let synMsg='',synBusy=false;
 const synHtml=()=>{const st=link?link.status():'off';return st==='off'?'':`<span>${famState()}</span>${st==='gone'?'':`<button id="syn" class="${st==='old'?'main':''}" ${synBusy?'disabled':''}>${st==='old'?synBusy?'מעדכנים':'לעדכן עכשיו':synBusy?'מסנכרנים':'לסנכרן עכשיו'}</button>`}<span role="status">${synMsg}</span>`};
 const FAM={ok:'מסונכרן',wait:'מחכה לאינטרנט',old:'צריך לעדכן',gone:'הסתיים',off:'לא מחובר'};
@@ -573,24 +575,24 @@ const synRow=()=>link&&link.status()!=='off'?`<div class="syn" id="synrow">${syn
 const synShow=()=>{const x=$('synrow'),r=document.querySelector('#rw-fam i');if(x)paint(x,synHtml());if(r)r.textContent=FAM[link.status()]};
 const synNow=async()=>{if(synBusy)return;synBusy=true;synMsg='';synShow();const old=link.status()==='old';
   if(old){const ok=window.Pwa&&await Pwa.update(true);synMsg=ok?'':'הגרסה החדשה עוד לא ירדה. סוגרים את המשחק לגמרי, פותחים שוב, ומחכים חצי דקה.'}
-  else{await link.run();for(let i=0;i<20&&link.dirty()&&link.status()==='ok';i++)await new Promise(r=>setTimeout(r,250));const st=link.status();synMsg=st==='ok'?link.dirty()?'עוד רגע. שינוי אחד עדיין בדרך.':'הכול עבר. אם בטלפון השני לא רואים, לוחצים שם על אותו כפתור.':st==='wait'?'לא הצלחנו להגיע לשרת. כדאי לבדוק את האינטרנט.':''}
+  else{await link.run();for(let i=0;i<20&&link.dirty()&&link.status()==='ok';i++)await new Promise(r=>setTimeout(r,250));const st=link.status();synMsg=st==='ok'?link.dirty()?'עוד רגע. שינוי אחד עדיין בדרך.':'הכול עבר. אם בטלפון השני לא רואים, לוחצים שם על אותו כפתור.':st==='wait'?trouble(link.why()):''}
   synBusy=false;synShow()};
 const family=()=>{const st=link.status(),on=st==='ok'||st==='wait'||st==='old';return `<div id="fam">${synRow()}
 ${on?`<p>כדי לחבר עוד טלפון או טאבלט, שולחים את הקוד. הוא כמו מפתח: מי שמחזיק בו רואה את הנתונים, ולכן שולחים רק למי שסומכים עליו.</p><div class="row"><button id="fmshare" class="main">לשלוח את הקוד</button></div><textarea id="fmcode" rows="4" readonly hidden aria-label="ההודעה עם הקוד"></textarea><div class="row" style="margin-top:12px"><button id="fmleave">לנתק את הטלפון הזה</button><button id="fmend">לבטל את הקוד לכולם</button></div>`
 :`<p>שני הורים, או טלפון וטאבלט, יכולים לראות אותם נתונים: מלאי, ילדים, אלרגיות, קופסאות ובקשות מהסופר. הנתונים ננעלים בטלפון לפני שהם נשלחים, ורק מי שיש לו את הקוד יכול לפתוח אותם.</p><div class="row"><button id="fmnew" class="main">ליצור קוד בטלפון הזה</button></div><label class="lbl" for="fmin" style="display:block;margin-top:14px">קיבלתם קוד מטלפון אחר? מדביקים כאן את כל ההודעה</label><textarea id="fmin" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="fmjoin" style="margin-top:8px">להתחבר</button>`}<p id="fmmsg" role="status" style="margin:10px 0 0"></p></div>`};
 const invite=()=>`חבר לארוחת בוקר: פותחים את המשחק בטלפון השני, נכנסים ל"להורים", "הגדרות", "חיבור עוד טלפון", ומדביקים את כל ההודעה הזאת.\n${link.code()}`;
 let found=null;
-const famClick=async b=>{const say=t=>{const m=$('fmmsg');if(m)m.textContent=t},NET='לא הצלחנו להתחבר לשרת. כדאי לבדוק את האינטרנט ולנסות שוב.',sure=t=>{if(b.dataset.sure==='1')return true;b.dataset.sure='1';b.textContent='כן, בטוח';say(t);return false};
+const famClick=async b=>{const say=t=>{const m=$('fmmsg');if(m)m.textContent=t},sure=t=>{if(b.dataset.sure==='1')return true;b.dataset.sure='1';b.textContent='כן, בטוח';say(t);return false};
   try{
-    if(b.id==='fmnew'){b.disabled=true;say('רגע, יוצרים קוד.');if(await link.start()){draw();say('הקוד מוכן. עכשיו שולחים אותו לטלפון השני.')}else{b.disabled=false;say(NET)}}
+    if(b.id==='fmnew'){b.disabled=true;say('רגע, יוצרים קוד.');await link.start();draw();say('הקוד מוכן. עכשיו שולחים אותו לטלפון השני.')}
     else if(b.id==='fmshare'){const t=invite(),x=$('fmcode'),show=()=>{x.hidden=false;x.value=t;x.focus();x.select()};if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}
       try{await navigator.clipboard.writeText(t);say('ההודעה עם הקוד הועתקה. מדביקים אותה בוואטסאפ או במייל לטלפון השני.')}catch(e){show();say('אפשר להעתיק את ההודעה מהתיבה.')}}
     else if(b.id==='fmjoin'){if(b.dataset.sure==='1'&&found){found.go();found=null;unlocked=true;draw();say('מחובר! מעכשיו הנתונים משותפים.');return}
       const c=Sync.readCode($('fmin').value);if(!c)return say('לא מצאנו קוד בטקסט. כדאי להעתיק שוב את כל ההודעה.');say('רגע, מחפשים.');found=await link.look(c);if(!found)return say('הקוד הזה כבר לא פעיל. מבקשים קוד חדש מהטלפון הראשון.');if(found.old){found=null;return say('יש גרסה חדשה של המשחק. סוגרים אותו לגמרי ופותחים שוב, והחיבור ימשיך.')}
       b.dataset.sure='1';b.textContent='כן, להתחבר';say(`מצאנו: ${found.S.kids.map(k=>k.n||'דמות').join(', ')}. החיבור מחליף את מה ששמור בטלפון הזה.`)}
     else if(b.id==='fmleave'){if(sure('הנתונים יישארו גם כאן וגם אצל האחרים, אבל שינויים כבר לא יעברו.')){link.leave();draw()}}
-    else if(b.id==='fmend'){if(sure('כל הטלפונים יתנתקו והעותק המשותף יימחק. בכל טלפון יישארו הנתונים שלו.')){if(await link.end())draw();else say(NET)}}
-  }catch(e){b.disabled=false;say(NET)}};
+    else if(b.id==='fmend'){if(sure('כל הטלפונים יתנתקו והעותק המשותף יימחק. בכל טלפון יישארו הנתונים שלו.')){await link.end();draw()}}
+  }catch(e){b.disabled=false;say(trouble(e.why||'here '+e.name))}};
 const state=p=>S.off.includes(p.id)?'off':S.stock.includes(p.id)?'in':'out';
 const inv=()=>{const L=q?R.seek(R.all(S).filter(p=>p.cat!==7&&!p.from),q,true):R.all(S).filter(p=>p.cat!==7&&!p.from&&(cat<0||p.cat===cat)&&(filt==='off'?state(p)==='off':state(p)!=='off'&&(filt==='all'||(filt==='now'?R.season(p)==='now':state(p)===filt))));
   if(q){$('inv').innerHTML=(L.length?`<div class="ls">${L.map(row).join('')}</div>`:'<p>לא מצאנו מוצר שמתחיל כך.</p>')+(R.all(S).some(p=>p.n===q)?'':`<button id="addq" style="margin-top:10px">להוסיף את "${esc(q)}" כמוצר חדש</button>`);return count()}
@@ -671,7 +673,8 @@ if(server&&window.Sync&&window.isSecureContext){
   // a field counts only while someone really types in it; text that is not saved yet gets more time
   let looked=false,typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
   const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code','rx','rt'].includes(a.id)?12e4:2e3)};
-  link=Sync.phone(server,{rel:R.REL,get:()=>S,busy:()=>!!($('parent').hidden&&(mk||drag||naming||feast||act||Object.keys(marks).length)||typing()),
+  link=Sync.phone([server,'sync'],{   // 'sync': the same server through the site's own address, for networks that block the first (next.config.ts of the site)
+    rel:R.REL,get:()=>S,busy:()=>!!($('parent').hidden&&(mk||drag||naming||feast||act||Object.keys(marks).length)||typing()),
     set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}},
     show:()=>{if($('parent').hidden)child();else if(unlocked)draw()},
     tell:()=>{synShow();if(link&&link.status()==='old'&&window.Pwa&&!looked){looked=true;Pwa.update(false)}}},
