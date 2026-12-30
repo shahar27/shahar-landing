@@ -440,7 +440,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 
 /* ---------- parent panels ---------- */
 const TABS={prep:'להכין',shop:'קניות',stock:'מלאי',kids:'ילדים',set:'הגדרות'},TITLE={prep:()=>`מה להכין ליום ${DAY[R.target(S,new Date()).getDay()]}`,shop:()=>'קניות',stock:()=>'מה יש בבית',kids:()=>'הילדים',set:()=>'הגדרות'};
-let q='',filt='all',cat=0,redo=null;   // redo: the stock before a whole category was marked
+let q='',filt='all',cat=0,info='';   // info: the product whose details are open
 let sure=-1;
 // a line with a picture, a name and what is chosen now; a tap opens the choices and the explanation under it
 let opened=[],kidAt=0;
@@ -515,9 +515,10 @@ const ticker=(id,data,t,n)=>`<button id="${id}" class="tk" ${data}="${esc(n)}" a
 const facts=p=>[R.SEASON.has(p.id)?seas(p).replace(/<[^>]*>/g,''):'',p.has.length?'אלרגנים: '+p.has.join(', '):'',esc(p.note||'')].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
 // What was ticked or taken off can be undone right away. Only while nothing else changed, here or on the other phone.
 let oops=null,ticked=[];const listed=()=>JSON.stringify([S.stock,S.off,S.cart,S.cook,S.need,S.req,S.kids.map(k=>[k.id,k.did])]);
-const undoable=(t,f)=>{const was=listed();f();R.tidy(S,Date.now());clearTimeout((oops||{}).t);oops={was,now:listed(),say:t,t:setTimeout(()=>{oops=null;oopsBar()},1e4)}};
+const undoable=(t,f,ms=1e4)=>{const was=listed();f();R.tidy(S,Date.now());clearTimeout((oops||{}).t);oops={was,now:listed(),say:t,t:setTimeout(()=>{oops=null;oopsBar()},ms)}};
 const oopsBar=()=>{if(oops&&oops.now!==listed()){clearTimeout(oops.t);oops=null}$('oops').hidden=!oops;const h=oops?`<span>${esc(oops.say)}</span><button id="undoit">ביטול</button>`:'';if($('oops').innerHTML!==h)$('oops').innerHTML=h};
 const undoIt=()=>{if(!oops)return;ticked=[];const [stock,off,cart,cook,need,req,did]=JSON.parse(oops.was);clearTimeout(oops.t);if(oops.now===listed()){Object.assign(S,{stock,off,cart,cook,need,req});for(const [id,d] of did){const k=S.kids.find(k=>k.id===id);if(k)k.did=d}save()}oops=null};
+const FILT=[['all','הכול'],['in','יש'],['out','אין'],['off','לא אצלנו'],['now','בעונה עכשיו']];
 const VIEW={
 prep:()=>prepView(),
 shop:()=>{const N=[...new Set(S.req.filter(q=>q.st==='new').map(q=>q.id))].map(find),C=S.cook.map(find),X=S.cart.map(find).sort((a,b)=>a.cat-b.cat);
@@ -528,11 +529,10 @@ shop:()=>{const N=[...new Set(S.req.filter(q=>q.st==='new').map(q=>q.id))].map(f
   <div class="grp" style="margin-top:16px"><details id="more" class="rwd" ${sopen?'open':''}><summary class="rw">${rowIn('plus','הוספת מוצרים לרשימת הקניות')}<u></u></summary><div class="open"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש מוצר לקנייה" placeholder="חיפוש מוצר לקנייה" value="${esc(sq)}"><div id="sres" class="sres">${buyList()}</div></div></details>
   ${fold('rec','book','מתכונים ומצרכים','',recipes())}
   ${fold('cap','kids','כמה כל ילד יכול לבקש',S.cap?'עד '+S.cap:'בלי בקשות',`<div class="days">${[0,1,2,3,4,5].map(n=>btn('cap'+n,n||'בלי',S.cap===n,`data-cap="${n}"`)).join('')}</div><p>ילד יכול להחליף בקשה עד שאישרתם. הילדים רואים רק מוצרים שמתאימים להם ושאין בבית. מתוקים ושתייה לא מופיעים אצלם. מוצר שקיבל "לא הפעם" חוזר למדף אחרי שבוע.</p>`)}</div>`},
-stock:()=>`<p class="lead">${S.ready?'':'התחלנו עם מוצרים נפוצים, כדאי לעדכן. '}הילדים בוחרים רק ממה שמסומן "יש".${known.includes('hide')?'':` <span id="eye">${ic('hide')} מסתיר מוצר שלא אצלכם.</span>`}</p>
-<div class="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש מוצר" placeholder="חיפוש מוצר" value="${esc(q)}"><div class="scroll" style="margin-top:8px">${[['all','הכול'],['in','יש'],['out','אין'],['off','לא אצלנו'],['now','בעונה עכשיו']].map(([f,t])=>btn('f-'+f,t,filt===f,`data-filt="${f}"`)).join('')}</div></div>
-<div class="scroll">${btn('k--1','כל הקטגוריות',cat===-1,'data-cat="-1"')}${R.CATS.map((c,i)=>i===7?'':btn('k-'+i,c.name,cat===i,`data-cat="${i}"`)).join('')}</div><p id="cnt" class="lead" aria-live="polite"></p><div id="inv"></div>
+stock:()=>`<div class="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="חיפוש מוצר" placeholder="חיפוש מוצר" value="${esc(q)}"><select id="filt" aria-label="אילו מוצרים להציג">${FILT.map(([f,t])=>`<option value="${f}" ${filt===f?'selected':''}>${t}</option>`).join('')}</select></div>
+<div class="cts" id="cts" role="group" aria-label="קטגוריה">${btn('k--1','הכול',cat===-1,'data-cat="-1"')}${R.CATS.map((c,i)=>i===7?'':btn('k-'+i,c.name,cat===i,`data-cat="${i}"`)).join('')}</div><p class="nt">${S.ready?'':'התחלנו עם מוצרים נפוצים, כדאי לעדכן. '}מסומן = יש בבית. הילדים בוחרים רק ממה שמסומן.</p><div id="inv"></div>
 <form class="panel" id="add" style="margin-top:18px"><h2 class="gt">הוספת מוצר</h2><div class="row"><input id="new" maxlength="40" autocomplete="off" aria-label="שם המוצר" placeholder="שם המוצר" style="flex:1 1 200px;width:auto"><select id="newc" aria-label="קטגוריה">${R.CATS.map((c,i)=>i===7?'':`<option value="${i}">${c.name}</option>`).join('')}</select><button class="main">הוספה</button></div><p class="warn" id="addmsg" role="alert" style="margin:8px 0 0"></p><p style="margin:8px 0 0">מוצר שהוספתם לא נבדק מול האלרגיות, הגיל או בשר וחלב. הוסיפו רק מה שמתאים לכולם. חלבון, ירק, פרי או ממרח שהוספתם יכולים להיכנס גם לכריך, עם פתק במקום תמונה. דגן נחשב מלא רק אם כתוב "מלא" בשם שלו.</p></form>
-<button id="cp" data-copy="stock">העתקת סיכום הרשימה</button><textarea id="out" rows="5" hidden aria-label="טקסט להעתקה" style="margin-top:10px"></textarea>`,
+<button id="cp" data-copy="stock" class="lk">העתקת סיכום הרשימה</button><textarea id="out" rows="5" hidden aria-label="טקסט להעתקה" style="margin-top:10px"></textarea>`,
 kids:()=>`<div class="cols">${S.kids.map((k,i)=>{const on=kidAt===i||S.kids.length===1,n=R.all(S).filter(p=>R.blocked(p,k)).length,T=Object.keys(k.log).map(id=>[find(id),k.log[id]]).filter(x=>x[0]).sort((a,b)=>b[1].t-a[1].t);return `<section class="kc"><div class="hd">${face(k)}<span><h2>${esc(nameOf(k))}</h2><small>גיל ${k.age}, ${k.alg.length?(k.alg.length>1?'אלרגיות: ':'אלרגיה: ')+k.alg.join(', '):'בלי אלרגיות'}${R.speaks(k)?', עם הקראה':''}</small></span>${S.kids.length>1?`<button id="ke${i}" class="ed" data-kid="${i}" aria-expanded="${on}">${on?'סגירה':'עריכה'}</button>`:''}</div>${on?`
 <div class="f2"><div><label for="n${i}">שם הדמות</label><input id="n${i}" data-name="${i}" maxlength="14" autocomplete="off" value="${esc(k.n)}"></div><div><label for="age${i}">גיל</label><select id="age${i}" data-age="${i}">${[3,4,5,6,7,8,9,10].map(a=>`<option ${a===k.age?'selected':''}>${a}</option>`).join('')}</select></div></div>
 <p class="lead">אין צורך בשם אמיתי. בכל גיל רואים את כל מה שיש בבית. מגיל 6 נפתחים שילובים, ומגיל 8 גם הסברים, מתכונים ותכנון של הימים הבאים.</p>
@@ -593,18 +593,21 @@ const famClick=async b=>{const say=t=>{const m=$('fmmsg');if(m)m.textContent=t},
   }catch(e){b.disabled=false;say(NET)}};
 const state=p=>S.off.includes(p.id)?'off':S.stock.includes(p.id)?'in':'out';
 const inv=()=>{const L=q?R.seek(R.all(S).filter(p=>p.cat!==7&&!p.from),q,true):R.all(S).filter(p=>p.cat!==7&&!p.from&&(cat<0||p.cat===cat)&&(filt==='off'?state(p)==='off':state(p)!=='off'&&(filt==='all'||(filt==='now'?R.season(p)==='now':state(p)===filt))));
-  if(q){$('inv').innerHTML=(L.length?`<div class="inv">${L.map(row).join('')}</div>`:'<p>לא מצאנו מוצר שמתחיל כך.</p>')+(R.all(S).some(p=>p.n===q)?'':`<button id="addq" style="margin-top:10px">להוסיף את "${esc(q)}" כמוצר חדש</button>`);return count()}
+  if(q){$('inv').innerHTML=(L.length?`<div class="ls">${L.map(row).join('')}</div>`:'<p>לא מצאנו מוצר שמתחיל כך.</p>')+(R.all(S).some(p=>p.n===q)?'':`<button id="addq" style="margin-top:10px">להוסיף את "${esc(q)}" כמוצר חדש</button>`);return count()}
   const all=cat>=0&&filt==='all',n=[...R.CATS.keys()].filter(i=>i!==7),to=all?n[n.indexOf(cat)+1]:0,hid=all?R.all(S).filter(p=>p.cat===cat&&!p.from&&state(p)==='off').length:0;
-  $('inv').innerHTML=(all&&(L.length||redo)?`<div class="row bulk" role="group" aria-label="סימון כל הקטגוריה">${L.length?`<span>לסמן את כולם (${L.length}):</span>${[['in','יש'],['out','אין'],['off','לא אצלנו']].map(([v,t])=>`<button id="all-${v}" data-all="${v}">${t}</button>`).join('')}`:''}${redo?`<button id="all-undo">${ic('undo')}ביטול הסימון</button>`:''}</div>`:'')+R.CATS.map((c,i)=>{const X=L.filter(p=>p.cat===i);return X.length?`<div class="cat" style="margin-top:6px"><h2 style="margin-bottom:10px">${c.name}</h2><div class="inv">${X.map(row).join('')}</div></div>`:''}).join('')+(hid?`<p style="margin:14px 0 0">${L.length?'':'כל המוצרים כאן מסומנים "לא אצלנו". '}<button id="k-off" data-filt="off">${hid===1?'מוצר אחד מוסתר':hid+' מוצרים מוסתרים'}. להציג</button></p>`:'')+(to?`<button id="k-next" class="main ok" data-cat="${to}">הלאה: ${R.CATS[to].name}</button>`:'');if(!L.length&&!hid)$('inv').innerHTML=filt==='off'?'<p>אין מוצרים מוסתרים.</p>':'<p>אין מוצרים שמתאימים לחיפוש.</p>';count()};
+  $('inv').innerHTML=R.CATS.map((c,i)=>{const X=L.filter(p=>p.cat===i);return X.length?`<div class="gth"><h2 class="gt">${c.name}</h2>${all?`<span class="all" role="group" aria-label="לסמן את כל הקטגוריה"><span>לכולם:</span>${[['in','יש'],['out','אין'],['off','לא אצלנו']].map(([v,t])=>`<button id="all-${v}" class="lk" data-all="${v}">${t}</button>`).join('')}</span>`:''}</div><div class="ls">${X.map(row).join('')}</div>`:''}).join('')+(hid?`<p style="margin:12px 4px 0">${L.length?'':'כל המוצרים כאן מסומנים "לא אצלנו". '}<button id="k-off" class="lk" data-filt="off">${hid===1?'מוצר אחד מוסתר':hid+' מוצרים מוסתרים'}. להציג</button></p>`:'')+(to?`<button id="k-next" class="main ok" data-cat="${to}">הלאה: ${R.CATS[to].name}</button>`:'');if(!L.length&&!hid)$('inv').innerHTML=filt==='off'?'<p>אין מוצרים מוסתרים.</p>':'<p>אין מוצרים שמתאימים לחיפוש.</p>';count()};
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const seas=p=>{const v=R.season(p),r=R.SEASON.get(p.id);return v==='all'?'<small>כל השנה</small>':r?`<small class="${v==='now'?'sea':''}">${v==='now'?'בעונה עכשיו':'לא בעונה עכשיו'}: ${MON[r[0]-1]} עד ${MON[r[1]-1]}</small>`:''};
-const row=p=>{const s=state(p),who=S.kids.map(k=>[k.n,R.blocked(p,k)]).filter(x=>x[1]);return `<div class="pr wp">${pic(p)}<span><b>${esc(p.n)}</b>${seas(p)}${p.has.length?`<small><span class="sr">אלרגנים: </span>${p.has.join(', ')}</small>`:''}${p.note?`<small>${esc(p.note)}</small>`:''}${who.map(w=>`<small class="warn">מוסתר אצל ${esc(w[0]||'הילד')}: ${w[1]}</small>`).join('')}${s==='out'?`<button data-cart="${esc(p.id)}" aria-pressed="${R.coming(S,p.id)}" class="mini">${S.cook.includes(p.id)?'✓ מכינים בבית':S.cart.includes(p.id)?'✓ בקניות':'+ לקניות'}</button>`:''}${p.mine?`<button data-rm="${esc(p.id)}" style="margin-top:6px">מחיקה</button>`:''}</span><span class="seg" role="group" aria-label="${esc(p.n)}">${[['in','יש'],['out','אין'],['off','לא אצלנו']].map(([v,t])=>`<button data-st="${v}" data-id="${esc(p.id)}" aria-pressed="${s===v}" ${v==='off'?`aria-label="${t}" title="${t}"`:''}>${v==='off'?ic('hide'):t}</button>`).join('')}</span></div>`};
-const count=()=>{const A=R.all(S).filter(p=>p.cat!==7&&!p.from),n=s=>A.filter(p=>state(p)===s).length;$('cnt').textContent=`${n('in')} יש בבית, ${n('out')} אין, ${n('off')} לא אצלנו`};
+// One thin line, like the shopping list: ticked is at home. The rest opens with a tap.
+const row=p=>{const s=state(p),on=info===p.id,id=esc(p.id),hid=S.kids.map(k=>[k.n,R.blocked(p,k)]).filter(x=>x[1]),side=s==='out'?`<button data-cart="${id}" aria-pressed="${R.coming(S,p.id)}" class="lk sdl">${S.cook.includes(p.id)?'✓ מכינים':S.cart.includes(p.id)?'✓ בקניות':'+ לקניות'}<span class="sr">: ${esc(p.n)}</span></button>`:s==='off'?`<button data-st="out" data-id="${id}" class="lk sdl">להחזיר<span class="sr">: ${esc(p.n)}</span></button>`:'';
+  return `<div class="itm st-${s}"><div class="ln"><button id="st-${id}" class="tk" data-st="${s==='in'?'out':'in'}" data-id="${id}" aria-pressed="${s==='in'}" aria-label="יש בבית: ${esc(p.n)}"><i></i></button><button class="lb" data-info="${id}" aria-expanded="${on}">${pic(p)}<span class="nm"><b>${esc(p.n)}</b>${s==='off'?'<small>לא אצלנו</small>':''}${hid.map(w=>`<small class="warn">מוסתר אצל ${esc(w[0]||'הילד')}: ${w[1]}</small>`).join('')}</span><u></u></button>${side}</div>${on?`<div class="fx">${facts(p)}<div class="lks">${s==='off'?'':`<button class="lk" data-st="off" data-id="${id}">לא אצלנו, להסתיר</button>`}${p.mine?`<button class="lk" data-rm="${id}">מחיקה</button>`:''}</div></div>`:''}</div>`};
+const count=()=>{const A=R.all(S).filter(p=>p.cat!==7&&!p.from);FILT.slice(1,4).forEach(([f,t],i)=>{$('filt').options[i+1].textContent=`${t} (${A.filter(p=>state(p)===f).length})`})};
 const copy=async(b,t)=>{try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='הועתק';setTimeout(()=>b.textContent=o,1600)}catch(e){$('out').hidden=false;$('out').value=t;$('out').select()}};
-const draw=()=>{panel();if(tab==='stock')inv()};
+const sift=f=>{if(f!=='all')cat=-1;else if(filt!=='all')cat=0;filt=f};   // a filter looks through all the categories
+const draw=()=>{panel();if(tab==='stock'){inv();const c=$('cts'),k=$('k-'+cat).getBoundingClientRect(),o=c.getBoundingClientRect();c.scrollLeft+=k.left+k.width/2-o.left-o.width/2}};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='toKid')return leave();
-  const fresh=(sel)=>{const id=d.id||d.cart,box=b.closest('.pr');box.outerHTML=row(find(id));const n=[...document.querySelectorAll(sel)].find(x=>(x.dataset.id||x.dataset.cart)===id);if(n)n.focus();count()};
+  const fresh=(sel,id=d.id||d.cart)=>{const at=x=>x.dataset.id||x.dataset.cart||x.dataset.info,box=b.closest('.itm');box.outerHTML=row(find(id));const n=[...document.querySelectorAll(sel)].find(x=>at(x)===id);if(n)n.focus({preventScroll:true});count();oopsBar()};
   if(b.id==='syn'){synNow();return}
   if('wake' in d){wakeOn=!wakeOn;refused=false;try{localStorage.setItem('buddywake',JSON.stringify(wakeOn))}catch(e){}if(!wakeOn&&held){held.release();held=null}holdOn();return draw()}
   if(d.row){if(d.row==='rec')rec=redit=rq='';opened=opened.includes(d.row)?opened.filter(x=>x!==d.row):[...opened,d.row];return draw()}
@@ -612,16 +615,13 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.fold){did.open=did.open.includes(d.fold)?did.open.filter(x=>x!==d.fold):[...did.open,d.fold];keepPrep();return draw()}
   if(d.prep){const at=b.closest('.bl').id,L=PIN().done;did.done=L.includes(d.prep)?L.filter(x=>x!==d.prep):[...L,d.prep];const shut=()=>$(at).classList.contains('shutb');did.open=did.open.filter(x=>'bk-'+x!==at||did.done.length>L.length);keepPrep();draw();if(shut()){$('fd-'+at.slice(3)).focus({preventScroll:true});$(at).scrollIntoView({block:'nearest'})}return}
   if(d.cart){R.coming(S,d.cart)?R.decline(S,d.cart,Date.now()):R.buy(S,d.cart,Date.now());save();return fresh('[data-cart]')}
-  if(d.all){const L=R.all(S).filter(p=>p.cat===cat&&!p.from&&state(p)!=='off').map(p=>p.id);redo=JSON.stringify([S.stock,S.off,S.cart,S.cook,S.req]);R.setStock(S,L,d.all,Date.now());save();inv();return ($('all-'+d.all)||$('all-undo')).focus()}
-  if(b.id==='all-undo'){[S.stock,S.off,S.cart,S.cook,S.req]=JSON.parse(redo);redo=null;save();return inv()}
-  if(d.back){R.setStock(S,[d.id],d.back,Date.now());if(d.again)R[d.again](S,d.id,Date.now());save();return fresh(`[data-st=${d.back}]`)}
-  if(d.st==='off'&&!known.includes('hide')){known.push('hide');try{localStorage.setItem('buddyseen',JSON.stringify(known))}catch(e){}if($('eye'))$('eye').remove()}
-  if(d.st){const was=state(find(d.id)),again=S.cart.includes(d.id)?'buy':S.cook.includes(d.id)?'cook':'';R.setStock(S,[d.id],d.st,Date.now());if(redo){redo=null;if($('all-undo'))$('all-undo').remove()}save();
-    // hidden at once; only the last one leaves a thin line behind, for a slip of the finger
-    if(d.st==='off'&&was!=='off'&&!q){document.querySelectorAll('.gone').forEach(x=>x.remove());b.closest('.pr').outerHTML=`<div class="pr gone" role="status"><span>${esc(find(d.id).n)}: מוסתר</span><button id="back" data-back="${was}" data-id="${esc(d.id)}" ${again?`data-again="${again}"`:''}>להחזיר</button></div>`;$('back').focus({preventScroll:true});return count()}
-    return fresh(`[data-st=${d.st}]`)}
+  if(d.all){const L=R.all(S).filter(p=>p.cat===cat&&!p.from&&state(p)!=='off').map(p=>p.id);undoable(`${R.CATS[cat].name}: ${{in:'הכול יש',out:'הכול אין',off:'הכול הוסתר'}[d.all]}`,()=>R.setStock(S,L,d.all,Date.now()),3e4);save();inv();oopsBar();return ($('all-'+d.all)||$('undoit')).focus({preventScroll:true})}
   if(b.id==='undoit'){undoIt();return draw()}
-  if(b.classList.contains('tk')){if(b.id===ticked[0]&&Date.now()-ticked[1]<400)return;ticked=[b.id,Date.now()]}   // a double tap must not tick the next line, which has just moved up
+  if(b.classList.contains('tk')){if(b.id===ticked[0]&&Date.now()-ticked[1]<400)return;ticked=[b.id,Date.now()]}
+  if(d.info){const was=info;info=was===d.info?'':d.info;if(was&&was!==d.info){const o=[...document.querySelectorAll('[data-info]')].find(x=>x.dataset.info===was);if(o)o.closest('.itm').outerHTML=row(find(was))}return fresh('[data-info]',d.info)}
+  if(d.st){const p=find(d.id),was=state(p),go=()=>R.setStock(S,[d.id],d.st,Date.now());
+    if(d.st==='off'){undoable('הוסתר: '+p.n,go);save();info='';if(q)return fresh('.lb');inv();oopsBar();return $('undoit').focus({preventScroll:true})}
+    go();save();return fresh(was==='off'||b.classList.contains('tk')?'.tk':'.lb')}   // a double tap must not tick the next line, which has just moved up
   if(d.need){if(b.classList.contains('tk'))undoable('סומן: '+d.need,()=>R.need(S,d.need,Date.now()));else R.need(S,d.need,Date.now());save();return draw()}
   if(d.rec){rec=rec===d.rec&&d.rec[0]!=='r'?'':d.rec;redit='';draw();if(rec[0]==='r')$('rback').focus();return}
   if(b.id==='rback'){rec=redit='';draw();return $('rq').focus({preventScroll:true})}
@@ -635,12 +635,12 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.more){R.coming(S,d.more)?R.decline(S,d.more,Date.now()):R.buy(S,d.more,Date.now());save();sopen=true;const y=$('sres').scrollTop;draw();$('sres').scrollTop=y;const n=[...document.querySelectorAll('[data-more]')].find(x=>x.dataset.more===d.more);if(n)n.focus({preventScroll:true});return}
   if(b.id==='addq'){const n=q;$('new').value=n;$('add').scrollIntoView({block:'center'});$('newc').focus({preventScroll:true});return}
   if(d.copy)return copy(b,d.copy==='prep'?prepText():d.copy==='shop'?[['רשימת קניות',S.cart,S.need],['להכין בבית',S.cook,[]]].filter(x=>x[1].length+x[2].length).map(([t,L,N])=>t+':\n'+[...R.CATS.map((c,i)=>L.map(find).filter(p=>p.cat===i).map(p=>'- '+p.n)).flat(),...N.map(n=>'- '+n)].join('\n')).join('\n\n'):`יש בבית: ${S.stock.map(x=>x.replace(/^m:/,'')).join(', ')}\nלא אצלנו: ${S.off.map(x=>x.replace(/^m:/,'')).join(', ')||'כלום'}\nהוספתי: ${S.mine.map(m=>m.n).join(', ')||'כלום'}`);
-  redo=null;if(!b.id&&!d.rm)return;                       // submit buttons
+  if(!b.id&&!d.rm)return;                       // submit buttons
   if(d.ask==null)sure=-1;
-  if(d.tab){oops=null;tab=d.tab;rec=redit=rq='';opened=[];kidAt=0;q=sq='';sopen=false;scrollTo(0,0)}
+  if(d.tab){oops=null;info='';tab=d.tab;rec=redit=rq='';opened=[];kidAt=0;q=sq='';sopen=false;scrollTo(0,0)}
   else if(d.buy)R.buy(S,d.buy,Date.now());else if(d.cook){R.cook(S,d.cook,Date.now());rec='c:'+d.cook;redit=''}else if(d.nobuy)undoable('הוסר: '+find(d.nobuy).n,()=>R.decline(S,d.nobuy,Date.now()));else if(d.got)undoable('נוסף למלאי: '+find(d.got).n,()=>R.arrived(S,d.got,Date.now()));else if(d.cap!=null)S.cap=+d.cap;
-  else if(d.filt){if(d.filt!=='all')cat=-1;else if(filt!=='all')cat=0;filt=d.filt}   // a filter looks through all the categories
-  else if(d.cat){cat=+d.cat;if(b.id==='k-next'){draw();const c=$('k-'+cat);$('cnt').scrollIntoView({block:'center'});c.scrollIntoView({block:'nearest',inline:'center'});return c.focus({preventScroll:true})}}
+  else if(d.filt)sift(d.filt);
+  else if(d.cat){cat=+d.cat;if(b.id==='k-next'){draw();scrollTo(0,0);return $('k-'+cat).focus({preventScroll:true})}}
   else if(d.rm){S.mine=S.mine.filter(m=>'m:'+m.n!==d.rm);S.stock=S.stock.filter(x=>x!==d.rm);S.off=S.off.filter(x=>x!==d.rm)}
   else if(d.reopen)S.kids[+d.reopen].done=false;
   else if(d.alg){const k=S.kids[+d.alg];k.alg=k.alg.includes(d.v)?k.alg.filter(x=>x!==d.v):[...k.alg,d.v]}
@@ -659,7 +659,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.id==='newpin'){S.pin='';save();unlocked=false;return gate()}
   save();draw()});
 $('panel').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();inv()}else if(t.id==='rx'||t.id==='rt'){draft[t.id[1]]=t.value;if(t.id==='rx')$('swp').innerHTML=swaps()}else if(t.id==='rq'){rq=t.value;$('rres').innerHTML=recList()}else if(t.id==='sq'){sq=t.value;$('sres').innerHTML=buyList()}else if(t.dataset.name!=null){const k=S.kids[+t.dataset.name];k.n=t.value.trim();t.closest('.kc').querySelector('h2').textContent=nameOf(k);save()}});
-$('panel').addEventListener('change',e=>{const t=e.target;if(t.dataset.age!=null){S.kids[+t.dataset.age].age=+t.value;save();draw()}else if((t.id==='from'||t.id==='to')&&t.value){S[t.id]=t.value;save()}});
+$('panel').addEventListener('change',e=>{const t=e.target;if(t.id==='filt'){sift(t.value);draw();$('filt').focus({preventScroll:true});return}if(t.dataset.age!=null){S.kids[+t.dataset.age].age=+t.value;save();draw()}else if((t.id==='from'||t.id==='to')&&t.value){S[t.id]=t.value;save()}});
 $('panel').addEventListener('submit',e=>{e.preventDefault();const n=$('new').value.trim(),c=+$('newc').value;if(!n)return;if(R.all(S).some(p=>p.n===n)){$('addmsg').textContent='המוצר כבר ברשימה.';return}S.mine.push({n,c});S.stock.push('m:'+n);save();q='';filt='all';cat=c;draw();$('add').scrollIntoView({block:'center'});$('addmsg').textContent=`"${n}" נוסף ומסומן "יש".`});
 // another tab changed something, or the clock moved into a new window or day
 addEventListener('pwa',()=>{if(tab==='set'&&unlocked&&!$('parent').hidden&&!($('bk')||{}).value&&!($('fmin')||{}).value)draw()});
