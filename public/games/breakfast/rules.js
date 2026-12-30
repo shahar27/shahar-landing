@@ -245,7 +245,14 @@ const catalog=C.flatMap((c,i)=>c[2].map(([n,a,t])=>({id:n,n,cat:i,slot:EGGY.incl
   over5:t.startsWith(N5), meat:t.includes('בשרי'), milk:a.includes('חלב')})));
 const EGGS=['ביצה קשה','ביצה מקושקשת','חביתה','ביצת עין'];
 const START=['לחם חיטה מלאה','פיתה מלאה','טורטייה מלאה','שיבולת שועל',...EGGS,'ממרח חומוס','גבינה צהובה','גבינה לבנה','קוטג\'','טונה במים','מלפפון','עגבנייה','גמבה אדומה','גזר','תפוח','בננה','קלמנטינה','תות שדה','טחינה מוכנה','אבוקדו','זעתר','רוטב עגבניות'];
-const all=S=>[...catalog,...S.mine.map(m=>({id:'m:'+m.n,n:m.n,cat:m.c,slot:SLOT_OF[m.c],note:'',pic:'',has:[],maybe:[],over5:false,meat:false,milk:false,mine:true}))];
+// Allergens, meat and milk by the names of the ingredients a parent wrote. When in doubt it says yes: a wrong "yes" hides a food, a wrong "no" is a danger.
+const w=x=>new RegExp('(^|[^א-ת])[ובהל]?('+x+')'),FREE=/ללא גלוטן|בלי גלוטן/;
+const TELL=[['גלוטן',w('קמח|חיטה|כוסמין|שיפון|שעורה|שיבולת|סולת|בורגול|קוסקוס|פסטה|פתיתים|אטריות|פירורי|לחם|פיתה|פיתות|טורטי|מצה|מצות|קמח מצה|בצק|עמילן חיטה|מאלט|לתת|קרקר|עוגיות|ביסקוויט')],['ביצים',w('ביצ|ביצה|חלמון|מיונז')],['חלב',w('חלב(?!ון|ה(?![א-ת])| (?:שקדים|סויה|שיבולת|קוקוס|אורז|צמחי))|גבינ|יוגורט|שמנת|חמאה|חמאת (?!בוטנים|שקדים|אגוזים|קשיו|קקאו)|קוטג|מוצרלה|פרמז|בולגרית|צפתית|לאבנה|ריקוטה|מסקרפונה|פטה(?![א-ת])|חלומי|צ.?דר|גאודה|אבקת חלב|שוקולד')],
+ ['שומשום',w('שומשום|סומסום|טחינה|זעתר|חלבה|חלווה|חומוס(?! יבש)')],['בוטנים',w('בוטן|בוטנים|חמאת בוטנים')],['אגוזים',w('אגוז(?! מוסקט)|שקד|קשיו|פקאן|פיסטוק|לוז|מקדמיה|צנובר|חלב שקדים|מרציפן|פרלין|נוטלה|פסטו')],['סויה',w('סויה|טופו|אדממה|מיסו|טמפה')],['דגים',w('דג(?![א-ת])|דגים|דגי |טונה|סלמון|אנשובי|סרדינ|מקרל|הרינג|בקלה|אמנון')],['סלרי',w('סלרי|מרק(?![א-ת])')]];
+const tells=L=>TELL.filter(([a,x])=>L.some(n=>x.test(n.replace(/גרגרי ה?חומוס/,''))&&!(a==='גלוטן'&&FREE.test(n)))).map(x=>x[0]),MEATY=w('עוף|הודו|בשר|נקניק|פרגית|בקר|סלמי|פסטרמה|קבנוס|שוקיים|חזה');
+// A changed recipe can add an allergen to a product, never take one away: the same product may also be bought.
+const changed=new Map(),withRecipe=(S,p)=>{const o=S.recipe&&Object.hasOwn(S.recipe,p.id)&&S.recipe[p.id];if(!o||!o.x)return p;const key=p.id+'|'+p.cat+'|'+o.x.join();if(!changed.has(key)){const T=tells(o.x),has=[...new Set([...p.has,...T])],milk=p.milk||T.includes('חלב'),meat=p.meat||o.x.some(n=>MEATY.test(n));changed.set(key,has.length===p.has.length&&milk===p.milk&&meat===p.meat&&!p.mine?p:{...p,has,milk,meat})}return changed.get(key)};
+const all=S=>{const L=[...catalog,...S.mine.map(m=>({id:'m:'+m.n,n:m.n,cat:m.c,slot:SLOT_OF[m.c],note:'',pic:'',has:[],maybe:[],over5:false,meat:false,milk:false,mine:true}))];return S.recipe&&Object.keys(S.recipe).length?L.map(p=>withRecipe(S,p)):L};
 // Why this child may not get this product; '' means it is fine. Unclear labels count as a "no".
 const blocked=(p,kid)=>{
   const hit=p.has.find(a=>kid.alg.includes(a)); if(hit)return 'אלרגיה: '+hit;
@@ -318,8 +325,10 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 // Before noon the box is for today, afterwards for the next school day.
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
-const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],sw:[],ate:{},last:null,hun:null,det:null,know:{},tip:'',quiz:'',turn:{},idea:null,hist:{},sg:'',dish:null,plan:{}});
-const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cook:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
+const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],sw:[],ate:{},last:null,hun:null,det:null,know:{},tip:'',quiz:'',turn:{},idea:null,did:[],hist:{},sg:'',dish:null,plan:{}});
+const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cook:[],need:[],recipe:{},cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
+// A recipe that a parent changed: x the ingredients, t the text. The limits keep the shared record small enough for the server.
+const LONG=1200,TOTAL=12000,tidyList=L=>[...new Set(L.flatMap(x=>x.split(/[\n,]/)).map(x=>x.replace(/^[\s•*\-+]+/,'').replace(/\s+/g,' ').trim().slice(0,40)).filter(Boolean))].slice(0,25);
 // Damaged or foreign data (a backup is pasted by hand): only values of the right kind stay.
 const texts=L=>L.filter(x=>typeof x==='string'),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),isDay=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 const boxed=b=>{const o={};if(obj(b))for(const s of Object.keys(b)){if(!['grain','prot','veg','fruit','extra'].includes(s))continue;const L=texts([].concat(b[s]||[]));if(L.length)o[s]=s==='grain'?L[0]:L}if(obj(b)&&b.water)o.water=true;return o};
@@ -327,28 +336,106 @@ const dished=d=>obj(d)&&typeof d.t==='string'&&typeof d.base==='string'&&Array.i
 const sound=k=>{const n=newKid();for(const f of ['id','n','c','a','b'])if(typeof k[f]!=='string')k[f]=n[f];if(k.g!=='m')k.g='f';k.age=Math.min(10,Math.max(3,Math.round(k.age)||n.age));if(typeof k.voice!=='boolean')k.voice=null;k.done=!!k.done;if(!isDay(k.day))k.day='';
   k.box=boxed(k.box);k.dish=dished(k.dish);if(!(Number.isInteger(k.crisp)&&k.crisp>0&&k.crisp<=4))delete k.crisp;   // slices chosen for the cheese snack in the box
   k.log=obj(k.log)?Object.fromEntries(Object.entries(k.log).filter(([,e])=>e&&e.t>0).map(([id,e])=>[id,{t:Math.round(+e.t)||1,l:!!e.l}])):{};
-  k.last=obj(k.last)&&isDay(k.last.day)&&Array.isArray(k.last.ids)?{day:k.last.day,ids:texts(k.last.ids)}:null;for(const f of ['found','alg','wh','sw'])k[f]=texts(k[f]);k.ate=obj(k.ate)?Object.fromEntries(Object.entries(k.ate).filter(([,d])=>isDay(d))):{};k.own=k.own.filter(o=>obj(o)&&typeof o.n==='string'&&obj(o.box)).map(o=>{const d=dished(o.dish);return {n:o.n,box:boxed(o.box),...(d?{dish:d}:{})}});
+  k.last=obj(k.last)&&isDay(k.last.day)&&Array.isArray(k.last.ids)?{day:k.last.day,ids:texts(k.last.ids)}:null;for(const f of ['found','alg','wh','sw','did'])k[f]=texts(k[f]);k.ate=obj(k.ate)?Object.fromEntries(Object.entries(k.ate).filter(([,d])=>isDay(d))):{};k.own=k.own.filter(o=>obj(o)&&typeof o.n==='string'&&obj(o.box)).map(o=>{const d=dished(o.dish);return {n:o.n,box:boxed(o.box),...(d?{dish:d}:{})}});
   k.plan=obj(k.plan)?Object.fromEntries(Object.entries(k.plan).filter(([d,e])=>isDay(d)&&obj(e)).map(([d,e])=>[d,{...Object.fromEntries(['grain','prot','fresh'].filter(x=>typeof e[x]==='string').map(x=>[x,e[x]])),...(Array.isArray(e.q)?{q:texts(e.q)}:{})}])):{};return k};
-const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart','cook'])S[f]=texts(S[f]);S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
+const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart','cook','need'])S[f]=texts(S[f]);S.recipe=Object.fromEntries(Object.entries(S.recipe).filter(([id,o])=>id!=='__proto__'&&obj(o)).map(([id,o])=>[id,{...(Array.isArray(o.x)?{x:tidyList(texts(o.x))}:{}),...(typeof o.t==='string'&&o.t?{t:o.t.slice(0,LONG)}:{})}]).filter(([,o])=>o.x||o.t));S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
   S.days=[...new Set(S.days.filter(d=>n(d,0,6,-1)>=0))];if(!S.days.length)S.days=F.days;for(const f of ['from','to'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(S[f]))S[f]=F[f];if(S.when!=='hours')S.when='always';S.cap=n(S.cap,0,5,F.cap);S.white=n(S.white,1,NOLIMIT,F.white);S.sweet=n(S.sweet,1,NOLIMIT,F.sweet);S.crisp=n(S.crisp,0,MAX_CRISP,F.crisp);S.cur=n(S.cur,0,99,0);S.kids=S.kids.filter(obj)};
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
-  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];valid(S);S.kids=S.kids.map(k=>{k={...newKid(),...k};for(const f of ['found','own','alg','wh','sw'])if(!Array.isArray(k[f]))k[f]=[];sound(k);if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.det||typeof k.det!=='object'||!Array.isArray(k.det.seen))k.det=null;for(const f of ['tip','quiz','sg'])if(typeof k[f]!=='string')k[f]='';k.know=k.know&&typeof k.know==='object'?Object.fromEntries(Object.entries(k.know).filter(([,x])=>x&&typeof x.day==='string'&&[x.m,x.a,x.t].every(n=>n>=0))):{};for(const f of ['turn','hist'])k[f]=k[f]&&typeof k[f]==='object'?Object.fromEntries(Object.entries(k[f]).filter(([,x])=>typeof x==='string')):{};if(!(k.idea&&typeof k.idea.id==='string'&&typeof k.idea.day==='string'))k.idea=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!/^(auto|week|d[0-6])$/.test(S.some))S.some='auto';if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
+  if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];valid(S);S.kids=S.kids.map(k=>{k={...newKid(),...k};for(const f of ['found','own','alg','wh','sw','did'])if(!Array.isArray(k[f]))k[f]=[];sound(k);if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.det||typeof k.det!=='object'||!Array.isArray(k.det.seen))k.det=null;for(const f of ['tip','quiz','sg'])if(typeof k[f]!=='string')k[f]='';k.know=k.know&&typeof k.know==='object'?Object.fromEntries(Object.entries(k.know).filter(([,x])=>x&&typeof x.day==='string'&&[x.m,x.a,x.t].every(n=>n>=0))):{};for(const f of ['turn','hist'])k[f]=k[f]&&typeof k[f]==='object'?Object.fromEntries(Object.entries(k[f]).filter(([,x])=>typeof x==='string')):{};if(!(k.idea&&typeof k.idea.id==='string'&&typeof k.idea.day==='string'))k.idea=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!/^(auto|week|d[0-6])$/.test(S.some))S.some='auto';if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
   else if(old){const k=S.kids[0];for(const f of ['g','n','c','a'])if(typeof old[f]==='string')k[f]=old[f];if(Array.isArray(old.off))S.off=old.off;if(Array.isArray(old.mine))S.mine=old.mine.map(n=>({n:String(n),c:4}));S.stock=S.stock.filter(x=>!S.off.includes(x)).concat(S.mine.map(m=>'m:'+m.n))}
   return S};
 /* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. cook: what the parent decided to make at home. A product is on one of the two at most. */
-// What families make at home from basic groceries. A product that a parent added can be anything, so it can be made too.
-const HOMEMADE=new Set(['לחם חיטה מלאה','לחם כוסמין מלא','לחם שיפון מלא','לחמנייה מלאה','פיתה מלאה','טורטייה מלאה','לחם רגיל','פיתה רגילה','לחמנייה רגילה','חלה','בגט','טורטייה רגילה','לאפה','בייגל ירושלמי','קרקרים מחיטה מלאה','לחם ללא גלוטן','גרנולה ביתית','פסטה מלאה','קוסקוס מלא','בורגול','קינואה','כוסמת','אורז מלא','פנקייק שיבולת שועל ובננה','מאפינס ירקות מקמח מלא',
-  'ביצה קשה','ביצה מקושקשת','חביתה','ביצת עין','סלט ביצים','לאבנה','סלט טונה','סלמון אפוי','ממרח חומוס','גרגרי חומוס מבושלים','עדשים מבושלות','קציצות עדשים','פלאפל אפוי','אדממה','ממרח שעועית לבנה','חזה עוף ביתי','חזה הודו ביתי',
-  'סלק מבושל','ברוקולי מאודה','כרובית אפויה','שעועית ירוקה מאודה','בטטה אפויה','דלעת אפויה','חציל אפוי','סלט ירקות קצוץ','סלט כרוב','רסק תפוחים ללא תוספת סוכר',
-  'טחינה מוכנה','ממרח חצילים','ממרח פלפלים','מטבוחה','פסטו','רוטב עגבניות','ממרח תמרים','בננה מעוכה עם קינמון','כדורי תמרים ושיבולת שועל','עוגיות שיבולת שועל ובננה']);
-const homemade=p=>p.cat===8||!!p.mine||HOMEMADE.has(p.id),coming=(S,id)=>S.cart.includes(id)||S.cook.includes(id);
+// What families make at home: the kind of work (together.js) and the basic ingredients, without amounts. The parent can change the ingredients and write a recipe.
+// A product that a parent added can be anything, so it can be made too.
+const DOUGH='קמח לבן|שמרים|',DOUGHW='קמח חיטה מלא|שמרים|';
+const MAKE=new Map(`לחם חיטה מלאה:dough:${DOUGHW}שמן|מלח
+לחם כוסמין מלא:dough:קמח כוסמין מלא|שמרים|שמן|מלח
+לחם שיפון מלא:dough:קמח שיפון מלא|קמח חיטה מלא|שמרים|מלח
+לחמנייה מלאה:dough:${DOUGHW}שמן|מלח
+פיתה מלאה:dough:${DOUGHW}שמן|מלח
+טורטייה מלאה:dough:קמח חיטה מלא|שמן|מלח
+לחם רגיל:dough:${DOUGH}שמן|מלח
+פיתה רגילה:dough:${DOUGH}שמן|מלח
+לחמנייה רגילה:dough:${DOUGH}שמן|מלח
+חלה:dough:${DOUGH}ביצים|שמן|סוכר|מלח
+בגט:dough:${DOUGH}מלח
+טורטייה רגילה:dough:קמח לבן|שמן|מלח
+לאפה:dough:${DOUGH}שמן|מלח
+בייגל ירושלמי:dough:${DOUGH}שומשום|מלח
+קרקרים מחיטה מלאה:dough:קמח חיטה מלא|שמן זית|מלח
+לחם ללא גלוטן:dough:קמח ללא גלוטן|שמרים|שמן|מלח
+גרנולה ביתית:mix:שיבולת שועל|אגוזים|דבש|שמן
+פסטה מלאה:grain:פסטה מלאה יבשה|שמן זית
+קוסקוס מלא:grain:קוסקוס מלא יבש|שמן זית
+בורגול:grain:בורגול יבש|שמן זית
+קינואה:rinse:קינואה יבשה|שמן זית
+כוסמת:rinse:כוסמת יבשה|שמן זית
+אורז מלא:rinse:אורז מלא יבש|שמן זית
+פנקייק שיבולת שועל ובננה:batter:שיבולת שועל|בננה|ביצים
+מאפינס ירקות מקמח מלא:batter:קמח חיטה מלא|ביצים|קישוא|גזר|שמן|אבקת אפייה
+ביצה קשה:boil:ביצים
+ביצה מקושקשת:fry:ביצים|שמן
+חביתה:fry:ביצים|שמן
+ביצת עין:fry:ביצים|שמן
+סלט ביצים:eggs:ביצים|מיונז|בצל ירוק
+לאבנה:mix:יוגורט טבעי|מלח|שמן זית
+סלט טונה:spread:טונה במים|מיונז|לימון
+סלמון אפוי:meat:סלמון טרי|לימון|שמן זית
+ממרח חומוס:spread:גרגרי חומוס יבשים|טחינה גולמית|לימון|שום
+גרגרי חומוס מבושלים:rinse:גרגרי חומוס יבשים
+עדשים מבושלות:rinse:עדשים יבשות
+קציצות עדשים:patty:עדשים יבשות|בצל|ביצים|פירורי לחם
+פלאפל אפוי:patty:גרגרי חומוס יבשים|בצל|פטרוזיליה|שום|כמון
+אדממה:grain:אדממה קפואה|מלח
+ממרח שעועית לבנה:spread:שעועית לבנה יבשה|לימון|שמן זית|שום
+חזה עוף ביתי:meat:חזה עוף טרי|שמן זית|פפריקה מתוקה
+חזה הודו ביתי:meat:חזה הודו טרי|שמן זית|פפריקה מתוקה
+סלק מבושל:steam:סלק טרי
+ברוקולי מאודה:steam:ברוקולי
+כרובית אפויה:bake:כרובית|שמן זית
+שעועית ירוקה מאודה:steam:שעועית ירוקה
+בטטה אפויה:bake:בטטה|שמן זית
+דלעת אפויה:bake:דלעת|שמן זית
+חציל אפוי:bake:חציל|שמן זית
+סלט ירקות קצוץ:salad:מלפפון|עגבנייה|גמבה אדומה|לימון|שמן זית
+סלט כרוב:salad:כרוב לבן|גזר|לימון|שמן זית
+רסק תפוחים ללא תוספת סוכר:apple:תפוח|קינמון
+טחינה מוכנה:spread:טחינה גולמית|לימון|שום
+ממרח חצילים:spread:חציל|לימון|שום|שמן זית
+ממרח פלפלים:sauce:גמבה אדומה|שום|שמן זית
+מטבוחה:sauce:עגבנייה|גמבה אדומה|שום|שמן זית
+פסטו:herb:בזיליקום|אגוזים|גבינת פרמזן|שמן זית|שום
+רוטב עגבניות:sauce:עגבנייה|שום|בזיליקום|שמן זית
+ממרח תמרים:mix:תמר
+בננה מעוכה עם קינמון:mashf:בננה|קינמון
+כדורי תמרים ושיבולת שועל:balls:תמר|שיבולת שועל|קקאו ללא סוכר
+עוגיות שיבולת שועל ובננה:cookie:שיבולת שועל|בננה|קינמון
+פשטידת ברוקולי:pie:ברוקולי|ביצים|גבינה לבנה|קמח חיטה מלא
+פשטידת תירס:batter:תירס|ביצים|גבינה לבנה|קמח חיטה מלא
+פשטידת קישואים:pie:קישוא|ביצים|גבינה לבנה|קמח חיטה מלא
+קיש ירקות:pie:קמח חיטה מלא|חמאה|ביצים|שמנת לבישול|ירקות לבחירה
+לביבות תפוחי אדמה:fritter:תפוחי אדמה|ביצים|קמח חיטה מלא|בצל
+לביבות קישואים:fritter:קישוא|ביצים|קמח חיטה מלא|בצל
+לביבות בטטה:fritter:בטטה|ביצים|קמח חיטה מלא|בצל
+לביבות גבינה:batter:גבינה לבנה|ביצים|קמח חיטה מלא
+לחמניות גבינה:dough:${DOUGH}גבינה צהובה|ביצים
+מאפה זעתר:dough:${DOUGH}זעתר|שמן זית`.split('\n').map(l=>{const [n,g,x]=l.split(':');return [n,{g,x:x.split('|')}]}));
+const homemade=p=>MAKE.has(p.id)||!!p.mine,coming=(S,id)=>S.cart.includes(id)||S.cook.includes(id);
 const WEEK=7*864e5;
 const stocked=(S,id)=>S.stock.includes(id)&&!S.off.includes(id);
 // Drops requests of removed children or products, ones that are no longer allowed, and answers older than a week.
 const tidy=(S,now)=>{const by=new Map(all(S).map(p=>[p.id,p])),kid=new Map(S.kids.map(k=>[k.id,k]));
   S.req=S.req.filter(q=>{const p=by.get(q.id),k=kid.get(q.k);return p&&k&&!S.off.includes(q.id)&&!blocked(p,k)&&(q.st==='new'||q.st==='ok'||now-q.at<WEEK)});
-  const wait=id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id);S.cart=S.cart.filter(wait);S.cook=S.cook.filter(id=>wait(id)&&!S.cart.includes(id))};
+  const wait=id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id);S.cart=S.cart.filter(wait);S.cook=S.cook.filter(id=>wait(id)&&!S.cart.includes(id));
+  for(const id of Object.keys(S.recipe))if(!by.has(id))delete S.recipe[id];if(S.need.length){const N=new Set(S.cook.flatMap(id=>recipe(S,id).x));S.need=S.need.filter(n=>N.has(n))}for(const k of S.kids)if(k.did.length)k.did=k.did.filter(id=>S.cook.includes(id))};
+/* Recipes and ingredients. need: ingredients to buy that are not products of the game; they leave the list together with what they were for. */
+const recipe=(S,id)=>{const o=Object.hasOwn(S.recipe,id)?S.recipe[id]:{},m=MAKE.get(id),base=m?m.x:[];return {x:o.x||base,t:o.t||'',g:m?m.g:'mix',base,mine:!!o.x}};
+const setRecipe=(S,id,x,t)=>{const L=tidyList([x]),b=recipe(S,id).base,o={},text=String(t).trim();if(text.length>LONG||Object.entries(S.recipe).reduce((n,[i,e])=>n+(i===id?0:(e.t||'').length+(e.x||[]).join().length),text.length+L.join().length)>TOTAL)return 'long';
+  if(L.length&&L.join()!==b.join())o.x=L;if(text)o.t=text;if(o.x||o.t)S.recipe[id]=o;else delete S.recipe[id];return 'ok'};
+// An ingredient that is also a product of the game, like a banana: its stock is known.
+const same=(S,n)=>all(S).find(p=>p.n===n&&!p.from&&!S.off.includes(p.id)),needed=(S,n)=>{const p=same(S,n);return p&&S.stock.includes(p.id)?'home':S.need.includes(n)||p&&S.cart.includes(p.id)?'on':''};
+const need=(S,n,now)=>{const p=same(S,n),st=needed(S,n);if(st==='home')return;if(st==='on'){S.need=S.need.filter(x=>x!==n);if(p&&!S.req.some(q=>q.id===p.id&&q.st==='ok'))S.cart=S.cart.filter(x=>x!==p.id)}else if(p&&!S.cook.includes(p.id))buy(S,p.id,now);else S.need.push(n)};
 const asked=(S,kid,id)=>S.req.find(q=>q.k===kid.id&&q.id===id);
 const openAsks=(S,kid)=>S.req.filter(q=>q.k===kid.id&&(q.st==='new'||q.st==='ok')).length;
 // Sweets, drinks and sausage are never on the child's shelf; a "not this time" rests for a week.
@@ -363,7 +450,8 @@ const drop=(S,id)=>{for(const f of ['cart','cook'])S[f]=S[f].filter(x=>x!==id)};
 const buy=(S,id,now)=>{drop(S,id);S.cart.push(id);mark(S,id,'ok',now)};
 const cook=(S,id,now)=>{drop(S,id);S.cook.push(id);mark(S,id,'ok',now)};
 const decline=(S,id,now)=>{drop(S,id);mark(S,id,'no',now)};
-const arrived=(S,id,now)=>{drop(S,id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now)};
+const arrived=(S,id,now)=>{if(S.cook.includes(id))for(const k of S.kids)if(k.did.includes(id)&&!asked(S,k,id))S.req.push({id,k:k.id,st:'ok',at:now});   // whoever helped hears that it is ready
+  drop(S,id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now)};
 /* Age. 3-5: few choices, one step at a time. 6-7: everything plus combinations. 8-10: also reasons and own recipes. */
 const level=kid=>kid.age<6?1:kid.age<8?2:3;
 const speaks=kid=>kid.voice===null?kid.age<7:!!kid.voice;
@@ -487,8 +575,8 @@ const NOTE={look:'',k:'ctz'},layer=p=>p&&(FILL.get(p.id)||(p.mine&&[1,2,3,4,6].i
 // the most slices in one cheese snack that a parent can set; S.crisp is what this family allows, 0 for no snack
 const MAX_IN=5,MAX_CRISP=4,GROUP=['extra','prot','veg','fruit'];
 const dishes=(S,base)=>Object.keys(DISH).filter(t=>DISH[t].on.includes(base)&&(S.hot||!DISH[t].hot));
-// What can go in: at home, allowed for this child, right for this dish, and no meat with dairy in the whole box.
-const fillings=(S,kid,dish)=>{const side=parts({box:kid.box,dish},'grain'),ok=all(S).filter(p=>layer(p)&&layer(p).k.includes(DISH[dish.t].k)&&available(p,S)&&!blocked(p,kid)&&(dish.in.includes(p.id)||!clash(p,side,S)&&!resting(p,S,kid)));
+// What can go in: at home, allowed for this child, right for this dish, and no meat with dairy in the whole box, the bread included: a family's recipe may have milk.
+const fillings=(S,kid,dish)=>{const side=[...parts({box:kid.box,dish},'grain'),dish.base],ok=all(S).filter(p=>layer(p)&&layer(p).k.includes(DISH[dish.t].k)&&available(p,S)&&!blocked(p,kid)&&(dish.in.includes(p.id)||!clash(p,side,S)&&!resting(p,S,kid)));
   return GROUP.flatMap(s=>ok.filter(p=>p.slot===s))};
 // a cheese or an egg that already waits on the side
 const outside=(kid,id)=>twin(id,parts({box:kid.box}));
@@ -503,7 +591,10 @@ const rebread=(S,kid,d,id)=>{const b=breads(S,kid,d).find(x=>x.p.id===id);if(!b)
 const checkDish=(S,kid)=>{const d=kid.dish;if(!d)return false;if(!DISH[d.t]||d.base!==kid.box.grain||!Array.isArray(d.in)||!dishes(S,d.base).includes(d.t)){kid.dish=null;return true}
   const L=d.in.filter(id=>{const p=all(S).find(x=>x.id===id);return layer(p)&&may(p,S,kid)});if(L.length===d.in.length)return false;d.in=L;if(!L.length)kid.dish=null;return true};
 // An open box keeps only what may be in it: something ran out, or a parent changed an allergy or a limit.
-const clean=(S,kid)=>{if(kid.done)return false;let ch=false;for(const s in kid.box){if(s==='water')continue;const L=inside(kid.box,s),ok=L.filter(id=>may(all(S).find(p=>p.id===id),S,kid));if(ok.length===L.length)continue;ch=true;if(ok.length)kid.box[s]=s==='grain'?ok[0]:ok;else delete kid.box[s]}return checkDish(S,kid)||ch};
+// A recipe or the kosher setting changed while the box was open: what was chosen first stays, what no longer goes with it leaves.
+const apart=(S,kid)=>{if(!S.kosher)return false;const by=new Map(all(S).map(p=>[p.id,p])),kept=[],out=new Set();for(const id of parts(kid)){const p=by.get(id);if(p&&clash(p,kept.filter(x=>x!==id),S))out.add(id);else kept.push(id)}if(!out.size)return false;
+  for(const s in kid.box){if(s==='water')continue;const L=inside(kid.box,s).filter(id=>!out.has(id));if(!L.length)delete kid.box[s];else kid.box[s]=s==='grain'?L[0]:L}if(kid.dish)kid.dish.in=kid.dish.in.filter(id=>!out.has(id));if(kid.dish&&!kid.dish.in.length)kid.dish=null;checkDish(S,kid);return true};
+const clean=(S,kid)=>{if(kid.done)return false;let ch=false;for(const s in kid.box){if(s==='water')continue;const L=inside(kid.box,s),ok=L.filter(id=>may(all(S).find(p=>p.id===id),S,kid));if(ok.length===L.length)continue;ch=true;if(ok.length)kid.box[s]=s==='grain'?ok[0]:ok;else delete kid.box[s]}return apart(S,kid)||checkDish(S,kid)||ch};
 /* The morning road: while the box fills up, the pet moves along the morning. A simple picture of balance, not a forecast for a real child.
    A whole grain gives 2 steps, half and half 1.5, another grain 1, protein 2, vegetables or fruit 1. Only a complete box reaches lunch, and more than WAY leaves strength to spare. */
 const WAY=4,GIVES={whole:2,half:1.5,grain:1,prot:2,fresh:1};   // 0 home, 1 playground, 2 drawing, 3 story, 4 lunch
@@ -543,6 +634,6 @@ const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
 const REL=7;   // 7: spreads, sweets and herbs go into the sandwich; an older phone would throw them out of it
-const api={HOMEMADE,homemade,coming,cook,suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const api={MAKE,LONG,homemade,coming,cook,recipe,setRecipe,tells,need,needed,suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
