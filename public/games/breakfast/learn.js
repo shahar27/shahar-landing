@@ -49,7 +49,7 @@ const about=(S,kid)=>{const P=R.parts(kid).map(id=>R.all(S).find(p=>p.id===id)).
 // One short explanation a day, about something that is in the box now. A parent who turned the questions off keeps the explanations.
 const tip=(S,kid)=>{if(kid.tip===kid.day)return '';const L=about(S,kid).filter(id=>at(kid,id).day!==kid.day&&(!step(kid,id)||!S.ask)).sort((a,b)=>at(kid,a).day<at(kid,b).day?-1:at(kid,a).day>at(kid,b).day?1:0);
   if(!L.length)return '';kid.tip=kid.day;meet(kid,L[0]);if(at(kid,L[0]).day!==kid.day)write(kid,L[0],{});return topic(L[0],kid).tip};
-const pick=(S,kid,alts,d)=>{const L=alts.map(id=>R.all(S).find(p=>p.id===id)).filter(p=>p&&!R.blocked(p,kid)&&!S.off.includes(p.id)),H=L.filter(p=>R.available(p,S));return d.one(H.length?H:L)};
+const pick=(S,kid,alts,d)=>{const L=alts.map(id=>R.all(S).find(p=>p.id===id)).filter(p=>p&&!p.wg&&!R.blocked(p,kid)&&!S.off.includes(p.id)),H=L.filter(p=>R.available(p,S));return d.one(H.length?H:L)};
 const side=(S,kid,L,d)=>{const P=L.map(alts=>pick(S,kid,alts,d));return P.every(Boolean)?P:null};
 // The question that waits for this child, or null
 const due=(S,kid)=>{if(!S.ask)return null;const days=d=>R.gap(kid.day,d);

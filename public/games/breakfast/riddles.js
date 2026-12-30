@@ -15,9 +15,9 @@ const PAIRS=[['whole','פיתה מלאה','פיתה רגילה'],['whole','לח�
  // up to age 5, instead of protein: which one is crunchier
  ['fresh','גזר','בטטה אפויה'],['fresh','תפוח','בננה'],['fresh','גמבה אדומה','עגבנייה'],['fresh','קולרבי','תירס'],['fresh','חסה','ברוקולי מאודה']];
 const plant=/חומוס|עדש|פלאפל|אדממה|שעועית לבנה|טופו/,RED=['עגבנייה','עגבניות שרי','גמבה אדומה','פלפל כתום','גזר','בטטה אפויה','דלעת אפויה','קלמנטינה','תפוז','תות שדה','אבטיח'],PALE=['מלפפון','חסה','קולרבי','כרוב לבן','ברוקולי מאודה','כרובית אפויה','קישוא','בננה','אגס','קיווי'];
-const is={whole:R.isWhole,plain:p=>R.PLAIN.has(p.id),prot:p=>p.slot==='prot'&&p.cat===1&&p.id!==R.SOME,fresh:R.isFresh,bread:p=>/^לחם/.test(p.id)&&(R.isWhole(p)||p.id==='לחם ללא גלוטן')};
-// Foods for one place in a riddle: what is at home now first, otherwise anything this child may eat and the family keeps.
-const pool=(S,kid,f)=>{const P=R.all(S).filter(p=>p.pic&&f(p)&&!R.blocked(p,kid)&&!S.off.includes(p.id)&&!(S.kosher&&p.meat)),H=P.filter(p=>R.available(p,S)&&!R.resting(p,S,kid));return H.length?H:P};
+const is={whole:R.isWhole,plain:p=>R.plain(p),prot:p=>p.slot==='prot'&&p.cat===1&&p.id!==R.SOME,fresh:R.isFresh,bread:p=>/^לחם/.test(p.id)&&(R.isWhole(p)||p.id==='לחם ללא גלוטן')};
+// White bread that the family bakes from whole flour (wg) is left out: its picture would confuse. Foods for one place in a riddle: what is at home now first, otherwise anything this child may eat and the family keeps.
+const pool=(S,kid,f)=>{const P=R.all(S).filter(p=>p.pic&&!p.wg&&f(p)&&!R.blocked(p,kid)&&!S.off.includes(p.id)&&!(S.kosher&&p.meat)),H=P.filter(p=>R.available(p,S)&&!R.resting(p,S,kid));return H.length?H:P};
 const boxOf=P=>{const box={water:true};for(const p of P)if(p.slot==='grain'){if(!box.grain||!is.whole(R.catalog.find(x=>x.id===box.grain)||{}))box.grain=p.id}else box[p.slot]=[...(box[p.slot]||[]),p.id];return box};
 const go=(S,kid,P)=>{const r=R.road(S,{...kid,box:boxOf(P),dish:null});return r.at+r.more/2};
 // One from each named group, never the same or a second cheese
@@ -54,7 +54,7 @@ const done=(kid,k)=>{kid.turn={...kid.turn,[k]:kid.day}};   // turn.seen: the pa
 const answer=(kid,w,i)=>{const ok=w.yes.includes(i);done(kid,w.kind);if(w.kind==='pair'){const me=PAIRS.find(x=>x[1]===w.idea&&w.L.some(p=>p[0].id===x[2])),id=me[1]+me[2];kid.turn.seen=[...(kid.turn.seen||'').split(',').filter(x=>x&&x!==id),id].join(',')}L.practice(kid,w.T,ok);return ok};
 // What was discovered waits for the next box: only something that is at home and fits this child. A reminder, never a must.
 const keep=(kid,id)=>{if(id)kid.idea={id,day:kid.day}};
-const remind=(S,kid)=>{const x=kid.idea;if(!x||x.day>=kid.day||R.gap(kid.day,x.day)>KEEP)return null;const p=R.all(S).find(p=>p.id===x.id);return p&&!R.PLAIN.has(p.id)&&p.id!==R.SOME&&R.takes(p.slot,p)&&R.offers(S,kid,p.slot).some(o=>o.id===p.id)?p:null};
+const remind=(S,kid)=>{const x=kid.idea;if(!x||x.day>=kid.day||R.gap(kid.day,x.day)>KEEP)return null;const p=R.all(S).find(p=>p.id===x.id);return p&&!R.plain(p)&&p.id!==R.SOME&&R.takes(p.slot,p)&&R.offers(S,kid,p.slot).some(o=>o.id===p.id)?p:null};
 const ofClue=C.leads;
 /* The tasting ladder. A new taste often needs 8 to 10 tries, so a vegetable or fruit that was tasted and not liked yet comes back as a small bite: one food at a time, on every third day, never two boxes in a row, next to something they like.
    After LADDER tries it rests, and a food that became tasty leaves by itself. Nothing new is saved: it all comes from kid.log and kid.ate. */

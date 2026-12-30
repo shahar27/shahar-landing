@@ -14,7 +14,7 @@ const entry=(kid,day)=>(kid.plan||{})[day]||{};
 const house=(S,kid)=>S.cap?{...S,stock:[...S.stock,...R.shelf(S,kid).map(p=>p.id)]}:S;
 // the child as on that day, with that box, so that the weekly limits count the other planned days too
 const as=(S,kid,day,skip)=>{const e=entry(kid,day),box={water:true},wh=[...kid.wh];for(const x of PARTS)if(e[x]&&x!==skip)box[slotOf(x)]=x==='grain'?e[x]:[e[x]];
-  if(R.PLAIN.has(kid.box.grain))wh.push(kid.day);for(const d in kid.plan)if(d!==day&&R.PLAIN.has(kid.plan[d].grain))wh.push(d);return {...kid,day,box,dish:null,wh:[...new Set(wh)]}};
+  const white=id=>R.plain(find(S,id));if(white(kid.box.grain))wh.push(kid.day);for(const d in kid.plan)if(d!==day&&white(kid.plan[d].grain))wh.push(d);return {...kid,day,box,dish:null,wh:[...new Set(wh)]}};
 const home=(S,id)=>{const p=find(S,id);return !!p&&R.available(p,S)};
 // Everything that fits this part of this day: what is at home first, then what can be asked for. Sausage is never offered here.
 const options=(S,kid,day,part)=>{const H=house(S,kid),k=as(S,kid,day,part),s=slotOf(part),L=R.offers(H,k,s).filter(p=>p.id!==R.SOME&&p.id!==R.CRISP&&(part!=='fresh'||R.isFresh(p))&&(R.available(p,S)||!p.from&&p.id!==R.HALF)),at=L.filter(p=>R.available(p,S));
