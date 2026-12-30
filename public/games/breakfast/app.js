@@ -15,7 +15,7 @@ const LINE={run:'קדימה!',back:'חוזרים קצת.',paint:'איזה כיף
 const PLAY={rope:'חבל',hiphop:'היפ הופ',hula:'חישוק',balloon:'בלון',skate:'סקייטבורד',soccer:'כדורגל',dance:'ריקוד',jump:'קפיצות',silly:'גלגולים'},PARTY=Object.keys(PLAY);   // the games, in the order they come up
 const BOX={sand:['חול','#d9c9b4'],sky:['תכלת','#a9c4d6'],rose:['ורוד','#e2b6b8'],mint:['מנטה','#afcfb8'],lilac:['סגול','#c4b8dc'],sun:['צהוב','#ecd08c']};
 let fed=0;   // 0 hungry, 1 content: can be tickled, 2 the box is complete: every game
-let slot='grain',mood='tired',party=0,line='',shop=false,play=false,wk=false,wd='',wp='grain',wpast=[],seenFull='',aisle=3,say='',marks={},feast=0,naming=false,wipe=false,kq='';   // kq: what a child typed in the search box; wk: the planner is open, wd wp: which day and part of it, wpast: its steps back
+let slot='grain',mood='tired',party=0,line='',shop=false,play=false,wk=false,wd='',wp='grain',wpast=[],seenFull='',aisle=3,say='',marks={},feast=0,naming=false,wipe=false,kq='',seek=false;   // kq: what a child typed in the search box; wk: the planner is open, wd wp: which day and part of it, wpast: its steps back
 const byPic=k=>`<img src="food/${k}.webp" alt="" width="200" height="200" loading="lazy">`;
 // repaint without losing keyboard focus
 const paint=(el,html)=>{const id=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';el.innerHTML=html;if(id&&$(id))$(id).focus()};
@@ -25,6 +25,11 @@ const pic=(p,w)=>w?`<img src="food/water.webp" alt="" width="200" height="200">`
 // one search box for every place where something is chosen; typing repaints only the list under it
 // small line pictures, so that children who do not read yet can choose too
 const ICO={week:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2',talk:'M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 11h.01M12 11h.01M16 11h.01',spy:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM15.200 15.200 21 21',tickle:'M20 4C12 4 7 9 7 16l-3 4M7 16c7 1 12-4 13-12M10 13l5-5',hop:'M12 14V4M8 8l4-4 4 4M5 20h14M8 17h8',rope:'M5 3v6M19 3v6M5 9c0 15 14 15 14 0',hiphop:'M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 9V5h10v4M10.5 14.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 14.500a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',hula:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',balloon:'M18 9c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 12 0zM12 16c-2 2 2 4 0 6',skate:'M2 8c1 3 3 4 5 4h10c2 0 4-1 5-4M9 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',soccer:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l4 3-1.5 4.500h-5L8 11zM12 8V3M16 11l4.6-1.500M14.5 15.500l3 4M9.5 15.500l-3 4M8 11 3.400 9.5',dance:'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',jump:'M3 19c1-10 7-10 8 0M11 19c1-7 5-7 6 0M17 19c0-4 3-4 4-1',silly:'M20 12a8 8 0 1 1-2.5-5.800M20 3v5h-5',hear:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12',box:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 12h18M9 12v7M13 5v7',cart:'M2 4h3l3 11h9l3-8H6M10 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',play:'M8 5v14l11-7z',lucky:'M12 3l2.5 6.500L21 12l-6.5 2.500L12 21l-2.5-6.500L3 12l6.5-2.500z',clear:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',home:'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',draw:'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',book:'M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14',plate:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4',undo:'M4 9h10a5 5 0 0 1 0 11H8M8 5 4 9l4 4'};
+// a way to another screen: a round button with one word under it on a phone, the full words on a wide screen
+const way=(n,more,word)=>`<em>${ic(n)}</em><b>${more?`<span class="xl">${more}</span>`:''}${word}</b>`;
+// a small round button on a phone: the picture alone, with a word under it until it was pressed once on this phone
+let known=[];try{known=JSON.parse(localStorage.getItem('buddyseen'))||[]}catch(e){}if(!Array.isArray(known))known=[];
+const tool=(id,icon,full,short)=>{const b=$(id);if(b.dataset.t!==full){b.dataset.t=full;b.innerHTML=`${ic(icon)}<span class="full">${full}</span><span class="cap" aria-hidden="true">${short}</span>`}b.classList.toggle('known',known.includes(id))};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const SAME=f=>`כבר יש ${f} בקופסה. בואו נגוון!`,DIM=f=>f?`<small>כבר יש ${f}</small>`:'';
 // what to ask for this compartment; what is already inside the sandwich is not asked for again
@@ -200,23 +205,23 @@ const child=()=>{if(mood==='tickle')mood=under;roll();const k=kid();note(k);cons
   if(!t&&!feast&&!mk&&!shop&&!wk&&!play&&open&&!k.done&&(any||slot!=='grain')&&(!say||say===step(k))){const {v}=invited(k);if(v)line=v.say}
   const K=mk&&mk.d.t&&mk.d.t!=='crisp'?{...k,dish:mk.d}:k,T=t||feast?{at:0,more:0}:wk?Week.road(S,k,wday(k)):R.road(S,K),here=T.at+T.more/2;calm=mood;walkTo(wk?{id:k.id,day:wday(k)}:k,T);
   if(!t&&!feast&&!mk&&!shop&&!wk&&open&&!k.done&&told!==here){told=here;if(T.at){const tip=Learn.tip(S,K);if(tip){k.know=K.know;k.tip=K.tip;save()}line=say=[tip?'':(say.match(/^[^!.]*[!.]( (ביס|מספיק) [^!.]*[!.])?/)||[''])[0],reach(k,T.at,T.more),tip||full?'':(say.match(/[!.] ?([^!.?]+\?)$/)||[])[1]||(small?step(k):''),tip].filter(Boolean).join(' ')}}
-  if(dt){shop=wk=false;line=dt.say;mood=dt.st==='end'?'happy':dt.easy&&dt.g==='pick'?'hide':dt.kind?'think':'spy';clueView(k)}if(act)mood=act;$('where').textContent=t||feast?'':`יום ${wk?dayOf(wday(k)):DAY[d.getDay()]} בבוקר: ${STOP[T.at]}`;$('where').hidden=t||!!feast||shop||!!dt;$('clue').hidden=!dt;$('kid').classList.toggle('spying',!!dt);{const w=dt||wk||!k.done||!open||t||feast?null:Riddles.slot(S,k),kind=w?w.kind:'';$('sleuth').hidden=!w;if(w&&$('sleuth').dataset.kind!==kind){$('sleuth').dataset.kind=kind;$('sleuth').innerHTML=ic(SMALL[kind][0])+SMALL[kind][1]}}
+  if(dt){shop=wk=false;line=dt.say;mood=dt.st==='end'?'happy':dt.easy&&dt.g==='pick'?'hide':dt.kind?'think':'spy';clueView(k)}if(act)mood=act;$('where').textContent=t||feast?'':`יום ${wk?dayOf(wday(k)):DAY[d.getDay()]} בבוקר: ${STOP[T.at]}`;$('where').hidden=t||!!feast||shop||!!dt;$('way').hidden=$('where').hidden;$('way').firstElementChild.style.width=Math.min(100,(T.at+(T.at<4?T.more/2:0))*25)+'%';$('clue').hidden=!dt;$('kid').classList.toggle('spying',!!dt);{const w=dt||wk||!k.done||!open||t||feast?null:Riddles.slot(S,k),kind=w?w.kind:'';$('sleuth').hidden=!w;if(w&&$('sleuth').dataset.kind!==kind){$('sleuth').dataset.kind=kind;$('sleuth').innerHTML=ic(SMALL[kind][0])+SMALL[kind][1]}}
   fed=full||k.done||feast?2:t||!open||n&&n>=g.length-1?1:0;if(k.done||t||feast||mk||shop||wk||!open)play=false;const row=!mk&&!shop&&!wk&&!t&&!feast&&!dt&&(fed===2||play),off=n=>fed<n?'disabled':'';$('fun').hidden=!row;
   if(row)paint($('fun'),`${fed<2?`<p><b>המשחקים נפתחים כשהקופסה מלאה.</b> עוד חסר: ${R.needs(S,k).filter(x=>!x[1]).map(x=>x[0]).join(', ')}.${fed===1?' בינתיים אפשר לדגדג.':''}</p>`:''}<button id="f-tickle" data-fun="tickle" ${off(1)}>${ic('tickle')}לדגדג</button><button id="f-hop" data-fun="hop" ${off(2)}>${ic('hop')}להקפיץ</button>${Object.keys(PLAY).map(p=>btn('f-'+p,ic(p)+PLAY[p],mood===p,`data-play="${p}" ${off(2)}`)).join('')}`);
   const bc=BOX[k.b]&&k.b!=='sand'?'-'+k.b:'';$('tray').style.setProperty('--tray',`url(food/box${bc}.webp)`);$('tray').style.setProperty('--cover',`url(food/lid${bc}.webp)`);
   $('ttl').textContent=t||feast?'איך היה?':dt?SMALL[dt.kind||'clue'][2]:wk?`מה נתכנן ליום ${dayOf(wday(k))}?`:`מה ניקח ביום ${DAY[d.getDay()]}?`;
-  paint($('who'),S.kids.length>1?S.kids.map((x,i)=>btn('w'+i,esc(x.n||'דמות '+(i+1)),i===S.cur,`data-who="${i}"`)).join(''):'');
-  const grown=Week.grown(k);$('modes').hidden=t||!!mk||!!dt||!open||!S.cap&&!grown&&k.done;paint($('modes'),btn('m-box',ic('box')+'הקופסה',!shop&&!play&&!wk,'data-mode="box"')+(S.cap?btn('m-shop',ic('cart')+'לבקש מהסופר',shop,'data-mode="shop"'):'')+(grown?btn('m-week',ic('week')+'לתכנן שבוע',wk,'data-mode="week"'):'')+(k.done||wk?'':btn('m-play',ic('play')+'משחקים',play,`data-mode="play" ${fed===2&&!play?'class="open"':''}`)));$('boxside').hidden=t||shop||wk||!!mk||!!dt;$('shop').hidden=t||!shop;if(shop&&!t)store(k);$('week').hidden=t||!wk;if(wk&&!t)planner(k);$('wuse').hidden=!plan.yes.length;
+  paint($('who'),S.kids.length>1?S.kids.map((x,i)=>btn('w'+i,`<img src="food/face-${COL[x.c]?x.c:'berry'}-${ACC[x.a]?x.a:'none'}.webp" alt="" width="132" height="132"><span>${esc(x.n||'דמות '+(i+1))}</span>`,i===S.cur,`data-who="${i}"`)).join(''):'');$('kid').classList.toggle('crowd',S.kids.length>2);
+  const grown=Week.grown(k);$('modes').hidden=t||!!mk||!!dt||!open||!S.cap&&!grown&&k.done;paint($('modes'),btn('m-box',way('box','','הקופסה'),!shop&&!play&&!wk,'data-mode="box"')+(S.cap?btn('m-shop',way('cart','לבקש ','מהסופר'),shop,'data-mode="shop"'):'')+(grown?btn('m-week',way('week','לתכנן ','שבוע'),wk,'data-mode="week"'):'')+(k.done||wk?'':btn('m-play',way('play','','משחקים'),play,`data-mode="play" ${fed===2&&!play?'class="open"':''}`)));$('boxside').hidden=t||shop||wk||!!mk||!!dt;$('shop').hidden=t||!shop;if(shop&&!t)store(k);$('week').hidden=t||!wk;if(wk&&!t)planner(k);$('wuse').hidden=!plan.yes.length;
   const lock=k.done||!open;
   paint($('tray'),Object.keys(SL).map(s=>{const w=s==='water',L=w?[]:R.inside(k.box,s).map(find).filter(Boolean),full=w?k.box.water:L.length,made=s==='grain'&&k.dish;
     return `<button id="s-${s}" class="slot cell-${s} ${full?'full':''}" data-s="${s}" ${lock?'disabled':''} aria-pressed="${!lock&&slot===s}" aria-label="${SL[s][0]}: ${w?(full?'מים':'ריק'):L.length?(made?R.dishName(k.dish)+', ':'')+esc(L.map(p=>p.n).join(', ')):R.holds(S,k,s)?'יש בפנים':'ריק'}">${w?pic({},1):made?art(k.dish):L.length>1?`<span class="many n${L.length}">${L.map(p=>`<i data-i="${esc(p.id)}">${pic(p)}</i>`).join('')}</span>`:L.length?(L[0].pic?pic(L[0]):`<span>${esc(L[0].n)}</span>`):`<span>${SL[s][0]}${R.holds(S,k,s)?': <small>יש בפנים</small>':''}</span>`}</button>`}).join('')+(k.done?'<div class="lid"></div>':''));
   $('kid').classList.toggle('packing',!t&&!feast&&(shop||wk||!lock)&&!play);$('kid').classList.toggle('playing',play);
   // the box has just become complete: show the pet and the way to the games
-  const now2=fed===2?k.id+k.day:'';if(now2&&now2!==seenFull&&touched&&!k.done&&!shop&&!wk&&!mk&&$('stage').getBoundingClientRect().top<-40)$('stage').scrollIntoView({block:'start',behavior:'smooth'});if(now2||seenFull.startsWith(k.id))seenFull=now2;$('kid').classList.toggle('shopping',(shop||!!mk)&&!t);$('kid').classList.toggle('making',!!mk);$('step').textContent=step(k);const canMake=!lock&&slot==='grain'&&k.box.grain&&R.dishes(S,k.box.grain).length>0;const mw=!lock&&slot==='prot'&&canCrisp(k);$('mk-open').hidden=!canMake&&!mw;$('mk-open').textContent=mw?'חטיף גבינה במיקרו':k.dish?`לשנות את ה${R.DISH[k.dish.t].n}`:'להרכיב כריך או משהו חם';
+  const now2=fed===2?k.id+k.day:'';if(now2&&now2!==seenFull&&touched&&!k.done&&!shop&&!wk&&!mk&&$('stage').getBoundingClientRect().top<-40)$('stage').scrollIntoView({block:'start',behavior:'smooth'});if(now2||seenFull.startsWith(k.id))seenFull=now2;$('kid').classList.toggle('shopping',(shop||!!mk)&&!t);$('kid').classList.toggle('making',!!mk);$('step').textContent=step(k);const canMake=!lock&&slot==='grain'&&k.box.grain&&R.dishes(S,k.box.grain).length>0;const mw=!lock&&slot==='prot'&&canCrisp(k);$('mk-open').hidden=!canMake&&!mw;$('mk-open').classList.toggle('rnd',!mw&&!!k.dish);tool('mk-open','draw',mw?'חטיף גבינה במיקרו':k.dish?`לשנות את ה${R.DISH[k.dish.t].n}`:'להרכיב כריך או משהו חם','עריכה');tool('seek','spy','חיפוש אוכל','חיפוש');tool('undo','undo','אחורה','אחורה');$('seek').setAttribute('aria-expanded',!!(seek||kq));$('kid').classList.toggle('seeking',!!(seek||kq));
   $('choose').hidden=lock;$('first').hidden=S.ready||t||!!mk||shop||wk||play||any>0;$('clear').disabled=!any;$('undo').disabled=!past.length;
-  if(!lock){paint($('ideas'),ideas(k));const w=slot==='water';$('kq-p').hidden=w;if(document.activeElement!==$('kq-p')||!kq)$('kq-p').value=kq;$('room').textContent=w||slot==='grain'?'':`${R.inside(k.box,slot).length} מתוך ${R.room(k,slot)}. `;paint($('pick'),pickList(k));
+  if(!lock){paint($('ideas'),ideas(k));const w=slot==='water';$('kq-p').hidden=$('seek').hidden=w;if(document.activeElement!==$('kq-p')||!kq)$('kq-p').value=kq;$('room').textContent=w||slot==='grain'?'':`${R.inside(k.box,slot).length} מתוך ${R.room(k,slot)}. `;$('how').hidden=any>1;paint($('pick'),pickList(k));
     const N=!w&&any&&after(k);$('nx').hidden=!N;if(N)$('nx').textContent='הלאה: '+SL[N][0]}
-  $('done').hidden=!any||(!k.done&&!open)||(k.done&&!open);$('done').textContent=k.done?'רוצה לשנות משהו':'סיימנו, זו הקופסה!';
+  $('done').hidden=!any||(!k.done&&!open)||(k.done&&!open);$('kid').classList.toggle('ready',full&&!k.done&&open&&!$('boxside').hidden&&!play);$('done').textContent=k.done?'רוצה לשנות משהו':'סיימנו, זו הקופסה!';
   const W=!lock&&full?R.whole(S,k):'';$('whole').hidden=!W;$('whole').dataset.whole=W;if(W)$('whole').textContent=`מה יקרה עם ${find(W).n}?`;
   $('nm').value!==k.n&&document.activeElement!==$('nm')&&($('nm').value=k.n);
   paint($('gen'),[['f','בת'],['m','בן']].map(([v,t])=>btn('g-'+v,t,k.g===v,`data-g="${v}"`)).join(''));
@@ -308,8 +313,10 @@ el.addEventListener('pointerdown',e=>{if(!dt||dt.kind||dt.st!=='end'||!e.isPrima
 addEventListener('pointermove',e=>{if(!on||!dt||!$('spy'))return;if(!on.go&&Math.hypot(e.clientX-on.x,e.clientY-on.y)<6)return;on.go=true;move(e)});
 for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{const o=on;if(o&&o.go)setTimeout(()=>{if(on===o)on=null},0);else on=null});
 el.addEventListener('click',e=>{if(on&&on.go&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true)}
-const pet=still=>{const k=kid();window.petState={mood,fur:(COL[k.c]||COL.berry).slice(1),acc:k.a};if(window.petChanged)petChanged();
-  const t=(line||(mood==='tired'&&Learn.small(k)?'עוזרים לי למלא קופסה?':LINE[mood])).replace(/\{(.*?)\|(.*?)\}/g,(_,m,f)=>k.g==='f'?f:m);$('say').textContent=(k.n?k.n+': ':'')+(dt&&dt.see||t);if(dt&&dt.see){const v=document.createElement('span');v.className='vh';v.textContent=' '+t.replace(dt.see,'').trim();$('say').append(v)}now=t;$('hear').hidden=!clipsOk&&!hebrew();if(still)spoken=t;if(R.speaks(k)&&t!==spoken&&!$('kid').hidden){spoken=t;if(touched)speak(t)}};
+// the children's screens wear the colour of the pet, the parents' stay plain
+const dress=()=>{const r=document.documentElement,k=kid(),c=$('kid').hidden?'':COL[k.c]?k.c:'berry';if((r.dataset.fur||'')===c)return;if(c)r.dataset.fur=c;else delete r.dataset.fur;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor};
+const pet=still=>{const k=kid();dress();window.petState={mood,fur:(COL[k.c]||COL.berry).slice(1),acc:k.a};if(window.petChanged)petChanged();
+  const t=(line||(mood==='tired'&&Learn.small(k)?'עוזרים לי למלא קופסה?':LINE[mood])).replace(/\{(.*?)\|(.*?)\}/g,(_,m,f)=>k.g==='f'?f:m);$('say').innerHTML=k.n?`<span class="xl">${esc(k.n)}: </span>`:'';$('say').append(dt&&dt.see||t);if(dt&&dt.see){const v=document.createElement('span');v.className='vh';v.textContent=' '+t.replace(dt.see,'').trim();$('say').append(v)}now=t;$('hear').hidden=!clipsOk&&!hebrew();if(still)spoken=t;if(R.speaks(k)&&t!==spoken&&!$('kid').hidden){spoken=t;if(touched)speak(t)}};
 const done=()=>{const f=R.match(kid()).filter(c=>!kid().found.includes(c.n));if(!f.length)return;kid().found.push(...f.map(c=>c.n));say=`גיליתם שילוב: ${f[0].n}!`};
 /* touching the pet: rubbing tickles it, a tap throws it up. Only a pet that is not hungry feels like playing. */
 let giggle=0,under='';   // under: what the pet was doing before the tickle
@@ -351,10 +358,12 @@ addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.p)endDrag()});
 $('kid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,k=kid();
   touched=true;wake();if(b.id==='toParent'){hush();stopMake();stopRoad();return enter()}
   if(b.id==='hear')return void speak(now);
+  if(b.classList.contains('rnd')&&!known.includes(b.id)){known.push(b.id);try{localStorage.setItem('buddyseen',JSON.stringify(known))}catch(e){}}
+  if(b.id==='seek'){seek=!(seek||kq);kq='';say='';child();return seek?$('kq-p').focus():undefined}
   if(b.id==='go-stock'){hush();stopMake();tab='stock';return enter()}
   if(d.fun)return void petTouch(d.fun==='hop'?'tap':'rub',true);
   if(feast)endParty();
-  if(d.ask==null)say='';kq='';const f=document.activeElement;if(f&&f.classList.contains('kq'))f.blur();
+  if(d.ask==null)say='';kq='';if(d.s||d.mode||d.who)seek=false;const f=document.activeElement;if(f&&f.classList.contains('kq'))f.blur();
   if(b.id==='sleuth'||b.closest('#clue')&&dt)return clueClick(b,d,k);
   if('undo' in d&&wk){const o=wpast.pop();if(o){const p=JSON.parse(o);k.plan=p.plan;S.req=[...S.req.filter(q=>q.k!==k.id),...p.req];wd=p.d;wp=p.p;say='חזרנו אחורה!'}save();return child()}
   if(wk&&b.closest('#week')&&weekClick(b,d,k))return;
@@ -395,12 +404,14 @@ $('kid').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains(
 // typing: the results stay above the keyboard
 $('kid').addEventListener('focusin',e=>{if(e.target.classList.contains('kq')&&matchMedia('(pointer:coarse)').matches)setTimeout(()=>e.target.scrollIntoView({block:'start'}),250)});
 $('kid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('kq'))e.target.blur()});
-for(const [id,n] of [['hear','hear'],['undo','undo'],['surprise','lucky'],['clear','clear']])$(id).innerHTML=ic(n)+`<span>${$(id).textContent||'להשמיע שוב'}</span>`;
+for(const [id,n] of [['hear','hear'],['surprise','lucky'],['clear','clear']])$(id).innerHTML=ic(n)+`<span>${$(id).textContent||'להשמיע שוב'}</span>`;
 $('nm').oninput=()=>{kid().n=$('nm').value.trim();save();pet()};
 
 /* ---------- parent gate: keeps small hands out, it is not data security ---------- */
 let unlocked=false,tries=0,waitTo=0,sum=null,hiddenAt=0,tab='prep';
-const show=p=>{$('kid').hidden=p;$('parent').hidden=!p;scrollTo(0,0)};
+// how tall the names and the title are, so that what the pet says starts below them
+{const t=document.querySelector('#kid .top');new ResizeObserver(()=>$('kid').style.setProperty('--head',t.offsetHeight+'px')).observe(t)}
+const show=p=>{$('kid').hidden=p;$('parent').hidden=!p;dress();scrollTo(0,0)};
 const enter=()=>{forget();show(true);unlocked?draw():gate()};
 const leave=()=>{if(unlocked&&tab==='stock'&&!S.ready){S.ready=true;save()}tab='prep';stopMake();unlocked=false;synMsg='';endParty();naming=wipe=false;shop=play=wk=false;say='';sum=null;stopClue();show(false);child()};
 const gate=(msg='')=>{$('panel').hidden=true;$('gate').hidden=false;const first=!S.pin;
