@@ -18,7 +18,7 @@ const child=(b,m,t,w)=>{const cut=x=>x?Object.fromEntries(DAYBOX.map(k=>[k,x[k]]
   for(const f of ['log','know','turn','hist','ate','plan'])o[f]=each((b||{})[f],m[f]||{},t[f]||{},w);for(const f of ['alg','found','own','wh','sw','did'])o[f]=list((b||{})[f],m[f]||[],t[f]||[],w,pick);return o};
 const merge=(b,m,t,w)=>{b=b||{};const o={};for(const k of new Set([...Object.keys(t),...Object.keys(m)])){
   if(!(k in m)||!(k in t))o[k]=k in m?m[k]:t[k];   // a phone with an older version of the game does not know every field
-  else if(k==='recipe'&&plain(m[k])&&plain(t[k]))o[k]=each(b[k],m[k],t[k],w);   // two parents can write two recipes at once
+  else if((k==='recipe'||k==='swap')&&plain(m[k])&&plain(t[k]))o[k]=each(b[k],m[k],t[k],w);   // two parents can write two recipes at once
   else o[k]=Array.isArray(m[k])&&Array.isArray(t[k])?list(b[k],m[k],t[k],w,k==='kids'?child:pick):pick(b[k],m[k],t[k],w)}
   if(!o.kids||!o.kids.length)o.kids=(w?m:t).kids;return o};
 const OWN=['pin','ready','cur'];   // stays on each phone
