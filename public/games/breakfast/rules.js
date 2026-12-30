@@ -319,7 +319,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],sw:[],ate:{},last:null,hun:null,det:null,know:{},tip:'',quiz:'',turn:{},idea:null,hist:{},sg:'',dish:null,plan:{}});
-const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
+const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cook:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
 // Damaged or foreign data (a backup is pasted by hand): only values of the right kind stay.
 const texts=L=>L.filter(x=>typeof x==='string'),obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),isDay=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
 const boxed=b=>{const o={};if(obj(b))for(const s of Object.keys(b)){if(!['grain','prot','veg','fruit','extra'].includes(s))continue;const L=texts([].concat(b[s]||[]));if(L.length)o[s]=s==='grain'?L[0]:L}if(obj(b)&&b.water)o.water=true;return o};
@@ -329,20 +329,26 @@ const sound=k=>{const n=newKid();for(const f of ['id','n','c','a','b'])if(typeof
   k.log=obj(k.log)?Object.fromEntries(Object.entries(k.log).filter(([,e])=>e&&e.t>0).map(([id,e])=>[id,{t:Math.round(+e.t)||1,l:!!e.l}])):{};
   k.last=obj(k.last)&&isDay(k.last.day)&&Array.isArray(k.last.ids)?{day:k.last.day,ids:texts(k.last.ids)}:null;for(const f of ['found','alg','wh','sw'])k[f]=texts(k[f]);k.ate=obj(k.ate)?Object.fromEntries(Object.entries(k.ate).filter(([,d])=>isDay(d))):{};k.own=k.own.filter(o=>obj(o)&&typeof o.n==='string'&&obj(o.box)).map(o=>{const d=dished(o.dish);return {n:o.n,box:boxed(o.box),...(d?{dish:d}:{})}});
   k.plan=obj(k.plan)?Object.fromEntries(Object.entries(k.plan).filter(([d,e])=>isDay(d)&&obj(e)).map(([d,e])=>[d,{...Object.fromEntries(['grain','prot','fresh'].filter(x=>typeof e[x]==='string').map(x=>[x,e[x]])),...(Array.isArray(e.q)?{q:texts(e.q)}:{})}])):{};return k};
-const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart'])S[f]=texts(S[f]);S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
+const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart','cook'])S[f]=texts(S[f]);S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
   S.days=[...new Set(S.days.filter(d=>n(d,0,6,-1)>=0))];if(!S.days.length)S.days=F.days;for(const f of ['from','to'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(S[f]))S[f]=F[f];if(S.when!=='hours')S.when='always';S.cap=n(S.cap,0,5,F.cap);S.white=n(S.white,1,NOLIMIT,F.white);S.sweet=n(S.sweet,1,NOLIMIT,F.sweet);S.crisp=n(S.crisp,0,MAX_CRISP,F.crisp);S.cur=n(S.cur,0,99,0);S.kids=S.kids.filter(obj)};
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
   if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];valid(S);S.kids=S.kids.map(k=>{k={...newKid(),...k};for(const f of ['found','own','alg','wh','sw'])if(!Array.isArray(k[f]))k[f]=[];sound(k);if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.det||typeof k.det!=='object'||!Array.isArray(k.det.seen))k.det=null;for(const f of ['tip','quiz','sg'])if(typeof k[f]!=='string')k[f]='';k.know=k.know&&typeof k.know==='object'?Object.fromEntries(Object.entries(k.know).filter(([,x])=>x&&typeof x.day==='string'&&[x.m,x.a,x.t].every(n=>n>=0))):{};for(const f of ['turn','hist'])k[f]=k[f]&&typeof k[f]==='object'?Object.fromEntries(Object.entries(k[f]).filter(([,x])=>typeof x==='string')):{};if(!(k.idea&&typeof k.idea.id==='string'&&typeof k.idea.day==='string'))k.idea=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!/^(auto|week|d[0-6])$/.test(S.some))S.some='auto';if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
   else if(old){const k=S.kids[0];for(const f of ['g','n','c','a'])if(typeof old[f]==='string')k[f]=old[f];if(Array.isArray(old.off))S.off=old.off;if(Array.isArray(old.mine))S.mine=old.mine.map(n=>({n:String(n),c:4}));S.stock=S.stock.filter(x=>!S.off.includes(x)).concat(S.mine.map(m=>'m:'+m.n))}
   return S};
-/* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. */
+/* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. cook: what the parent decided to make at home. A product is on one of the two at most. */
+// What families make at home from basic groceries. A product that a parent added can be anything, so it can be made too.
+const HOMEMADE=new Set(['לחם חיטה מלאה','לחם כוסמין מלא','לחם שיפון מלא','לחמנייה מלאה','פיתה מלאה','טורטייה מלאה','לחם רגיל','פיתה רגילה','לחמנייה רגילה','חלה','בגט','טורטייה רגילה','לאפה','בייגל ירושלמי','קרקרים מחיטה מלאה','לחם ללא גלוטן','גרנולה ביתית','פסטה מלאה','קוסקוס מלא','בורגול','קינואה','כוסמת','אורז מלא','פנקייק שיבולת שועל ובננה','מאפינס ירקות מקמח מלא',
+  'ביצה קשה','ביצה מקושקשת','חביתה','ביצת עין','סלט ביצים','לאבנה','סלט טונה','סלמון אפוי','ממרח חומוס','גרגרי חומוס מבושלים','עדשים מבושלות','קציצות עדשים','פלאפל אפוי','אדממה','ממרח שעועית לבנה','חזה עוף ביתי','חזה הודו ביתי',
+  'סלק מבושל','ברוקולי מאודה','כרובית אפויה','שעועית ירוקה מאודה','בטטה אפויה','דלעת אפויה','חציל אפוי','סלט ירקות קצוץ','סלט כרוב','רסק תפוחים ללא תוספת סוכר',
+  'טחינה מוכנה','ממרח חצילים','ממרח פלפלים','מטבוחה','פסטו','רוטב עגבניות','ממרח תמרים','בננה מעוכה עם קינמון','כדורי תמרים ושיבולת שועל','עוגיות שיבולת שועל ובננה']);
+const homemade=p=>p.cat===8||!!p.mine||HOMEMADE.has(p.id),coming=(S,id)=>S.cart.includes(id)||S.cook.includes(id);
 const WEEK=7*864e5;
 const stocked=(S,id)=>S.stock.includes(id)&&!S.off.includes(id);
 // Drops requests of removed children or products, ones that are no longer allowed, and answers older than a week.
 const tidy=(S,now)=>{const by=new Map(all(S).map(p=>[p.id,p])),kid=new Map(S.kids.map(k=>[k.id,k]));
   S.req=S.req.filter(q=>{const p=by.get(q.id),k=kid.get(q.k);return p&&k&&!S.off.includes(q.id)&&!blocked(p,k)&&(q.st==='new'||q.st==='ok'||now-q.at<WEEK)});
-  S.cart=S.cart.filter(id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id))};
+  const wait=id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id);S.cart=S.cart.filter(wait);S.cook=S.cook.filter(id=>wait(id)&&!S.cart.includes(id))};
 const asked=(S,kid,id)=>S.req.find(q=>q.k===kid.id&&q.id===id);
 const openAsks=(S,kid)=>S.req.filter(q=>q.k===kid.id&&(q.st==='new'||q.st==='ok')).length;
 // Sweets, drinks and sausage are never on the child's shelf; a "not this time" rests for a week.
@@ -351,11 +357,13 @@ const shelf=(S,kid,m=month())=>all(S).filter(p=>p.cat!==7&&p.cat!==5&&!p.from&&p
 const ask=(S,kid,id,now)=>{const q=asked(S,kid,id);
   if(q){if(q.st!=='new')return 'fixed';S.req=S.req.filter(x=>x!==q);return 'off'}
   if(!shelf(S,kid).some(p=>p.id===id))return 'no';if(openAsks(S,kid)>=S.cap)return 'full';
-  S.req.push({id,k:kid.id,st:S.cart.includes(id)?'ok':'new',at:now});return 'on'};
+  S.req.push({id,k:kid.id,st:coming(S,id)?'ok':'new',at:now});return 'on'};
 const mark=(S,id,st,now)=>S.req.forEach(q=>{if(q.id===id&&(q.st==='new'||q.st==='ok'))Object.assign(q,{st,at:now})});
-const buy=(S,id,now)=>{if(!S.cart.includes(id))S.cart.push(id);mark(S,id,'ok',now)};
-const decline=(S,id,now)=>{S.cart=S.cart.filter(x=>x!==id);mark(S,id,'no',now)};
-const arrived=(S,id,now)=>{S.cart=S.cart.filter(x=>x!==id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now)};
+const drop=(S,id)=>{for(const f of ['cart','cook'])S[f]=S[f].filter(x=>x!==id)};
+const buy=(S,id,now)=>{drop(S,id);S.cart.push(id);mark(S,id,'ok',now)};
+const cook=(S,id,now)=>{drop(S,id);S.cook.push(id);mark(S,id,'ok',now)};
+const decline=(S,id,now)=>{drop(S,id);mark(S,id,'no',now)};
+const arrived=(S,id,now)=>{drop(S,id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now)};
 /* Age. 3-5: few choices, one step at a time. 6-7: everything plus combinations. 8-10: also reasons and own recipes. */
 const level=kid=>kid.age<6?1:kid.age<8?2:3;
 const speaks=kid=>kid.voice===null?kid.age<7:!!kid.voice;
@@ -535,6 +543,6 @@ const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
 const REL=7;   // 7: spreads, sweets and herbs go into the sandwich; an older phone would throw them out of it
-const api={suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const api={HOMEMADE,homemade,coming,cook,suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }

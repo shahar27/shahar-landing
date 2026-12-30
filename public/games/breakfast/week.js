@@ -20,7 +20,7 @@ const home=(S,id)=>{const p=find(S,id);return !!p&&R.available(p,S)};
 const options=(S,kid,day,part)=>{const H=house(S,kid),k=as(S,kid,day,part),s=slotOf(part),L=R.offers(H,k,s).filter(p=>p.id!==R.SOME&&p.id!==R.CRISP&&(part!=='fresh'||R.isFresh(p))&&(R.available(p,S)||!p.from&&p.id!==R.HALF)),at=L.filter(p=>R.available(p,S));
   return [...at,...L.filter(p=>!at.includes(p)).sort((a,b)=>!a.pic-!b.pic||R.rank(a)-R.rank(b))]};
 // home | new | ok | no | out, for the small word under the picture
-const state=(S,kid,id)=>{if(home(S,id))return 'home';const q=R.asked(S,kid,id);return S.cart.includes(id)?'ok':q&&q.st!=='home'?q.st:'out'};
+const state=(S,kid,id)=>{if(home(S,id))return 'home';const q=R.asked(S,kid,id);return R.coming(S,id)?'ok':q&&q.st!=='home'?q.st:'out'};
 const used=(kid,id,but)=>Object.entries(kid.plan||{}).some(([d,e])=>d!==but&&PARTS.some(x=>e[x]===id));
 const store=(kid,day,e)=>{const plan={...kid.plan};if(PARTS.some(x=>e[x]))plan[day]=e;else delete plan[day];kid.plan=plan};
 // Tap: on | ask (also asked for) | off | full (the cart is full, nothing changed) | no
