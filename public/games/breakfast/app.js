@@ -402,7 +402,7 @@ $('nm').oninput=()=>{kid().n=$('nm').value.trim();save();pet()};
 let unlocked=false,tries=0,waitTo=0,sum=null,hiddenAt=0,tab='prep';
 const show=p=>{$('kid').hidden=p;$('parent').hidden=!p;scrollTo(0,0)};
 const enter=()=>{forget();show(true);unlocked?draw():gate()};
-const leave=()=>{if(unlocked&&tab==='stock'&&!S.ready){S.ready=true;save()}tab='prep';stopMake();unlocked=false;endParty();naming=wipe=false;shop=play=wk=false;say='';sum=null;stopClue();show(false);child()};
+const leave=()=>{if(unlocked&&tab==='stock'&&!S.ready){S.ready=true;save()}tab='prep';stopMake();unlocked=false;synMsg='';endParty();naming=wipe=false;shop=play=wk=false;say='';sum=null;stopClue();show(false);child()};
 const gate=(msg='')=>{$('panel').hidden=true;$('gate').hidden=false;const first=!S.pin;
   $('gate').innerHTML=`<form class="gate panel" id="gf"><h2>${first?'בחירת קוד הורים':sum?'איפוס הקוד':'כניסת הורים'}</h2><p>${first?'ארבע ספרות שהילדים לא יודעים.':sum?`כמה זה ${sum[0]} כפול ${sum[1]}?`:'הקוד בן ארבע הספרות'}</p>
   <input id="code" type="${first||sum?'text':'password'}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${sum?'תשובה':'קוד'}"><p class="warn" role="alert">${msg}</p><div class="row" style="justify-content:center"><button class="main">${first?'שמירה':'כניסה'}</button><button type="button" id="gback">חזרה</button>${first||sum?'':'<button type="button" id="forgot">שכחתי</button>'}</div></form>`;
@@ -450,7 +450,7 @@ const inBlock=(d,base,L)=>`<div class="in"><h4>${WHERE(d)}</h4><div class="bs">$
 const block=(id,head,all,html,cls='')=>{const full=all.length>0&&all.every(k=>PIN().done.includes(k)),open=!full||did.open.includes(id);
   return `<section class="bl ${cls} ${open?'':'shutb'}" id="bk-${id}">${full?`<h3><button id="fd-${id}" class="fold" data-fold="${id}" aria-expanded="${open}"><span>${head}</span><i>מוכן</i>${OKV}</button></h3>`:`<h3>${head}</h3>`}${open?html:''}</section>`};
 const prepView=()=>{PIN();const P=Prep.plan(S),A=Prep.keys.all(P),every=[...A,...P.kids.flatMap(Prep.keys.kid)],kids=L=>`<span class="kd">${L.map(({k,sub})=>`<span>${dot(k)}<span class="sr">${esc(nameOf(k))}</span>${sub||''}</span>`).join('')}</span>`;
-  return `<div class="mt"><h2>ליום ${DAY[R.target(S,new Date()).getDay()]}</h2>${wakeBtn('wk1')}</div>${wakeSays()}
+  return `<div class="mt"><h2>ליום ${DAY[R.target(S,new Date()).getDay()]}</h2>${wakeBtn('wk1')}</div>${wakeSays()}${synRow()}
   ${every.length&&every.every(k=>did.done.includes(k))?'<p class="allok" role="status">הכול מוכן. יום טוב!</p>':''}
   ${A.length?block('all','להכין פעם אחת',A,`${P.dishes.map(d=>`<div class="sd"><div class="sdh"><span class="x" dir="ltr">×${d.kids.length}</span><b>אותו ${d.dish.t==='pizza'||d.dish.t==='pita'||d.dish.t==='wrap'?'דבר':'כריך'}</b>${kids(d.kids.map(k=>({k})))}</div>${inBlock(d.dish,d.base,d.inside)}</div>`).join('')}${P.items.length?`<div class="tw">${P.items.map(x=>hit(x,'ti',`<span class="x" dir="ltr">×${x.kids.length}</span>${pic(x.p)}<b>${esc(x.p.n)}</b>${x.todo?`<small>${x.todo}</small>`:''}${kids(x.kids)}`)).join('')}</div>`:''}`,'soft'):''}
   <div class="cols">${P.kids.map(b=>{const k=b.k,pl=plans(k),more=`${HUN(k)?`<p>${k.hun.at===R.WAY?'בפעם הקודמת הכוח הספיק עד הצהריים':'בפעם הקודמת הרעב הגיע '+WHEN[k.hun.at]}, לפי מה שסיפרו.</p>`:''}${b.more.length?`<ul>${b.more.map(([n,t])=>`<li><b>${esc(n)}:</b> ${esc(t)}</li>`).join('')}</ul>`:''}${pl}`,
@@ -501,8 +501,17 @@ set:()=>`<h2>הגדרות</h2><div class="cols flow"><div class="panel"><div cla
 ${link?family():''}<div class="panel"><h3>גיבוי ומעבר למכשיר אחר</h3><p>מעתיקים את הגיבוי, שולחים לעצמכם, ומדביקים כאן במכשיר השני. יש בו מלאי, דמויות ואלרגיות, בלי קוד ההורים.</p><div class="row"><button id="bkcopy">העתקת הגיבוי</button></div><label class="lbl" for="bk" style="display:block;margin-top:14px">שחזור מגיבוי</label><textarea id="bk" rows="3" dir="ltr" autocomplete="off" spellcheck="false" placeholder=""></textarea><button id="bkload" style="margin-top:8px">שחזור</button><p id="bkmsg" role="status" style="margin:10px 0 0"></p></div>
 ${window.Pwa?Pwa.panel():''}<div class="panel"><h3>קרדיטים</h3><p style="margin:0">הקול נוצר עם BlueTTS ומודל BlueV3, לפי קול מתוך מאגר LibriTTS-R (CC BY 4.0), ועובד לקול מצויר. תלת ממד: three.js. גופנים: Assistant ו-Fredoka (OFL).</p></div></div>`};
 const clock=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
-const famState=()=>({ok:`מחובר. עודכן ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',old:'יש גרסה חדשה של המשחק. סוגרים אותו לגמרי ופותחים שוב, והחיבור ימשיך.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
-const family=()=>{const st=link.status(),on=st==='ok'||st==='wait';return `<div class="panel" id="fam"><h3>חיבור עוד טלפון</h3>${on||st==='gone'?`<p id="famst" role="status">${famState()}</p>`:''}
+const famState=()=>({ok:`מסונכרן. עודכן ${new Date(link.when()).toDateString()===new Date().toDateString()?'היום':'בתאריך '+new Date(link.when()).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} ב-${clock(link.when())}.`,wait:'מחובר, מחכים לאינטרנט. השינויים שמורים כאן ויישלחו אחר כך.',old:'בטלפון הזה המשחק בגרסה ישנה, ולכן הסנכרון עצר. השינויים שמורים כאן ויעברו מיד אחרי העדכון.',gone:'השיתוף הסתיים. הנתונים נשארו בטלפון הזה, ואפשר לחבר מחדש.'})[link.status()]||'';
+// how the phones stand, and one button: to sync now, or to update when this phone is behind. In the settings and above what to make.
+let synMsg='',synBusy=false;
+const synHtml=()=>{const st=link?link.status():'off';return st==='off'?'':`<span>${famState()}</span>${st==='gone'?'':`<button id="syn" class="${st==='old'?'main':''}" ${synBusy?'disabled':''}>${st==='old'?synBusy?'מעדכנים':'לעדכן עכשיו':synBusy?'מסנכרנים':'לסנכרן עכשיו'}</button>`}<span role="status">${synMsg}</span>`};
+const synRow=()=>link&&link.status()!=='off'?`<div class="syn" id="synrow">${synHtml()}</div>`:'';
+const synShow=()=>{const x=$('synrow');if(x)paint(x,synHtml())};
+const synNow=async()=>{if(synBusy)return;synBusy=true;synMsg='';synShow();const old=link.status()==='old';
+  if(old){const ok=window.Pwa&&await Pwa.update(true);synMsg=ok?'':'הגרסה החדשה עוד לא ירדה. סוגרים את המשחק לגמרי, פותחים שוב, ומחכים חצי דקה.'}
+  else{await link.run();for(let i=0;i<20&&link.dirty()&&link.status()==='ok';i++)await new Promise(r=>setTimeout(r,250));const st=link.status();synMsg=st==='ok'?link.dirty()?'עוד רגע. שינוי אחד עדיין בדרך.':'הכול עבר. אם בטלפון השני לא רואים, לוחצים שם על אותו כפתור.':st==='wait'?'לא הצלחנו להגיע לשרת. כדאי לבדוק את האינטרנט.':''}
+  synBusy=false;synShow()};
+const family=()=>{const st=link.status(),on=st==='ok'||st==='wait'||st==='old';return `<div class="panel" id="fam"><h3>חיבור עוד טלפון</h3>${synRow()}
 ${on?`<p>כדי לחבר עוד טלפון או טאבלט, שולחים את הקוד. הוא כמו מפתח: מי שמחזיק בו רואה את הנתונים, ולכן שולחים רק למי שסומכים עליו.</p><div class="row"><button id="fmshare" class="main">לשלוח את הקוד</button></div><textarea id="fmcode" rows="4" readonly hidden aria-label="ההודעה עם הקוד"></textarea><div class="row" style="margin-top:12px"><button id="fmleave">לנתק את הטלפון הזה</button><button id="fmend">לבטל את הקוד לכולם</button></div>`
 :`<p>שני הורים, או טלפון וטאבלט, יכולים לראות אותם נתונים: מלאי, ילדים, אלרגיות, קופסאות ובקשות מהסופר. הנתונים ננעלים בטלפון לפני שהם נשלחים, ורק מי שיש לו את הקוד יכול לפתוח אותם.</p><div class="row"><button id="fmnew" class="main">ליצור קוד בטלפון הזה</button></div><label class="lbl" for="fmin" style="display:block;margin-top:14px">קיבלתם קוד מטלפון אחר? מדביקים כאן את כל ההודעה</label><textarea id="fmin" rows="3" autocomplete="off" spellcheck="false"></textarea><button id="fmjoin" style="margin-top:8px">להתחבר</button>`}<p id="fmmsg" role="status" style="margin:10px 0 0"></p></div>`};
 const invite=()=>`חבר לארוחת בוקר: פותחים את המשחק בטלפון השני, נכנסים ל"להורים", "הגדרות", "חיבור עוד טלפון", ומדביקים את כל ההודעה הזאת.\n${link.code()}`;
@@ -532,6 +541,7 @@ const draw=()=>{panel();if(tab==='stock')inv()};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='toKid')return leave();
   const fresh=(sel)=>{const id=d.id||d.cart,box=b.closest('.pr');box.outerHTML=row(find(id));const n=[...document.querySelectorAll(sel)].find(x=>(x.dataset.id||x.dataset.cart)===id);if(n)n.focus();count()};
+  if(b.id==='syn'){synNow();return}
   if('wake' in d){wakeOn=!wakeOn;refused=false;try{localStorage.setItem('buddywake',JSON.stringify(wakeOn))}catch(e){}if(!wakeOn&&held){held.release();held=null}holdOn();return draw()}
   if(d.fold){did.open=did.open.includes(d.fold)?did.open.filter(x=>x!==d.fold):[...did.open,d.fold];keepPrep();return draw()}
   if(d.prep){const at=b.closest('.bl').id,L=PIN().done;did.done=L.includes(d.prep)?L.filter(x=>x!==d.prep):[...L,d.prep];const shut=()=>$(at).classList.contains('shutb');did.open=did.open.filter(x=>'bk-'+x!==at||did.done.length>L.length);keepPrep();draw();if(shut()){$('fd-'+at.slice(3)).focus({preventScroll:true});$(at).scrollIntoView({block:'nearest'})}return}
@@ -580,15 +590,15 @@ let tick='';setInterval(()=>{const n=new Date(),k=R.isOpen(S,n)+R.ymd(R.target(S
 const server=(document.querySelector('meta[name=sync]')||{}).content;
 if(server&&window.Sync&&window.isSecureContext){
   // a field counts only while someone really types in it; text that is not saved yet gets more time
-  let typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
+  let looked=false,typed=0;for(const e of ['input','focusin'])addEventListener(e,x=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.target.tagName))typed=Date.now()});
   const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!!a.value&&!a.readOnly&&Date.now()-typed<(['new','bk','fmin','code'].includes(a.id)?12e4:2e3)};
-  link=Sync.phone(server,{rel:R.REL,get:()=>S,busy:()=>!!(mk||drag||naming||feast||act||Object.keys(marks).length||typing()),
+  link=Sync.phone(server,{rel:R.REL,get:()=>S,busy:()=>!!($('parent').hidden&&(mk||drag||naming||feast||act||Object.keys(marks).length)||typing()),
     set:N=>{const id=(kid()||{}).id;S=R.load({...N,pin:S.pin,ready:true,cur:Math.max(0,N.kids.findIndex(k=>k.id===id))});forget();try{localStorage.setItem('buddy2',JSON.stringify(S))}catch(e){}},
     show:()=>{if($('parent').hidden)child();else if(unlocked)draw()},
-    tell:()=>{const p=$('famst');if(p)p.textContent=famState()}},
+    tell:()=>{synShow();if(link&&link.status()==='old'&&window.Pwa&&!looked){looked=true;Pwa.update(false)}}},
     {read:()=>read('buddyfam'),write:f=>{try{f?localStorage.setItem('buddyfam',JSON.stringify(f)):localStorage.removeItem('buddyfam')}catch(e){}}});
   let used=Date.now(),asked=used;for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{used=Date.now();if(used-asked>2e4){asked=used;link.later(300)}},{passive:true});
-  setInterval(()=>{if(!document.hidden&&Date.now()-used<6e5)link.run()},6e4);
+  setInterval(()=>{if(!document.hidden&&(Date.now()-used<6e5||held&&unlocked))link.run()},6e4);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){used=Date.now();link.run()}else if(link.dirty())link.run(true)});
   addEventListener('focusout',()=>{if(link.dirty())link.later(600)});   // what waited while a parent was typing
   addEventListener('online',()=>link.run());link.changed();link.run()}
