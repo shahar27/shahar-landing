@@ -293,30 +293,35 @@ const inside=(box,s)=>s==='water'?[]:[].concat(box[s]||[]);
 const parts=(kid,skip)=>[...Object.keys(kid.box).filter(s=>s!==skip).flatMap(s=>inside(kid.box,s)),...(kid.dish&&Array.isArray(kid.dish.in)?kid.dish.in:[])];
 const clash=(p,ids,S)=>S.kosher&&(p.meat||p.milk)&&ids.some(id=>{const o=all(S).find(x=>x.id===id);return !!o&&(o.meat&&p.milk||o.milk&&p.meat)});
 // Variety: one cheese, one egg, one yogurt and one tuna in the whole box, wherever they are: in the sandwich, on the side or in a cheese pastry.
+// Two cheeses may meet when they complete each other: one firm (more calcium, salt and often fat) and one soft and mild. Together they are the protein of the box, so only when no other protein is there.
 const KIN={'גבינה':/גבינ|חלומי|מוצרלה|לאבנה|ריקוטה|קוטג|פשטיד|קיש /,'ביצה':/ביצ|חבית|פשטיד|קיש /,'יוגורט':/יוגורט/,'טונה':/טונה/,'מתוק':/^(סילאן|דבש|ממרח תמרים|ממרח פרי|כדורי תמרים|עוגיות)/};
-const twin=(id,ids)=>Object.keys(KIN).find(f=>KIN[f].test(id)&&ids.some(x=>KIN[f].test(x)))||'';
+const FIRM=['גבינה צהובה',CRISP,'מוצרלה','אצבעות מוצרלה','גבינה בולגרית','גבינה צפתית','גבינת עיזים','חלומי','משולשי גבינה'],SOFT=['גבינה לבנה',"קוטג'",'ריקוטה'];
+const mates=(a,b)=>FIRM.includes(a)&&SOFT.includes(b)||SOFT.includes(a)&&FIRM.includes(b),paired=P=>P.some(a=>FIRM.includes(a))&&P.some(b=>SOFT.includes(b));
+// lone: the box has no protein that is not a cheese, so a cheese may get a mate
+const twin=(id,ids,lone=false)=>Object.keys(KIN).find(f=>KIN[f].test(id)&&ids.some(x=>KIN[f].test(x)&&!(lone&&mates(id,x))))||'';
 // For a box saved before this rule: what is in the sandwich stays, the second one goes.
-const vary=o=>{const seen=[];let ch=false;const keep=L=>L.filter(id=>{if(twin(id,seen)){ch=true;return false}seen.push(id);return true});
+const vary=o=>{const seen=[],alone=lone(parts(o));let ch=false;const keep=L=>L.filter(id=>{if(twin(id,seen,alone)){ch=true;return false}seen.push(id);return true});
   if(o.dish&&Array.isArray(o.dish.in)){o.dish.in=keep(o.dish.in);if(!o.dish.in.length)o.dish=null}
   for(const s of ['grain','prot','extra','veg','fruit']){const L=inside(o.box,s),K=keep(L);if(K.length===L.length)continue;if(K.length)o.box[s]=K;else delete o.box[s]}return ch};
 // How many things fit in each compartment. Vegetables may also go where the fruit goes.
 const ROOM={grain:1,prot:2,veg:4,fruit:4,extra:2};
 // Balance: protein in the sandwich is enough. One more on the side is a choice, and the sandwich itself takes up to three kinds.
-const PROT=new Set(catalog.filter(p=>p.slot==='prot').map(p=>p.id)),prots=L=>L.filter(id=>PROT.has(id)).length;
-const room=(kid,slot)=>slot==='prot'&&kid.dish&&prots(kid.dish.in||[])?1:ROOM[slot];
-const rich=(kid,dish,id)=>PROT.has(id)&&prots(dish.in.filter(x=>x!==id&&!twin(id,[x])))>=(inside(kid.box,'prot').length>1?2:3);
+const PROT=new Set(catalog.filter(p=>p.slot==='prot').map(p=>p.id)),prots=L=>L.filter(id=>PROT.has(id)).length,lone=P=>!P.some(id=>PROT.has(id)&&!KIN['גבינה'].test(id));
+const room=(kid,slot)=>slot!=='prot'?ROOM[slot]:kid.dish&&paired(kid.dish.in||[])?0:kid.dish&&prots(kid.dish.in||[])?1:ROOM.prot;
+const rich=(kid,dish,id)=>{if(!PROT.has(id))return false;const P=parts({box:kid.box,dish}),L=dish.in.filter(x=>x!==id&&!twin(id,[x],lone(P)));
+  return paired([...parts({box:kid.box}),...L])&&!KIN['גבינה'].test(id)||prots(L)>=(inside(kid.box,'prot').length>1?2:3)};
 const takes=(slot,p)=>p.slot===slot||slot==='fruit'&&p.slot==='veg';
 // Everything at home that this child may put here. What arrived on request and what the child liked come first.
 const options=(S,kid,slot)=>{const other=slot==='veg'?inside(kid.box,'fruit'):slot==='fruit'?inside(kid.box,'veg'):[],side=parts(kid,slot);
   const first=p=>plain(p)||p.id===SOME?2:p.id===HALF?1.5:(p.slot===slot?0:4)+((asked(S,kid,p.id)||{}).st==='home'?0:(kid.log[p.id]||{}).l?1:2);
   return all(S).filter(p=>takes(slot,p)&&available(p,S)&&!blocked(p,kid)&&!resting(p,S,kid)&&!other.includes(p.id)&&!clash(p,side,S)).sort((a,b)=>first(a)-first(b))};
 // The same list, without what would repeat a cheese or an egg from another place in the box. A new bread replaces the sandwich.
-const rival=(kid,slot,id)=>twin(id,slot==='grain'?parts({box:kid.box},slot):parts(kid,slot));
+const rival=(kid,slot,id)=>slot==='grain'?twin(id,parts({box:kid.box},slot),lone(parts({box:kid.box}))):twin(id,parts(kid,slot),lone(parts(kid)));
 const offers=(S,kid,slot)=>options(S,kid,slot).filter(p=>!rival(kid,slot,p.id));
 // Tap or drop: on | swap (took the place of the other cheese or egg here) | off | full | same (there is one elsewhere in the box) | no. A meat product takes the place of a dairy one in the same compartment, and the other way round.
 const put=(S,kid,slot,id)=>{const L=inside(kid.box,slot),set=x=>{if(!x.length)delete kid.box[slot];else kid.box[slot]=slot==='grain'?x[0]:x};
   if(L.includes(id)){set(L.filter(x=>x!==id));return 'off'}const p=options(S,kid,slot).find(x=>x.id===id);if(!p)return 'no';if(rival(kid,slot,id))return 'same';
-  const keep=slot==='grain'?[]:L.filter(x=>!clash(p,[x],S)&&!twin(id,[x]));if(keep.length>=room(kid,slot))return 'full';const v=slot!=='grain'&&twin(id,L)?'swap':'on';set([...keep,id]);return v};
+  const keep=slot==='grain'?[]:L.filter(x=>!clash(p,[x],S)&&!twin(id,[x],lone(parts(kid))));if(keep.length>=room(kid,slot))return 'full';const v=slot!=='grain'&&twin(id,L,lone(parts(kid)))?'swap':'on';set([...keep,id]);return v};
 // A group the house cannot offer today never holds the child back.
 // A filling counts like the same food on the side.
 const holds=(S,kid,s)=>{if(kid.box[s])return true;const P=parts(kid);return P.length>0&&all(S).some(p=>p.slot===s&&P.includes(p.id))};
@@ -329,8 +334,8 @@ const needs=(S,kid)=>{const has=s=>holds(S,kid,s)||offers(S,kid,s).length>0,g=[]
   const f=hasFresh(S,kid);if(f||['veg','fruit'].some(s=>offers(S,kid,s).some(isFresh)))g.push(['ירק או פרי טרי',f]); g.push(['מים',!!kid.box.water]); return g};
 const goals=(S,kid)=>needs(S,kid).map(x=>x[1]);
 // Is there room in this compartment, and something at home left to put there?
-const more=(S,kid,slot)=>{const L=inside(kid.box,slot);return L.length<room(kid,slot)&&offers(S,kid,slot).some(p=>!L.includes(p.id)&&!twin(p.id,L))};
-const moreIn=(S,kid,dish)=>dish.in.length<MAX_IN&&fillings(S,kid,dish).some(p=>!dish.in.includes(p.id)&&!twin(p.id,parts({box:kid.box,dish}))&&!rich(kid,dish,p.id));
+const more=(S,kid,slot)=>{const L=inside(kid.box,slot);return L.length<room(kid,slot)&&offers(S,kid,slot).some(p=>!L.includes(p.id)&&!twin(p.id,L,lone(parts(kid))))};
+const moreIn=(S,kid,dish)=>dish.in.length<MAX_IN&&fillings(S,kid,dish).some(p=>!dish.in.includes(p.id)&&!twin(p.id,parts({box:kid.box,dish}),lone(parts({box:kid.box,dish})))&&!rich(kid,dish,p.id));
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const isOpen=(S,d)=>{if(S.when==='always')return true;const t=d.getHours()*60+d.getMinutes(),a=mins(S.from),b=mins(S.to);return a<b?t>=a&&t<b:t>=a||t<b};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -338,7 +343,7 @@ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const target=(S,now)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(now.getHours()<12?0:1));for(let i=0;i<7&&S.days.length&&!S.days.includes(d.getDay());i++)d.setDate(d.getDate()+1);return d};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const newKid=(g='f')=>({id:uid(),g,n:'פומפון',c:g==='m'?'sky':'berry',a:g==='m'?'cap':'flower',b:'sand',age:5,alg:[],box:{},day:'',done:false,voice:null,log:{},found:[],own:[],wh:[],sw:[],ate:{},last:null,hun:null,det:null,know:{},tip:'',quiz:'',turn:{},idea:null,did:[],hist:{},sg:'',dish:null,plan:{}});
-const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cook:[],need:[],recipe:{},swap:{},cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
+const fresh=()=>({v:2,kids:[newKid()],cur:0,stock:[...START],off:[],mine:[],kosher:true,when:'always',from:'15:00',to:'19:00',days:[0,1,2,3,4,5],pin:'',ready:false,req:[],cart:[],cook:[],need:[],recipe:{},swap:{},kinds:{},away:[],want:[],cap:5,five:true,eggs:true,hot:true,white:NOLIMIT,sweet:2,crisp:2,way:true,some:'auto',ask:true});
 // A recipe that a parent changed: x the ingredients, t the text. The limits keep the shared record small enough for the server.
 const LONG=1200,TOTAL=12000,tidyList=L=>[...new Set(L.flatMap(x=>x.split(/[\n,]/)).map(x=>x.replace(/^[\s•*\-+]+/,'').replace(/\s+/g,' ').trim().slice(0,40)).filter(Boolean))].slice(0,25);
 // Damaged or foreign data (a backup is pasted by hand): only values of the right kind stay.
@@ -350,13 +355,35 @@ const sound=k=>{const n=newKid();for(const f of ['id','n','c','a','b'])if(typeof
   k.log=obj(k.log)?Object.fromEntries(Object.entries(k.log).filter(([,e])=>e&&e.t>0).map(([id,e])=>[id,{t:Math.round(+e.t)||1,l:!!e.l}])):{};
   k.last=obj(k.last)&&isDay(k.last.day)&&Array.isArray(k.last.ids)?{day:k.last.day,ids:texts(k.last.ids)}:null;for(const f of ['found','alg','wh','sw','did'])k[f]=texts(k[f]);k.ate=obj(k.ate)?Object.fromEntries(Object.entries(k.ate).filter(([,d])=>isDay(d))):{};k.own=k.own.filter(o=>obj(o)&&typeof o.n==='string'&&obj(o.box)).map(o=>{const d=dished(o.dish);return {n:o.n,box:boxed(o.box),...(d?{dish:d}:{})}});
   k.plan=obj(k.plan)?Object.fromEntries(Object.entries(k.plan).filter(([d,e])=>isDay(d)&&obj(e)).map(([d,e])=>[d,{...Object.fromEntries(['grain','prot','fresh'].filter(x=>typeof e[x]==='string').map(x=>[x,e[x]])),...(Array.isArray(e.q)?{q:texts(e.q)}:{})}])):{};return k};
-const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart','cook','need'])S[f]=texts(S[f]);S.swap=Object.fromEntries(Object.entries(S.swap).filter(([g,to])=>Object.hasOwn(SWAP,g)&&SWAP[g].o.includes(to)));S.recipe=Object.fromEntries(Object.entries(S.recipe).filter(([id,o])=>id!=='__proto__'&&obj(o)).map(([id,o])=>[id,{...(Array.isArray(o.x)?{x:tidyList(texts(o.x))}:{}),...(typeof o.t==='string'&&o.t?{t:o.t.slice(0,LONG)}:{})}]).filter(([,o])=>o.x||o.t));S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
+const valid=S=>{const F=fresh(),n=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;for(const f of ['stock','off','cart','cook','need','away','want'])S[f]=texts(S[f]);S.kinds=Object.fromEntries(Object.entries(S.kinds).filter(([id,L])=>Object.hasOwn(KINDS,id)&&Array.isArray(L)).map(([id,L])=>[id,sortKinds([...new Set(texts(L).map(kindName).filter(Boolean))]).slice(0,MAX_KINDS)]).filter(([,L])=>L.length));fitKinds(S);S.swap=Object.fromEntries(Object.entries(S.swap).filter(([g,to])=>Object.hasOwn(SWAP,g)&&SWAP[g].o.includes(to)));S.recipe=Object.fromEntries(Object.entries(S.recipe).filter(([id,o])=>id!=='__proto__'&&obj(o)).map(([id,o])=>[id,{...(Array.isArray(o.x)?{x:tidyList(texts(o.x))}:{}),...(typeof o.t==='string'&&o.t?{t:o.t.slice(0,LONG)}:{})}]).filter(([,o])=>o.x||o.t));S.mine=S.mine.filter(m=>obj(m)&&typeof m.n==='string'&&m.n&&n(m.c,0,8,-1)>=0);S.req=S.req.filter(q=>obj(q)&&typeof q.id==='string'&&typeof q.k==='string');
   S.days=[...new Set(S.days.filter(d=>n(d,0,6,-1)>=0))];if(!S.days.length)S.days=F.days;for(const f of ['from','to'])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(S[f]))S[f]=F[f];if(S.when!=='hours')S.when='always';S.cap=n(S.cap,0,5,F.cap);S.white=n(S.white,1,NOLIMIT,F.white);S.sweet=n(S.sweet,1,NOLIMIT,F.sweet);S.crisp=n(S.crisp,0,MAX_CRISP,F.crisp);S.cur=n(S.cur,0,99,0);S.kids=S.kids.filter(obj)};
 // Saved data from any earlier version, or damaged data, becomes a valid state.
 const load=(raw,old)=>{const S=fresh();
   if(raw&&raw.v===2){for(const k in S)if(typeof raw[k]===typeof S[k]&&Array.isArray(raw[k])===Array.isArray(S[k]))S[k]=raw[k];valid(S);S.kids=S.kids.map(k=>{k={...newKid(),...k};for(const f of ['found','own','alg','wh','sw','did'])if(!Array.isArray(k[f]))k[f]=[];sound(k);if(!k.hun||!(k.hun.at>0&&k.hun.at<=4)||typeof k.hun.day!=='string')k.hun=null;if(!k.det||typeof k.det!=='object'||!Array.isArray(k.det.seen))k.det=null;for(const f of ['tip','quiz','sg'])if(typeof k[f]!=='string')k[f]='';k.know=k.know&&typeof k.know==='object'?Object.fromEntries(Object.entries(k.know).filter(([,x])=>x&&typeof x.day==='string'&&[x.m,x.a,x.t].every(n=>n>=0))):{};for(const f of ['turn','hist'])k[f]=k[f]&&typeof k[f]==='object'?Object.fromEntries(Object.entries(k[f]).filter(([,x])=>typeof x==='string')):{};if(!(k.idea&&typeof k.idea.id==='string'&&typeof k.idea.day==='string'))k.idea=null;if(!k.done)vary(k);for(const o of k.own)if(o&&o.box)vary(o);return k});if(S.when==='always'&&S.from==='18:00'&&S.to==='20:30'){S.from='15:00';S.to='19:00'}if(!raw.five&&S.cap===3)S.cap=5;S.five=true;if(!raw.eggs&&S.stock.includes(EGGS[0]))for(const e of EGGS)if(!S.stock.includes(e)&&!S.off.includes(e))S.stock.push(e);S.eggs=true;if(!raw.way&&S.white===2)S.white=NOLIMIT;S.way=true;if(!/^(auto|week|d[0-6])$/.test(S.some))S.some='auto';if(!S.kids.length)S.kids=[newKid()];if(!S.kids[S.cur])S.cur=0}
   else if(old){const k=S.kids[0];for(const f of ['g','n','c','a'])if(typeof old[f]==='string')k[f]=old[f];if(Array.isArray(old.off))S.off=old.off;if(Array.isArray(old.mine))S.mine=old.mine.map(n=>({n:String(n),c:4}));S.stock=S.stock.filter(x=>!S.off.includes(x)).concat(S.mine.map(m=>'m:'+m.n))}
   return S};
+/* Kinds of one product, mostly by percent of fat. Only parents see them: for a child it is always the same cheese, at home when any kind is.
+   kinds: {product: what this family buys}. away: 'product|kind' that ran out while another kind is at home. want: 'product|kind' to buy. */
+const KINDS={'גבינה צהובה':[5,9,15,28],'גבינה לבנה':[5,9],'גבינה בולגרית':[5,16,24],"קוטג'":[5,9],'גבינה צפתית':[],'יוגורט טבעי':[],'יוגורט יווני':[],'גבינת שמנת':[],'שמנת חמוצה':[]},MAX_KINDS=6;
+const kindName=t=>{const s=String(t).replace(/[|<>\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,14).trim(),m=s.match(/^(\d{1,3}(?:[.,]\d)?) ?%?$/);return m?+m[1].replace(',','.')<=100?m[1].replace(',','.')+'%':'':s};
+const fat=k=>/^[\d.]+%$/.test(k)?parseFloat(k):NaN,sortKinds=L=>L.sort((a,b)=>(isNaN(fat(a))?999:fat(a))-(isNaN(fat(b))?999:fat(b)));
+const kindsOf=(S,id)=>Object.hasOwn(S.kinds,id)?S.kinds[id]:[],is=(id,k)=>id+'|'+k,offeredKinds=(S,id)=>sortKinds([...new Set([...(Object.hasOwn(KINDS,id)?KINDS[id]:[]).map(n=>n+'%'),...kindsOf(S,id)])]);
+const homeKinds=(S,id)=>S.stock.includes(id)?kindsOf(S,id).filter(k=>!S.away.includes(is(id,k))):[],wanted=(S,id)=>kindsOf(S,id).filter(k=>S.want.includes(is(id,k)));
+// Keeps the three together after any change, also one that came from the other phone. A product at home with every kind missing cannot be: then nothing is known about its kinds.
+const fitKinds=S=>{const real=new Set(Object.keys(S.kinds).flatMap(id=>S.kinds[id].map(k=>is(id,k))));S.away=[...new Set(S.away)].filter(x=>real.has(x));
+  for(const id of Object.keys(S.kinds))if(S.stock.includes(id)&&!homeKinds(S,id).length)S.away=S.away.filter(x=>!x.startsWith(id+'|'));
+  S.want=[...new Set(S.want)].filter(x=>{const id=x.slice(0,x.lastIndexOf('|')),k=x.slice(id.length+1);return real.has(x)&&!S.off.includes(id)&&(S.stock.includes(id)?!homeKinds(S,id).includes(k):S.cart.includes(id))})};
+// the family starts or stops buying a kind. The first one is what is at home now; another has to be ticked
+const setKind=(S,id,k,on)=>{const L=kindsOf(S,id);k=kindName(k);if(!Object.hasOwn(KINDS,id)||!k||L.includes(k)===on||on&&L.length>=MAX_KINDS)return false;
+  if(on){if(L.length)S.away.push(is(id,k));S.kinds[id]=sortKinds([...L,k])}else{S.kinds[id]=L.filter(x=>x!==k);if(!S.kinds[id].length)delete S.kinds[id]}fitKinds(S);return true};
+const hasKind=(S,id,k,on,now)=>{const x=is(id,k);if(on){if(!S.stock.includes(id)){const W=[...S.want];arrived(S,id,now);S.want=W;S.away=[...S.away.filter(a=>!a.startsWith(id+'|')),...kindsOf(S,id).map(o=>is(id,o))]}S.away=S.away.filter(a=>a!==x);S.want=S.want.filter(a=>a!==x)}
+  else if(homeKinds(S,id).every(o=>o===k))setStock(S,[id],'out',now);else S.away.push(x);fitKinds(S)};
+const wantKind=(S,id,k,on,now)=>{const x=is(id,k);if(on){if(!S.stock.includes(id)&&!S.cart.includes(id))buy(S,id,now);if(!S.want.includes(x))S.want.push(x)}else{S.want=S.want.filter(a=>a!==x);if(!wanted(S,id).length&&S.cart.includes(id))decline(S,id,now)}fitKinds(S)};
+// The list for the shop: {id, k: the kind, '' when it was not said}
+const toBuy=S=>[...new Set([...S.cart,...Object.keys(S.kinds).filter(id=>wanted(S,id).length)])].flatMap(id=>{const W=wanted(S,id);return W.length?W.map(k=>({id,k})):[{id,k:''}]});
+// Which kind suits this box better, for whoever makes it: the leaner one next to another cheese or to something fatty. Our own judgement, only when there is a choice at home. '' for no difference.
+const FATTY=['אבוקדו','גבינת שמנת','גבינת שמנת זיתים','שמנת חמוצה','טחינה גולמית','טחינה מוכנה','חמאת בוטנים 100%','ממרח שקדים 100%','פסטו',SOME];
+const leaner=(S,kid,id)=>{const L=homeKinds(S,id).filter(k=>!isNaN(fat(k))),P=parts(kid).filter(x=>x!==id);return L.length>1&&(paired([...P,id])||P.some(x=>FATTY.includes(x)))?L[0]:''};
 /* Shopping. req: {id, k: child, st: new | ok | no | home, at}. cart: what the parent decided to buy. cook: what the parent decided to make at home. A product is on one of the two at most. */
 // What families make at home: the kind of work (together.js) and the basic ingredients, without amounts. The parent can change the ingredients and write a recipe.
 // A product that a parent added can be anything, so it can be made too.
@@ -439,7 +466,7 @@ const stocked=(S,id)=>S.stock.includes(id)&&!S.off.includes(id);
 // Drops requests of removed children or products, ones that are no longer allowed, and answers older than a week.
 const tidy=(S,now)=>{const by=new Map(all(S).map(p=>[p.id,p])),kid=new Map(S.kids.map(k=>[k.id,k]));
   S.req=S.req.filter(q=>{const p=by.get(q.id),k=kid.get(q.k);return p&&k&&!S.off.includes(q.id)&&!blocked(p,k)&&(q.st==='new'||q.st==='ok'||now-q.at<WEEK)});
-  const wait=id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id);S.cart=S.cart.filter(wait);S.cook=S.cook.filter(id=>wait(id)&&!S.cart.includes(id));
+  const wait=id=>by.has(id)&&!S.off.includes(id)&&!S.stock.includes(id);S.cart=S.cart.filter(wait);S.cook=S.cook.filter(id=>wait(id)&&!S.cart.includes(id));fitKinds(S);
   for(const id of Object.keys(S.recipe))if(!by.has(id))delete S.recipe[id];if(S.need.length){const N=new Set(S.cook.flatMap(id=>recipe(S,id).x));S.need=S.need.filter(n=>N.has(n))}for(const k of S.kids)if(k.did.length)k.did=k.did.filter(id=>S.cook.includes(id))};
 /* Recipes and ingredients. need: ingredients to buy that are not products of the game; they leave the list together with what they were for. */
 const recipe=(S,id)=>{const o=Object.hasOwn(S.recipe,id)?S.recipe[id]:{},m=MAKE.get(id),base=m?m.x:[];return {x:o.x||usual(S,id),t:o.t||'',g:m?m.g:'mix',base,mine:!!o.x}};
@@ -464,11 +491,11 @@ const ask=(S,kid,id,now)=>{const q=asked(S,kid,id);
   S.req.push({id,k:kid.id,st:coming(S,id)?'ok':'new',at:now});return 'on'};
 const mark=(S,id,st,now)=>S.req.forEach(q=>{if(q.id===id&&(q.st==='new'||q.st==='ok'))Object.assign(q,{st,at:now})});
 const drop=(S,id)=>{for(const f of ['cart','cook'])S[f]=S[f].filter(x=>x!==id)};
-const buy=(S,id,now)=>{drop(S,id);S.cart.push(id);mark(S,id,'ok',now)};
+const buy=(S,id,now)=>{drop(S,id);S.cart.push(id);const K=kindsOf(S,id);if(K.length===1&&!S.want.includes(is(id,K[0])))S.want.push(is(id,K[0]));mark(S,id,'ok',now)};
 const cook=(S,id,now)=>{drop(S,id);S.cook.push(id);mark(S,id,'ok',now)};
-const decline=(S,id,now)=>{drop(S,id);mark(S,id,'no',now)};
+const decline=(S,id,now)=>{drop(S,id);mark(S,id,'no',now);fitKinds(S)};
 const arrived=(S,id,now)=>{if(S.cook.includes(id))for(const k of S.kids)if(k.did.includes(id)&&!asked(S,k,id))S.req.push({id,k:k.id,st:'ok',at:now});   // whoever helped hears that it is ready
-  drop(S,id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now)};
+  drop(S,id);S.off=S.off.filter(x=>x!==id);if(!S.stock.includes(id))S.stock.push(id);mark(S,id,'home',now);fitKinds(S)};
 /* Age. 3-5: few choices, one step at a time. 6-7: everything plus combinations. 8-10: also reasons and own recipes. */
 const level=kid=>kid.age<6?1:kid.age<8?2:3;
 const speaks=kid=>kid.voice===null?kid.age<7:!!kid.voice;
@@ -495,7 +522,7 @@ const COMBOS=`הקשת בענן|פיתה מלאה|ממרח חומוס|גמבה �
 שקשוקה קרה|לחמנייה מלאה|חביתה|עגבנייה||ממרח פלפלים
 הסגול המסתורי|פיתה מלאה|ממרח שעועית לבנה|סלק מבושל||
 חגיגת תירס|טורטייה מלאה|גרגרי חומוס מבושלים|תירס||אבוקדו`.split('\n').map(x=>{const [n,...v]=x.split('|'),box={};['grain','prot','veg','fruit','extra'].forEach((s,i)=>{if(v[i])box[s]=v[i]});return {n,box}});
-const fits=(S,kid,box,dish)=>{const P=parts({box,dish}).map(id=>all(S).find(p=>p.id===id));return P.every(p=>may(p,S,kid))&&!(S.kosher&&P.some(p=>p.meat)&&P.some(p=>p.milk))&&!parts({box,dish}).some((id,i,L)=>twin(id,L.slice(0,i)))};
+const fits=(S,kid,box,dish)=>{const P=parts({box,dish}).map(id=>all(S).find(p=>p.id===id));return P.every(p=>may(p,S,kid))&&!(S.kosher&&P.some(p=>p.meat)&&P.some(p=>p.milk))&&!parts({box,dish}).some((id,i,L)=>twin(id,L.slice(0,i),lone(L)))};
 /* The kitchen: dishes made on a bread. dish: {base, t: kind, in: [product ids]} */
 const BREAD=['לחם חיטה מלאה','לחם כוסמין מלא','לחם שיפון מלא','לחם ללא גלוטן'],BUN='לחמנייה מלאה',PITAS=['פיתה מלאה','פיתה רגילה'],TORTS=['טורטייה מלאה','טורטייה רגילה'],SLICED=[...BREAD,HALF,'לחם רגיל','לחם קל'];
 // pictures of a bread in the kitchen: bottom, lid, toasted
@@ -596,9 +623,9 @@ const dishes=(S,base)=>Object.keys(DISH).filter(t=>DISH[t].on.includes(base)&&(S
 const fillings=(S,kid,dish)=>{const side=[...parts({box:kid.box,dish},'grain'),dish.base],ok=all(S).filter(p=>layer(p)&&layer(p).k.includes(DISH[dish.t].k)&&available(p,S)&&!blocked(p,kid)&&(dish.in.includes(p.id)||!clash(p,side,S)&&!resting(p,S,kid)));
   return GROUP.flatMap(s=>ok.filter(p=>p.slot===s))};
 // a cheese or an egg that already waits on the side
-const outside=(kid,id)=>twin(id,parts({box:kid.box}));
-const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(outside(kid,id))return 'same';if(rich(kid,dish,id))return 'much';
-  const L=dish.in.filter(x=>!twin(id,[x]));if(L.length>=MAX_IN)return 'full';const v=L.length<dish.in.length?'swap':'on';dish.in=[...L,id];return v};
+const outside=(kid,id,dish)=>twin(id,parts({box:kid.box}),lone(parts({box:kid.box,dish})));
+const fill=(S,kid,dish,id)=>{if(dish.in.includes(id)){dish.in=dish.in.filter(x=>x!==id);return 'off'}if(!fillings(S,kid,dish).some(p=>p.id===id))return 'no';if(outside(kid,id,dish))return 'same';if(rich(kid,dish,id))return 'much';
+  const L=dish.in.filter(x=>!twin(id,[x],lone(parts({box:kid.box,dish}))));if(L.length>=MAX_IN)return 'full';const v=L.length<dish.in.length?'swap':'on';dish.in=[...L,id];return v};
 // What of the filling also suits another kind of dish, and the breads a ready filling can move to with nothing left out: [{p, t: the dish it becomes}]. The same kind if it can be, or the nearest one.
 const suits=(S,t,L)=>L.filter(id=>{const l=layer(all(S).find(p=>p.id===id));return !!l&&l.k.includes(DISH[t].k)});
 const breads=(S,kid,d)=>offers(S,{...kid,dish:d},'grain').flatMap(p=>{const can=dishes(S,p.id),t=[d.t,...(DISH[d.t].hot?['toast']:[]),'sand','pita','wrap','pizza'].find(t=>can.includes(t)&&suits(S,t,d.in).length===d.in.length);return t?[{p,t}]:[]});
@@ -650,7 +677,7 @@ const setStock=(S,ids,v,now)=>{for(const id of ids){if(v==='in'){arrived(S,id,no
 const backup=S=>JSON.stringify({app:'buddy',...S,pin:'',ready:false});
 const restore=(text,S)=>{let o;try{o=JSON.parse(text)}catch(e){return null}if(!o||o.app!=='buddy'||o.v!==2||!Array.isArray(o.kids)||!o.kids.every(k=>k&&typeof k==='object'))return null;delete o.app;const N=load(o);N.pin=S.pin;N.ready=true;return N};
 // Raise when foods are added, removed or renamed: phones of one family that hold different lists wait for each other to update (sync.js).
-const REL=7;   // 7: spreads, sweets and herbs go into the sandwich; an older phone would throw them out of it
-const api={MAKE,LONG,homemade,coming,cook,recipe,setRecipe,choices,swapLine,swapAll,impact,SWAP,tells,need,needed,suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,plain,wholeFlour,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
+const REL=8;   // 8: two cheeses in one box; an older phone would throw one of them out
+const api={KINDS,kindName,kindsOf,offeredKinds,homeKinds,wanted,setKind,hasKind,wantKind,toBuy,leaner,paired,MAKE,LONG,homemade,coming,cook,recipe,setRecipe,choices,swapLine,swapAll,impact,SWAP,tells,need,needed,suits,breads,rebread,hasFresh,CRISP,isSweet,sweetLeft,isFresh,layer,gap,clean,WAY,HALF,SOME,quick,isWhole,plain,wholeFlour,groups,HIST,road,whole,REL,ALSO,SEASON,season,rank,month,parts,holds,DISH,dishName,look,PLAIN,NOLIMIT,resting,FILL,MAX_IN,dishes,fillings,fill,checkDish,backup,restore,level,speaks,seek,put,takes,inside,ROOM,MAX_CRISP,EGGS,COMBOS,combos,fits,match,settle,taste,tidy,asked,openAsks,shelf,ask,buy,decline,arrived,setStock,stocked,ALLERGENS,CATS,catalog,all,blocked,available,options,needs,goals,more,moreIn,twin,vary,rich,room,rival,offers,outside,isOpen,target,ymd,newKid,fresh,load};
 if(typeof module!=='undefined')module.exports=api;else window.Rules=api;
 }
