@@ -35,7 +35,7 @@ leviv|לביבות קישואים עם יוגורט|30|egg|קישוא;egg;שיב
 const flat=t=>[...new Set(t.split(',').flatMap(x=>G[x]?G[x].split(','):[x]))];
 const parse=x=>x.split(';').map(t=>({nice:t[0]==='?',L:flat(t.replace(/^\?/,''))}));
 const DISHES=D.split('\n').map(l=>{const [id,n,m,f,x,t,j]=l.split('|');return {id,n,m:+m,f,x:parse(x),t:t.split(';'),jobs:j.split('/')}});
-const TIMES=[5,15,30],FRESH=28,AHEAD=3,LATE=21,EVES=[0,1,2,3,4];   // Friday and Saturday are planned in another way
+const TIMES=[5,15,30],FRESH=28,AHEAD=3,WEEK=5,LATE=21,EVES=[0,1,2,3,4];   // Friday and Saturday are planned in another way. WEEK: with weekday lunches a whole school week of evenings can be planned
 const LABEL=new Map([...R.EGGS.map(e=>[e,'ביצים']),['עדשים מבושלות','עדשים מבושלות או מקופסה'],['גרגרי חומוס מבושלים','גרגרי חומוס'],['ברוקולי מאודה','ברוקולי'],['שעועית ירוקה מאודה','שעועית ירוקה'],['כרובית אפויה','כרובית'],['בטטה אפויה','בטטה'],['חציל אפוי','חציל'],['סלמון אפוי','סלמון'],['פלאפל אפוי','פלאפל'],['דלעת אפויה','דלעת'],['סלק מבושל','סלק'],['כרוב לבן','כרוב']]);
 const label=n=>LABEL.get(n)||n.replace(/^m:/,'');
 
@@ -66,11 +66,11 @@ const turn=S=>{const L={...S.eve,...S.meal},D=Object.keys(L).filter(d=>L[d].by).
 const hash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};
 const famOf=id=>(FAM.find(([,r])=>r.test(id))||[''])[0];
 // Ideas for one evening, the best first: what is at home, what was tasty, and another protein than yesterday, the coming evenings and today's boxes. Nothing to think about.
-const ideas=(S,day,limit)=>{const W=world(S),near=[...Object.entries(S.eve),...Object.entries(S.meal)].map(([d,e])=>[d.slice(0,10),e.pick]).filter(([d,id])=>d!==day&&id&&Math.abs(R.gap(day,d))<=7).map(([d,id])=>({g:Math.abs(R.gap(day,d)),d:find(S,id)})).filter(x=>x.d);
+const ideas=(S,day,limit,noon=api.noon(S,day))=>{const W=world(S),near=[...Object.entries(S.eve),...Object.entries(S.meal)].map(([d,e])=>[d.slice(0,10),e.pick]).filter(([d,id])=>d!==day&&id&&Math.abs(R.gap(day,d))<=7).map(([d,id])=>({g:Math.abs(R.gap(day,d)),d:find(S,id)})).filter(x=>x.d);
   const rate={};for(const d of Object.keys(S.eve))if(S.eve[d].pick&&S.eve[d].ok!=null)rate[S.eve[d].pick]=(rate[S.eve[d].pick]||0)+(S.eve[d].ok?1:-2);
   const box=new Set(S.kids.flatMap(k=>k.day===day?R.parts(k):Object.keys(k.ate||{}).filter(id=>k.ate[id]===day)).map(famOf).filter(Boolean)),known=near.filter(x=>x.g<7).length>=3,older=new Set(Object.keys(S.eve).filter(d=>R.gap(day,d)>7&&R.gap(day,d)<=14).map(d=>S.eve[d].pick));
-  return all(S).filter(d=>d.m<=limit&&!S.hide.includes(d.id)).map(d=>{const v=see(S,d,W);if(!v.ok)return null;const same=near.filter(x=>x.d.id===d.id),fam=near.filter(x=>x.d.f===d.f),yes=fam.some(x=>x.g<=1),fresh=known&&d.f&&!fam.length;
-    let s=-2.2*v.miss.length+Math.max(-6,Math.min(3,2*(rate[d.id]||0)))-(same.length?9:0)-(older.has(d.id)?2:0)-(yes?3:fam.length?.8:0)-(box.has(d.f)?1:0)+(fresh&&/leg|fish/.test(d.f)?2:0)+hash(day+d.id)*1.6;if(limit>5&&d.m<=5)s-=.6;if(limit>15&&d.m<=15)s-=.4;
+  return all(S).filter(d=>d.m<=limit&&!S.hide.includes(d.id)).map(d=>{const v=see(S,d,W);if(!v.ok||noon&&noon.meat&&v.uses.some(u=>(W.P.get(u.n)||{}).milk))return null;const same=near.filter(x=>x.d.id===d.id),fam=near.filter(x=>x.d.f===d.f),yes=fam.some(x=>x.g<=1),fresh=known&&d.f&&!fam.length;
+    let s=-2.2*v.miss.length+Math.max(-6,Math.min(3,2*(rate[d.id]||0)))-(same.length?9:0)-(older.has(d.id)?2:0)-(yes?3:fam.length?.8:0)-(box.has(d.f)?1:0)-(noon&&noon.f===d.f?3:0)+(fresh&&/leg|fish/.test(d.f)?2:0)+hash(day+d.id)*1.6;if(limit>5&&d.m<=5)s-=.6;if(limit>15&&d.m<=15)s-=.4;
     return {d,...v,s,liked:(rate[d.id]||0)>0,fresh:fresh&&/leg|fish/.test(d.f)}}).filter(Boolean).sort((a,b)=>b.s-a.s)};
 // Two to choose from are never the same protein, when there is another.
 const pair=L=>{const a=L[0];if(!a)return [];const b=L.slice(1).find(x=>x.d.f!==a.d.f&&x.miss.length<=1)||L[1];return b?[a.d.id,b.d.id]:[a.d.id]};
@@ -78,12 +78,12 @@ const set=(S,day,e)=>{const old=R.ymd(new Date(new Date(day+'T12:00').getTime()-
 const offer=(S,day,opts)=>set(S,day,opts.length>1?{opts:opts.slice(0,3)}:opts.length?{opts,pick:opts[0]}:null);
 const pick=(S,day,id,by='')=>{const e=S.eve[day];if(!e||!e.opts.includes(id))return false;S.eve[day]={opts:e.opts,pick:id,...(by?{by}:{})};return true};
 // One tap: every coming evening that has nothing yet gets two ideas for the children, and none comes back twice.
-const arrange=(S,now,limit)=>{const did=[];for(const day of next(now)){if(S.eve[day])continue;const used=new Set(next(now).flatMap(d=>S.eve[d]?S.eve[d].opts:[])),L=ideas(S,day,limit),F=L.filter(x=>!used.has(x.d.id));const o=pair(F.length>1?F:L);if(o.length){offer(S,day,o);did.push(day)}}return did};
+const arrange=(S,now,limit,D=next(now))=>{const did=[];for(const day of D){if(S.eve[day])continue;const used=new Set(D.flatMap(d=>S.eve[d]?S.eve[d].opts:[])),L=ideas(S,day,limit),F=L.filter(x=>!used.has(x.d.id));const o=pair(F.length>1?F:L);if(o.length){offer(S,day,o);did.push(day)}}return did};
 // waits for a child: the first coming evening with a choice that nobody made
 const waiting=(S,now)=>next(now).find(d=>S.eve[d]&&!S.eve[d].pick&&S.eve[d].opts.filter(id=>find(S,id)).length>1)||'';
 // What to buy for the coming evenings that were decided: [{n, days}]
-const buy=(S,now)=>{const W=world(S),M=new Map();for(const day of next(now)){const e=S.eve[day],d=e&&e.pick&&find(S,e.pick);if(!d)continue;for(const n of see(S,d,W).miss)if(!(e.no||[]).includes(n))M.set(n,[...(M.get(n)||[]),day])}return [...M].map(([n,days])=>({n,days,p:W.P.get(n)||null}))};
-const skip=(S,now,n)=>{for(const day of next(now)){const e=S.eve[day];if(e&&e.pick)S.eve[day]={...e,no:[...new Set([...(e.no||[]),n])]}}};
+const buy=(S,now)=>{const W=world(S),M=new Map();for(const day of next(now,WEEK)){const e=S.eve[day],d=e&&e.pick&&find(S,e.pick);if(!d)continue;for(const n of see(S,d,W).miss)if(!(e.no||[]).includes(n))M.set(n,[...(M.get(n)||[]),day])}return [...M].map(([n,days])=>({n,days,p:W.P.get(n)||null}))};
+const skip=(S,now,n)=>{for(const day of next(now,WEEK)){const e=S.eve[day];if(e&&e.pick)S.eve[day]={...e,no:[...new Set([...(e.no||[]),n])]}}};
 // at home, or ran out. Eggs are one thing, in every form
 const got=(S,n,on,now)=>{const p=R.all(S).find(x=>x.id===n);if(p)R.setStock(S,(R.EGGS.includes(n)?R.EGGS:[n]).filter(x=>x===n||!S.off.includes(x)),on?'in':'out',now);else S.have=on?[...new Set([...S.have,n])]:S.have.filter(x=>x!==n);if(on)for(const d of Object.keys(S.eve))if((S.eve[d].no||[]).includes(n))S.eve[d]={...S.eve[d],no:S.eve[d].no.filter(x=>x!==n)}};
 // yesterday's meal, or the last one of the past days, to ask once if it was tasty
@@ -98,6 +98,6 @@ const text=d=>({n:d.n,m:bucket(d.m),x:d.x.filter(g=>!g.nice).map(g=>[...new Set(
 // worth doing twice at once: these keep well in the freezer
 const TWICE={soup:'להכין סיר כפול ולהקפיא חצי. ערב עמוס אחד כבר מוכן.',leviv:'להכין כמות כפולה ולהקפיא. מחממים ישר מהמקפיא בתנור או בטוסטר.',panc:'להכין כמות כפולה ולהקפיא. מחממים בטוסטר.',shak:'להכין כמות כפולה של הרוטב, לפני הביצים, ולהקפיא חצי.',majad:'להכין כמות כפולה, בלי היוגורט, ולהקפיא חצי.',pasta:'להכין כמות כפולה של הרוטב ולהקפיא חצי.'};
 const newId=()=>'o:'+Math.random().toString(36).slice(2,10);
-const api={line:(S,t)=>line(byName(S),t).L,TWICE,DISHES,TIMES,PANTRY,label,all,find,see,world,next,turn,ideas,pair,offer,pick,set,arrange,waiting,buy,skip,got,unrated,helpers,write,text,newId,bucket};
+const api={noon:()=>null,line:(S,t)=>line(byName(S),t).L,TWICE,DISHES,TIMES,PANTRY,label,all,find,see,world,next,turn,ideas,pair,offer,pick,set,arrange,waiting,buy,skip,got,unrated,helpers,write,text,newId,bucket};
 if(node)module.exports=api;else window.Evening=api;
 }
