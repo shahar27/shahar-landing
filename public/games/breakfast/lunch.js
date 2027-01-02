@@ -36,7 +36,7 @@ const waiting=(S,now)=>coming(now).find(k=>kind(S,k)==='ask')||'';
 const list=(S,now)=>W.list(S,now,coming(now));
 const got=(S,n,v,now)=>W.got(S,n,v,now,coming(now)),skip=(S,now,n)=>W.skip(S,now,n,coming(now));
 // A product that both lists need is written once, where it is needed first, with the whole amount. Meat is bought for each part by itself.
-const share=(a,b)=>{const A=a.map(x=>({...x})),B=b.map(x=>({...x})),gone=new Set();for(const x of A){const y=B.find(o=>o.n===x.n);if(!y||W.FRESH.includes(x.n))continue;const [to,from,L]=x.days[0]<=y.days[0]?[x,y,B]:[y,x,A];if(from.q&&(!to.q||to.u===from.u)){to.q+=from.q;to.u=from.u;to.amt=W.amount(to.q,to.u)}to.days=[...new Set([...to.days,...from.days])].sort();gone.add(from)}return [A.filter(x=>!gone.has(x)),B.filter(x=>!gone.has(x))]};
+const share=(a,b)=>{const A=a.map(x=>({...x})),B=b.map(x=>({...x})),gone=new Set();for(const x of A){const y=B.find(o=>o.n===x.n);if(!y||W.FRESH.includes(x.n))continue;const [to,from,L]=x.days[0]<=y.days[0]?[x,y,B]:[y,x,A];if(from.q&&(!to.q||to.u===from.u)){to.q+=from.q;to.u=from.u;to.amt=W.amount(to.q,to.u)}to.days=[...new Set([...to.days,...from.days])].sort();to.keys=[...to.keys,...from.keys];gone.add(from)}return [A.filter(x=>!gone.has(x)),B.filter(x=>!gone.has(x))]};
 // raw meat or fish that waits more than two days in the fridge should be frozen, or bought closer to the day
 const RAW=/בשר|עוף|פרגיות|הודו|דג|סלמון/,early=(L,now)=>L.filter(x=>RAW.test(x.n)&&(!x.p||x.p.id==='סלמון אפוי')&&x.days.some(d=>R.gap(d,R.ymd(now))>2)).map(x=>x.n);
 
